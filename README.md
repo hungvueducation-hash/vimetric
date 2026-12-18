@@ -1,13 +1,13 @@
 # Vimetric
 
-Find where sales leak, act, and verify the result.
+Tìm chỗ rò rỉ doanh số, hành động, rồi kiểm chứng kết quả.
 
-Vimetric helps marketing and sales teams of message-based businesses find where customers drop off, decide what to fix, and check whether the fix worked.
+Vimetric giúp đội Marketing và Sale của doanh nghiệp bán hàng qua tin nhắn tìm ra khách rời đi ở bước nào, nên sửa gì, và sửa xong có hiệu quả không.
 
-**Status:** research and planning. Phase 1 covers Facebook data only; Pancake and Odoo come later.
+**Trạng thái:** đang nghiên cứu và lập kế hoạch. Giai đoạn 1 chỉ dùng dữ liệu Facebook; Pancake và Odoo làm sau.
 
-## Structure
+## Cấu trúc thư mục
 
-- `docs/` - product brief, requirements, architecture, decisions
-- `src/` - application code
-- `tests/` - tests, including data reconciliation checks
+- `docs/` - đề tài, yêu cầu, kiến trúc, các quyết định
+- `src/` - code
+- `tests/` - kiểm thử, gồm đối chiếu số liệu
