@@ -1,13 +1,17 @@
 # Vimetric
 
-Tìm chỗ rò rỉ doanh số, hành động, rồi kiểm chứng kết quả.
+Biết quảng cáo nào cần tắt, và quảng cáo đã tắt nào nên bật lại.
 
-Vimetric giúp đội Marketing và Sale của doanh nghiệp bán hàng qua tin nhắn tìm ra khách rời đi ở bước nào, nên sửa gì, và sửa xong có hiệu quả không.
+Vimetric là bảng điều khiển web cho người chạy quảng cáo Facebook. App theo dõi số liệu theo ngưỡng của từng người, báo quảng cáo **cần tắt**, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
 
-**Trạng thái:** đang nghiên cứu và lập kế hoạch. Giai đoạn 1 chỉ dùng dữ liệu Facebook; Pancake và Odoo làm sau.
+**Trạng thái:** đang lập kế hoạch, chưa có code. Bản đầu chỉ dùng dữ liệu Facebook và dùng quy tắc (rule); phân loại tin nhắn Pancake bằng AI làm sau.
+
+## Tài liệu
+
+- [Kiến trúc](docs/architecture.md): bộ công nghệ, luồng dữ liệu, quy tắc gọi API và bảo mật.
 
 ## Cấu trúc thư mục
 
-- `docs/` - đề tài, yêu cầu, kiến trúc, các quyết định
+- `docs/` - tài liệu đã chốt
 - `src/` - code
 - `tests/` - kiểm thử, gồm đối chiếu số liệu
