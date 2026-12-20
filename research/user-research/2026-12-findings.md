@@ -1,7 +1,7 @@
 <!-- md-style -->
 # Kết quả nghiên cứu người dùng (12/2026)
 
-> Nỗi đau rõ nhất là phải gom dữ liệu từ nhiều nguồn và không chắc kết luận của mình đúng. Chưa có dữ liệu từ quản lý sale.
+> Nỗi đau rõ nhất là phải gom dữ liệu từ nhiều nguồn và không chắc kết luận của mình đúng. Hai quản lý (20/12) muốn một trang báo cáo tổng hợp để ra quyết định.
 
 ## 1. Nguồn và giới hạn
 > Cả hai nguồn được thu cho FunnelDoctor (dự án nhóm P-062), không phải cho Vimetric.
@@ -73,7 +73,7 @@ Người phỏng vấn hỏi về những lần hiệu quả kinh doanh giảm: 
 
 | Giả định | Cách kiểm tra |
 |---|---|
-| Quản lý sale cũng cần công cụ này | Phỏng vấn ít nhất 1 quản lý sale |
+| Quản lý cũng cần công cụ này | Đã hỏi 2 người (mục 5.4): có nhu cầu xem báo cáo; còn phải cho dùng thử |
 | Người bán qua tin nhắn chịu nối dữ liệu quảng cáo và đơn hàng. Bằng chứng yếu: Hùng đã hỏi miệng 5 người và cả 5 đồng ý, không có ghi chép | Xin 1 người cấp quyền truy cập thật |
 | Người dùng làm theo đề xuất rồi quay lại xem kết quả | Hỏi theo mục 6, rồi thử thủ công với 1 người trong 2 tuần |
 
@@ -108,6 +108,20 @@ Kết luận này thay cho mục 5.1 ở chỗ nào khác nhau. Câu trả lời
 ### 5.3. Tắt rồi phải bật lại (19/12)
 
 Hỏi "10 lần tắt thì khoảng mấy lần sau đó phải bật lại?": U5 trả lời 2, U6 trả lời 1–2, tức khoảng 10–20%. Đây là trí nhớ của hai người có canh đơn muộn. Người không xem lại (U2, U3, U4) có thể đang bỏ sót mà không biết, chưa kiểm chứng.
+
+### 5.4. Hai quản lý (20/12, gọi điện)
+
+Kết luận này thay cho câu "chưa có quản lý" ở trên. Phiếu: [M1](interviews/m1.md), [M2](interviews/m2.md). Mẫu chỉ có 2 người, câu trả lời ngắn.
+
+| Điều hỏi | Kết quả |
+|---|---|
+| Đội | M1 10 người, mỗi người 2–3 tài khoản; M2 15 người |
+| Quản lý xem gì | Chi phí và doanh thu theo từng người, từng chiến dịch; M2 thêm giá tin nhắn, tỷ lệ chốt |
+| Quyết định tắt | Nhân viên tự quyết trên chiến dịch của mình; quản lý kiểm tra và nhắc |
+| Chỗ đau | M1 không có thời gian kiểm tra hàng ngày; M2 mất nhiều buổi tổng hợp báo cáo họp |
+| Muốn gì | Cả hai muốn một trang báo cáo từ tổng quan đến chi tiết. M1 nhắc thêm tạo ảnh, video |
+| Đơn thật | Odoo chính xác nhất nhưng cả hai nói không biết đơn đến từ quảng cáo nào; vẫn dùng số Facebook để quyết từng chiến dịch. M1 nghe nói có thể nối qua số điện thoại trên Pancake, chưa kiểm chứng |
+| Dùng thử trước 31/12 | Cả hai đồng ý, chưa nói rõ ai dùng |
 
 ## 6. Câu hỏi khi gặp người dùng
 > Hỏi chuyện đã xảy ra, không hỏi họ có định dùng không.

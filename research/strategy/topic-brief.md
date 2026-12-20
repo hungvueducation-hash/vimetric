@@ -10,7 +10,7 @@ Người chạy quảng cáo bán qua tin nhắn phải mở từng chiến dị
 
 ## 2. Người dùng
 
-Người chạy quảng cáo Facebook ở doanh nghiệp bán qua tin nhắn. Quản lý của họ có thể cần, nhưng em chưa hỏi được ai.
+Người chạy quảng cáo Facebook ở doanh nghiệp bán qua tin nhắn. Quản lý đội: em đã hỏi 2 người (20/12), cả hai muốn một trang báo cáo tổng hợp theo từng người, từng chiến dịch.
 
 ## 3. Bằng chứng ban đầu
 
@@ -22,6 +22,8 @@ Em hỏi 6 người đang chạy quảng cáo (18–19/12/2026):
 - Hai người có canh đơn muộn nói cứ 10 lần tắt thì khoảng 1–2 lần phải bật lại.
 
 Em cũng đưa thử một gợi ý làm tay: một quảng cáo đã chạy 26 ngày, chi phí bằng khoảng 3,6 lần doanh thu. Người chạy nói trước đó không để ý và sẽ tắt. Đến 19/12 quảng cáo vẫn đang bật.
+
+Hai quản lý (đội 10 và 15 người) nói mất nhiều thời gian kiểm tra, tổng hợp số; Odoo cho đơn chính xác nhưng họ không biết đơn đến từ quảng cáo nào, nên vẫn quyết định theo số Facebook. Cả hai đồng ý dùng thử.
 
 Trước đó, khảo sát 45 người làm marketing và phỏng vấn 5 người (cho một dự án nhóm về cùng loại vấn đề) cho thấy việc phải gom và xem nhiều nguồn số liệu là khó khăn phổ biến.
 
@@ -95,5 +97,5 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 
 1. Anh mong phần AI trong đề tài đến mức nào?
 2. Hướng "báo nên bật lại" đã đủ khác các công cụ sẵn có chưa?
-3. Anh có thể giới thiệu một quản lý marketing để em hỏi không?
+3. Quản lý muốn xem số cả đội. Em có nên đưa việc này vào phạm vi đến 31/12 không?
 4. Em có được đặt số liệu quảng cáo lên hosting em tự thuê không, hay công ty có máy chủ cho em dùng?

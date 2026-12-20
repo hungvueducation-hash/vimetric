@@ -14,7 +14,7 @@ Người chạy quảng cáo phải xem từng chiến dịch nhiều lần mỗ
 | Vai trò | Cần gì | Trong MVP |
 |---|---|---|
 | Người chạy quảng cáo | Biết việc phải làm ngay, kèm lý do | Người dùng chính |
-| Quản lý | Chưa hỏi được ai | Không làm riêng |
+| Quản lý | Xem số cả đội theo từng người, chiến dịch (hỏi 2 người 20/12) | Chưa chốt |
 
 ## 3. Quy tắc tính
 
@@ -55,6 +55,7 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 | US-01 | Là người chạy quảng cáo, tôi muốn xem mọi quảng cáo trên một trang để khỏi mở từng chiến dịch | UC-01 |
 | US-02 | Là người chạy quảng cáo, tôi muốn biết cái nào cần tắt kèm lý do để tắt kịp | UC-02 |
 | US-03 | Là người chạy quảng cáo, tôi muốn được báo khi quảng cáo đã tắt có đơn muộn để bật lại | UC-03 |
+| US-04 | Là quản lý, tôi muốn xem chi phí và doanh thu của cả đội theo từng người, từng chiến dịch để biết cần nhắc ai | Chưa viết |
 
 ### UC-01: Xem quảng cáo đang chạy
 
@@ -87,6 +88,8 @@ Hệ thống theo dõi quảng cáo đã tắt trong 7 ngày và báo khi đạt
 - Hiện số lúc tắt và số hiện tại cạnh nhau.
 - **Ví dụ kiểm thử:** lúc tắt tiêu 2 triệu, doanh thu 3 triệu (67%); sau đó doanh thu 5 triệu (40%) thì báo "Nên bật lại".
 - Doanh thu không đổi thì không báo.
+
+US-04 chưa nằm trong MVP: cần chốt phạm vi và cần biết tài khoản quảng cáo nào của ai.
 
 ## 6. Dữ liệu
 
