@@ -81,7 +81,7 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 
 - Lấy số Facebook (chỉ đọc) về database, chạy định kỳ mỗi giờ trên máy của em.
 - Trang web xem số theo tài khoản, chiến dịch, nhóm quảng cáo, quảng cáo.
-- Đã chạy thử với 1 tài khoản. Chi tiêu cộng theo ngày khớp tổng Facebook trả về; chưa đối chiếu tay với Ads Manager.
+- Đã chạy thử với 1 tài khoản. Chi tiêu cộng theo ngày khớp tổng Facebook trả về; đối chiếu tay với Ads Manager thấy đúng.
 - **Chưa có** đánh dấu "cần tắt", "nên bật lại", đăng nhập và hosting. Trang hiện chỉ hiện số thô.
 
 ## 9. Rủi ro
