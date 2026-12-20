@@ -35,6 +35,10 @@ th:first-child,td:first-child,.l{text-align:left}
 .chip{margin:0 6px 6px 0;border-radius:20px}.answer{background:#eef6f9;border-radius:8px;padding:10px 14px;margin-top:8px;white-space:pre-line}
 .post{border:1px solid #dde3ea;border-radius:8px;padding:12px;margin:10px 0}.media{height:170px;border-radius:6px;color:#fff;font-size:44px;display:flex;align-items:center;justify-content:center;margin-top:8px}
 .link{cursor:pointer;color:#0f6e8c;text-decoration:underline}
+.delta{font-size:12px;font-weight:600}.good{color:#17693a}.bad-d{color:#a3231b}.flat{color:#66758a}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;margin:6px 0}.hbar i{height:16px;background:#0f6e8c;border-radius:4px;display:block}
+.chat{display:grid;grid-template-columns:240px 1fr 260px;gap:12px}.cust{display:block;width:100%;text-align:left;margin-bottom:6px}
+.msg{max-width:80%;padding:7px 11px;border-radius:12px;margin:5px 0;background:#eef1f5}.msg.sale{margin-left:auto;background:#dcecf2}.msg.flag{outline:2px solid #d9534f;background:#fdeceb}
 textarea{font:inherit;width:100%;border:1px solid #c6ced8;border-radius:5px;padding:8px}
 #tour{position:fixed;left:16px;right:16px;bottom:12px;background:#17212b;color:#fff;border-radius:10px;padding:14px 18px;display:none;z-index:5;max-height:220px;overflow:auto}
 #tour button{color:#17212b}#tour button.main{color:#fff}#tour ol{padding-left:20px;columns:2}#tour .muted{color:#aebdcd}
@@ -55,7 +59,7 @@ textarea{font:inherit;width:100%;border:1px solid #c6ced8;border-radius:5px;padd
 
 <div class="card" id="overview">
  <div class="row"><h3 style="margin:0">Tiến độ của tôi</h3><span class="sp"></span>
-  <span id="periods"></span></div>
+  So với <select id="cmp" onchange="draw()"><option value="prev">kỳ trước</option><option value="month">cùng kỳ tháng trước</option></select> <span id="periods"></span></div>
  <div id="kpis"></div>
 </div>
 
@@ -66,6 +70,16 @@ textarea{font:inherit;width:100%;border:1px solid #c6ced8;border-radius:5px;padd
   <div class="row" style="margin-bottom:8px">Mục tiêu doanh số tháng <input id="goal" type="number" value="150" style="width:90px" oninput="draw()"> triệu</div>
   <div id="progress"></div>
   <div id="alerts"></div>
+ </div>
+</div>
+
+<div class="card" id="charts">
+ <h3>Biểu đồ kinh doanh <span class="muted">tháng 12 (xanh đậm) so cùng kỳ tháng 11 (xám), dữ liệu giả</span></h3>
+ <div class="four">
+  <div><b>Doanh thu luỹ kế (triệu)</b><div id="c1"></div></div>
+  <div><b>%CPQC theo ngày</b> <span class="muted">đường đỏ: ngưỡng 50%</span><div id="c2"></div></div>
+  <div><b>Phễu bán hàng</b><div id="c3"></div></div>
+  <div><b>Chi phí theo chiến dịch (triệu)</b><div id="c4"></div></div>
  </div>
 </div>
 
@@ -106,6 +120,11 @@ textarea{font:inherit;width:100%;border:1px solid #c6ced8;border-radius:5px;padd
   <tr><td class="l">18/12 · Tắt Ảnh trước sau D · %CPQC 67%</td></tr>
   <tr><td class="l">20/12 · Đơn về muộn, còn 40% → nên bật lại</td></tr></table>
  </div>
+</div>
+
+<div class="card" id="chats">
+ <h3>Hội thoại khách hàng (Pancake) <span class="fake">giai đoạn sau · hội thoại giả</span></h3>
+ <div class="chat"><div id="custlist"></div><div id="thread"></div><div id="review"></div></div>
 </div>
 
 <div class="card" id="next">
@@ -164,8 +183,10 @@ function sum(list){
 function group(list,key){const m={};list.forEach(a=>(m[a[key]]??=[]).push(a));return Object.entries(m).map(([k,l])=>({label:k,list:l,...sum(l)}))}
 
 // 20 ngày của tháng 12 (giả)
-const W=Array.from({length:20},(_,i)=>12+(i*7%9)),WS=W.reduce((x,y)=>x+y),ALL=sum(ADS);
-const DAYS=W.map(w=>({spend:ALL.spend*w/WS,rev:ALL.rev*w/WS,orders:ALL.orders*w/WS,mess:ALL.mess*w/WS}));
+const W=Array.from({length:20},(_,i)=>12+(i*7%9)),R=W.map((w,i)=>w*(1+((i*5%7)-3)/9)),total=x=>x.reduce((p,q)=>p+q),ALL=sum(ADS);
+const DAYS=W.map((w,i)=>{const x=w/total(W),y=R[i]/total(R);return{spend:ALL.spend*x,rev:ALL.rev*y,orders:ALL.orders*y,mess:ALL.mess*x}});
+// cùng kỳ tháng trước (giả)
+const lastMonth=(d,i=0)=>({spend:d.spend*.92,rev:d.rev*(.81+(i%4)*.03),orders:d.orders*.83,mess:d.mess*1.05});
 function buckets(){
  if(period==='Ngày')return DAYS.slice(-10).map((d,i)=>({label:(11+i)+'/12',days:1,...d}));
  if(period==='Tuần')return[[0,6,'1–6/12'],[6,13,'7–13/12'],[13,20,'14–20/12']].map(([a,b,l])=>({label:l,days:b-a,...sum(DAYS.slice(a,b))}));
@@ -175,7 +196,11 @@ function buckets(){
 function draw(){
  const b=buckets(),c=sum(b.slice(-1)),days=b.at(-1).days;
  $('periods').innerHTML=['Ngày','Tuần','Tháng'].map(p=>`<button class="${p===period?'on':''}" onclick="period='${p}';draw()">${p}</button>`).join(' ');
- $('kpis').innerHTML=COLS.slice(0,8).map(([k,l,f])=>`<div class="kpi"><span>${l}</span><b>${f(c)}</b></div>`).join('');
+ const usePrev=$('cmp').value==='prev'&&b.length>1;
+ const old=sum([usePrev?b.at(-2):lastMonth(b.at(-1))]),oldName=usePrev?b.at(-2).label:'cùng kỳ tháng 11';
+ const delta=k=>{if(!old[k]||c[k]==null)return'';const d=(c[k]/old[k]-1)*100,less=['cpqc','cpo','cpm'].includes(k);const cls=k==='spend'||Math.abs(d)<.5?'flat':(d<0)===less?'good':'bad-d';return `<div class="delta ${cls}">${d>=0?'▲':'▼'} ${nf(Math.abs(d),1)}%</div>`};
+ $('kpis').innerHTML=COLS.slice(0,8).map(([k,l,f])=>`<div class="kpi" title="${oldName}: ${f(old)}"><span>${l}</span><b>${f(c)}</b>${delta(k)}</div>`).join('');
+ charts();
  const max=Math.max(...b.map(x=>x.rev)),w=100/b.length;
  $('chart').innerHTML=`<svg viewBox="0 0 600 170" width="100%">${b.map((x,i)=>{const X=i*600/b.length,W=600/b.length,h=v=>v/max*135;return `<rect x="${X+W*.2}" y="${150-h(x.spend)}" width="${W*.25}" height="${h(x.spend)}" fill="#f59e0b"><title>Chi phí ${nf(x.spend,1)}</title></rect><rect x="${X+W*.5}" y="${150-h(x.rev)}" width="${W*.25}" height="${h(x.rev)}" fill="#0f6e8c"><title>Doanh số ${nf(x.rev,1)}</title></rect><text x="${X+W/2}" y="165" font-size="11" text-anchor="middle">${x.label}</text>`}).join('')}</svg>`;
  const goal=+$('goal').value||0,plan=goal/31*days,done=plan?c.rev/plan*100:0,month=goal?sum(DAYS).rev/goal*100:0;
@@ -212,8 +237,30 @@ const RULES=[[/cam kết|dứt điểm|100%|khỏi hẳn/i,'Cam kết kết qu�
 function check(){const hit=RULES.filter(r=>r[0].test($('draft').value));
  $('verdict').innerHTML=hit.length?`<p><span class="tag t-off">${hit.length} điểm rủi ro</span></p><ul style="padding-left:20px">${hit.map(r=>`<li>${r[1]}: “${$('draft').value.match(r[0])[0]}”</li>`).join('')}</ul>`:'<p><span class="tag t-on">Chưa thấy điểm rủi ro trong các mẫu kiểm tra</span></p>'}
 
+function lines(series,ref){const max=Math.max(...series.flatMap(x=>x.v),ref||0)*1.1,pt=(v,i)=>`${30+i*360/19},${130-v/max*120}`;
+ return `<svg viewBox="0 0 400 150" width="100%">${series.map(x=>`<polyline fill="none" stroke="${x.color}" stroke-width="2.5" points="${x.v.map(pt).join(' ')}"/>`).join('')}${ref?`<line x1="30" x2="390" y1="${130-ref/max*120}" y2="${130-ref/max*120}" stroke="#d9534f" stroke-dasharray="5 4"/>`:''}<text x="0" y="14" font-size="11">${nf(max)}</text><text x="30" y="145" font-size="11">1</text><text x="370" y="145" font-size="11">20</text></svg>`}
+function charts(){
+ const old=DAYS.map(lastMonth),cum=l=>l.map((d,i)=>sum(l.slice(0,i+1)).rev),ratio=l=>l.map(d=>d.spend/d.rev*100);
+ $('c1').innerHTML=lines([{v:cum(old),color:'#aab4c0'},{v:cum(DAYS),color:'#0f6e8c'}]);
+ $('c2').innerHTML=lines([{v:ratio(old),color:'#aab4c0'},{v:ratio(DAYS),color:'#0f6e8c'}],50);
+ const bars=(l,fmt)=>l.map(([n,v,w])=>`<div class="hbar"><span>${n}</span><span><i style="width:${w}%"></i></span><span>${fmt(v)}</span></div>`).join('');
+ $('c3').innerHTML=bars([['Hiển thị',96000,100],['Lượt bấm',2100,70],['Mess',ALL.mess,45],['Đơn',ALL.orders,20]],v=>nf(v));
+ const g=group(ADS,'campaign').sort((x,y)=>y.spend-x.spend);
+ $('c4').innerHTML=bars(g.map(x=>[x.label,x.spend,x.spend/g[0].spend*100]),v=>nf(v,1));
+}
+// [khách, quảng cáo, [ai, nội dung, giờ, lỗi]]
+const CHATS=[
+ ['Khách 01','Ảnh combo B',[['k','Serum này bao nhiêu vậy shop?','09:02'],['s','Dạ 990k một liệu trình ạ.','09:47','Trả lời sau 45 phút'],['k','Dùng có hết nám không?','09:50'],['s','Chị yên tâm, cam kết hết nám 100% ạ.','09:51','Cam kết kết quả tuyệt đối'],['k','Để chị nghĩ thêm.','09:55']]],
+ ['Khách 02','Video review A',[['k','Cho mình đặt 1 hộp.','14:10'],['s','Dạ chị cho em xin địa chỉ nhận hàng ạ.','14:11'],['k','Mình gửi rồi nhé.','14:13'],['s','Dạ em lên đơn rồi, cảm ơn chị.','14:15']]],
+ ['Khách 03','Ảnh giá sốc G',[['k','Giá này có phí ship không?','20:05'],['s','Đọc bài đi chị, ghi rõ rồi mà.','20:06','Thái độ không lịch sự'],['k','Thôi mình không mua.','20:07']]],
+];
+function chat(i){const[name,ad,m]=CHATS[i],bad=m.filter(x=>x[3]);
+ $('custlist').innerHTML=CHATS.map((c,k)=>`<button class="cust ${k===i?'on':''}" onclick="chat(${k})">${c[0]} <span class="tag ${c[2].some(x=>x[3])?'t-off':'t-on'}">${c[2].filter(x=>x[3]).length} lỗi</span><br><small>từ: ${c[1]}</small></button>`).join('');
+ $('thread').innerHTML=m.map(x=>`<div class="msg ${x[0]==='s'?'sale':''} ${x[3]?'flag':''}">${x[1]}<div class="muted">${x[0]==='s'?'Sale':name} · ${x[2]}</div></div>`).join('');
+ $('review').innerHTML=`<h3>Kiểm tra sale</h3>${bad.length?'<ul style="padding-left:18px">'+bad.map(x=>`<li><b>${x[2]}</b> ${x[3]}</li>`).join('')+'</ul>':'<p><span class="tag t-on">Chưa thấy vi phạm</span></p>'}<p class="muted">Gợi ý để người xem lại, không tự kết luận hay xử phạt.</p>`}
+
 // Hướng dẫn: [mã, user story, vùng sáng, các bước use case, chuẩn bị màn hình]
-const reset=()=>{level='name';period='Tháng';sortKey='spend';dir=-1;hidden.clear();hidden.add('close');$('status').value='';$('account').value='';$('search').value='';$('cols').open=false};
+const reset=()=>{$('cmp').value='prev';chat(0);level='name';period='Tháng';sortKey='spend';dir=-1;hidden.clear();hidden.add('close');$('status').value='';$('account').value='';$('search').value='';$('cols').open=false};
 const TOUR=[
  ['US-01 + US-06','Là marketer, tôi muốn xem mọi tài khoản, chiến dịch, nhóm, quảng cáo trên một màn hình để so sánh, khỏi mở nhiều tab.','ads',['Mở trang, thấy quảng cáo của mọi tài khoản','Đổi cấp xem: tài khoản, chiến dịch, nhóm, quảng cáo','Lọc theo tài khoản, trạng thái, tên','Bấm tiêu đề để sắp xếp','Ẩn hoặc hiện cột'],()=>{$('cols').open=true}],
  ['US-05','Là marketer, tôi muốn xem chỉ số theo ngày, tuần, tháng để biết tiến độ hiện tại.','overview',['Chọn Ngày, Tuần hoặc Tháng','Đọc chi phí, doanh số, %CPQC, đơn','Đọc trung bình đơn, giá 1 đơn, mess, giá mess'],()=>{period='Tuần'}],
@@ -226,6 +273,10 @@ const TOUR=[
  ['US-13','Là marketer, tôi muốn bấm vào quảng cáo và xem bài viết của nó.','ads',['Bấm tên quảng cáo trong bảng','Xem nội dung chữ, ảnh hoặc video','Xem chỉ số ngay dưới bài','Cần thử: xem trước bài quảng cáo ẩn qua API'],()=>{}],
  ['US-14','Là marketer, tôi muốn kiểm tra bài viết có nguy cơ vi phạm chính sách không.','policy',['Dán nội dung hoặc chọn từ một quảng cáo','Bấm Kiểm tra','Xem từng câu có rủi ro và lý do','Tự sửa trước khi chạy'],()=>{check()}],
  ['US-15 → US-18','Đề xuất thêm: cảnh báo sự cố tài khoản, nội dung nhàm, gợi ý tăng ngân sách, nhật ký quyết định.','health',['Thấy quảng cáo bị từ chối, tài khoản sắp ngừng chạy','Biết nội dung cần thay do tần suất cao','Biết quảng cáo tốt có thể tăng ngân sách','Xem lại đã tắt, bật vì sao và kết quả sau đó'],()=>{}],
+ ['US-21','Là marketer, tôi muốn xem biểu đồ kinh doanh để thấy xu hướng và chỗ nghẽn.','charts',['Xem doanh thu luỹ kế','Xem %CPQC từng ngày so với ngưỡng','Xem phễu: bước nào rơi nhiều','Xem chi phí đang dồn vào chiến dịch nào'],()=>{}],
+ ['US-22','Là marketer, tôi muốn so với kỳ trước và cùng kỳ tháng trước để biết đang tốt lên hay xấu đi.','overview',['Chọn Ngày, Tuần hoặc Tháng','Chọn so với kỳ trước hoặc cùng kỳ tháng trước','Đọc mũi tên tăng giảm: xanh là tốt, đỏ là xấu','Rê chuột vào thẻ để xem số cũ'],()=>{$('cmp').value='month'}],
+ ['US-19','Là marketer, tôi muốn xem hội thoại của từng khách trên Pancake để biết khách từ quảng cáo nào nói gì.','chats',['Chọn khách trong danh sách','Đọc hội thoại','Biết khách đến từ quảng cáo nào','Số điện thoại, địa chỉ được che'],()=>{chat(1)}],
+ ['US-20','Là quản lý, tôi muốn kiểm tra vi phạm của sale trong hội thoại để chấn chỉnh kịp.','chats',['Khách có lỗi được gắn nhãn đỏ','Câu vi phạm được tô trong hội thoại','Xem lý do: trả lời chậm, cam kết quá mức, thái độ','Người quản lý xem lại rồi mới kết luận'],()=>{chat(0)}],
  ['US-04','Là quản lý, tôi muốn xem số cả đội theo từng người để biết cần nhắc ai.','team',['Mở góc quản lý','So chi phí, doanh thu, %CPQC từng người','Nhắc người còn quảng cáo cần tắt'],()=>{}],
  ['Giai đoạn sau','Sau khi xong Facebook: nối Odoo (đơn thật) và Pancake (tin nhắn).','next',['So đơn Facebook với đơn Odoo','Đọc chất lượng khách qua tin nhắn Pancake','Cần kiểm chứng: đơn có gắn được về đúng quảng cáo không'],()=>{}],
 ];
@@ -246,8 +297,8 @@ const SLIDES=[
  `<h2>Vấn đề</h2><div class="flow"><div class="node bad"><i>🗂️</i>Nhiều tab,<br>mỗi tài khoản một tab</div><div class="node bad"><i>⏰</i>Xem muộn<br>là mất tiền</div><div class="node bad"><i>🔌</i>Tắt rồi đơn mới về:<br>tắt oan</div><div class="node bad"><i>📝</i>Mục tiêu nhập tay<br>trên Sheet</div></div>`,
  `<h2>Người dùng nói gì</h2><div class="flow"><div class="node "><i><span class="big">4/6</span></i>người tắt khi %CPQC trên 50%</div><div class="node "><i><span class="big">1–4h</span></i>theo dõi mỗi ngày (người nói rõ thời gian)</div><div class="node "><i><span class="big">2/2</span></i>quản lý muốn một trang báo cáo</div></div><p class="muted">Hỏi 6 người chạy quảng cáo và 2 quản lý. Mẫu nhỏ, số do họ tự ước lượng.</p>`,
  `<h2>Giải pháp: một nơi để xem, hỏi và quyết định</h2><div class="flow"><div class="node "><i>🔗</i>Facebook<br><span class="muted">sau đó Odoo, Pancake</span></div><div class="ar">➜</div><div class="node core"><i>🧠</i><b>Vimetric</b><br>gom số, áp quy tắc</div><div class="ar">➜</div><div class="node "><i>👤</i>Marketer và quản lý</div></div><div class="flow"><div class="node "><i>📈</i>Báo cáo</div><div class="node "><i>🚦</i>Cảnh báo</div><div class="node "><i>🤖</i>Trợ lý</div><div class="node "><i>🛡️</i>Kiểm tra bài viết</div></div><p class="muted">Người dùng tự quyết. Không tự sửa quảng cáo.</p>`,
- `<h2>Lộ trình</h2><div class="flow"><div class="node core"><i>1️⃣</i><b>Facebook</b><br>đang làm</div><div class="ar">➜</div><div class="node "><i>2️⃣</i><b>Odoo</b><br>đơn thật</div><div class="ar">➜</div><div class="node "><i>3️⃣</i><b>Pancake</b><br>chất lượng khách</div></div>`,
- `<h2>Cái gì đã thật, cái gì là demo</h2><div class="flow"><div class="node "><i>✅</i><b>Đã chạy thật</b><br>Lấy số Facebook, xem 4 cấp, đối chiếu 1 tài khoản thấy đúng</div><div class="node "><i>🧪</i><b>Demo</b><br>Cảnh báo, mục tiêu, trợ lý, xem bài, kiểm tra chính sách, quản lý, Odoo, Pancake</div></div><p><button class="main" onclick="closeSlide();tour(0)">Xem demo từng bước →</button></p>`,
+ `<h2>Lộ trình</h2><div class="flow"><div class="node core"><i>1️⃣</i><b>Facebook</b><br>đang làm</div><div class="ar">➜</div><div class="node "><i>2️⃣</i><b>Odoo</b><br>đơn thật</div><div class="ar">➜</div><div class="node "><i>3️⃣</i><b>Pancake</b><br>hội thoại, lỗi của sale</div></div>`,
+ `<h2>Cái gì đã thật, cái gì là demo</h2><div class="flow"><div class="node "><i>✅</i><b>Đã chạy thật</b><br>Lấy số Facebook, xem 4 cấp, đối chiếu 1 tài khoản thấy đúng</div><div class="node "><i>🧪</i><b>Demo</b><br>Cảnh báo, mục tiêu, biểu đồ, so cùng kỳ, trợ lý, xem bài, kiểm tra chính sách, hội thoại, quản lý, Odoo, Pancake</div></div><p><button class="main" onclick="closeSlide();tour(0)">Xem demo từng bước →</button></p>`,
  `<h2>Em cần anh góp ý</h2><ol><li>Hướng gộp báo cáo, cảnh báo, trợ lý có đúng không?</li><li>Phần AI anh mong đến mức nào?</li><li>Trong các user story, anh thấy cái nào đáng làm trước?</li><li>Số liệu thật được đặt ở máy chủ nào?</li></ol>`,
 ];
 let cur=0;
@@ -266,7 +317,7 @@ $('account').innerHTML='<option value="">Tất cả tài khoản</option>'+[...n
 $('status').innerHTML='<option value="">Mọi trạng thái</option>'+[...new Set(ADS.map(a=>a.st[0]))].map(a=>`<option>${a}</option>`).join('');
 $('colbox').innerHTML=COLS.map(c=>`<label><input type="checkbox" ${hidden.has(c[0])?'':'checked'} onchange="this.checked?hidden.delete('${c[0]}'):hidden.add('${c[0]}');draw()"> ${c[1]}</label>`).join('');
 $('chips').innerHTML=QA.map((x,i)=>`<button class="chip" onclick="ask(QA[${i}][0])">${x[0]}</button>`).join('');
-draw();
+chat(0);draw();
 const h=location.hash.slice(1);if(h[0]==='s')slide(+h.slice(1));if(h[0]==='t')tour(+h.slice(1));
 </script>
 </body>

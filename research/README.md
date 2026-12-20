@@ -3,6 +3,7 @@
 Bản đã ẩn danh: người được phỏng vấn ghi là U1–U6, quản lý là M1–M2, đã bỏ mã nhân viên, tên tài khoản và các gợi ý có số chi tiêu.
 
 - [Trang đề tài](strategy/topic-brief.md), [PRD](strategy/prd.md), [lộ trình](strategy/roadmap.md), [nhật ký xây dựng](strategy/build-log.md)
+- [Bản điền user story](strategy/user-stories-draft.md) (chưa chốt), [demo bấm được](demo/demo.html) (dữ liệu giả)
 - [Kết quả nghiên cứu người dùng](user-research/2026-12-findings.md), [quy tắc ra quyết định](user-research/decision-rule.md), [nhật ký thử gợi ý](user-research/trial-log.md)
 - Phiếu phỏng vấn: [U1](user-research/interviews/u1.md), [U2](user-research/interviews/u2.md), [U3](user-research/interviews/u3.md), [U4](user-research/interviews/u4.md), [U5](user-research/interviews/u5.md), [U6](user-research/interviews/u6.md), [M1](user-research/interviews/m1.md), [M2](user-research/interviews/m2.md)
 - [So sánh đối thủ](competitors/meta-ai-connectors-vs-madgicx.md)
