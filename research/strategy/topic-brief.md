@@ -1,6 +1,6 @@
 # Đề tài: Vimetric
 
-**Người thực hiện:** Vũ Tiến Hùng · **Ngày:** 21/12/2026 · **Trạng thái:** bản nháp
+**Người thực hiện:** Vũ Tiến Hùng · **Ngày:** 21/12/2026 · **Trạng thái:** bản nộp
 
 **Một câu:** Canh quảng cáo Facebook theo ngưỡng của từng người: báo cái nào cần tắt, và cái đã tắt nào nên bật lại.
 
