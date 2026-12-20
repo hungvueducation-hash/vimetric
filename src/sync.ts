@@ -93,6 +93,7 @@ async function main() {
   const ids = config.accountIds.length ? config.accountIds : enabledAccounts(db);
   if (!ids.length) console.log('Chưa theo dõi tài khoản nào. Chạy: npm run sync -- <id>');
 
+  console.log(`--- ${new Date().toLocaleString('vi-VN')}`);
   const client = new FacebookClient(config.token, config.apiVersion);
   for (const id of ids) {
     try {

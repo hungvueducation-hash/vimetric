@@ -43,7 +43,7 @@ Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới l�
 
 ## Còn thiếu
 
-- ⬜ Cron mỗi giờ và lần lấy 30 ngày mỗi đêm. Chưa có cron thì không có lịch sử số tại từng thời điểm.
+- ✅ Lấy số định kỳ trên máy cá nhân (20/12): Task Scheduler, mỗi giờ 7 ngày và 02:30 lấy 30 ngày, nhật ký ở `data/sync.log`. Chỉ chạy khi máy bật và đã đăng nhập. Cron trên hosting chưa làm.
 - ⬜ Đối chiếu tay với Ads Manager.
 - ⬜ Đăng nhập, ngưỡng riêng từng người, ghi "đã tắt hay bỏ qua".
 - ⬜ Ảnh quảng cáo, tần suất, tiếp cận.

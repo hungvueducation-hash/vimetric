@@ -22,6 +22,8 @@ npm run sync           # lấy số mọi tài khoản đang theo dõi
 npm run build       # dựng giao diện
 npm start           # mở http://localhost:3132
 npm test
+# Windows: lấy số tự động mỗi giờ và mỗi đêm (thêm -Remove để gỡ)
+powershell -ExecutionPolicy Bypass -File scripts\schedule-windows.ps1
 npm run typecheck
 ```
 

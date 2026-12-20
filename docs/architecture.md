@@ -18,14 +18,53 @@ Bảng điều khiển web theo dõi quảng cáo Facebook theo ngưỡng của 
 | Máy chủ (backend) | Node.js, TypeScript | Một ngôn ngữ cho cả máy chủ và giao diện |
 | Giao diện (frontend) | React, Vite, TypeScript, Ant Design | Có sẵn bảng và bộ lọc |
 | Database (cơ sở dữ liệu) | SQLite | Một file, không cần máy chủ database; đủ cho ít người dùng |
-| Lấy số liệu định kỳ | Cron (bộ hẹn giờ của máy chủ), mỗi giờ một lần | Vẫn chạy khi không ai mở web |
+| Lấy số liệu định kỳ | Bộ hẹn giờ: Task Scheduler trên máy cá nhân, cron trên hosting | Vẫn chạy khi không ai mở web |
 | Chạy | Tuần đầu trên máy cá nhân, sau đó lên hosting hỗ trợ Node.js | Không cần Docker |
 
-## Data flow (luồng dữ liệu)
+## Sơ đồ tổng thể
 
+```mermaid
+flowchart LR
+    FB[("Facebook<br/>Marketing API")]
+    subgraph may["Máy chạy Vimetric"]
+        TIMER["Bộ hẹn giờ<br/>mỗi giờ và mỗi đêm"]
+        SYNC["sync.ts<br/>lấy số"]
+        CONN["connectors/facebook<br/>chỉ GET"]
+        DB[("SQLite")]
+        API["server.ts + report.ts<br/>chỉ nghe 127.0.0.1"]
+    end
+    WEB["Trình duyệt<br/>React + Ant Design"]
+
+    TIMER --> SYNC --> CONN
+    CONN <-->|đọc| FB
+    SYNC -->|ghi| DB
+    API -->|đọc| DB
+    WEB <-->|/api| API
 ```
-cron → connectors/facebook → lưu bản chụp số liệu → áp quy tắc → dashboard → người dùng tự tắt/bật
+
+Trang web chỉ đọc database, nên người xem không làm tốn hạn ngạch Facebook. `rules.ts` (quy tắc cảnh báo) đã viết nhưng chưa được gọi.
+
+## Luồng một lần lấy số
+
+```mermaid
+sequenceDiagram
+    participant S as sync.ts
+    participant D as SQLite
+    participant F as Facebook
+    S->>D: tài khoản đang theo dõi, lần thành công gần nhất
+    loop từng tài khoản
+        S->>F: số theo ngày của từng quảng cáo
+        S->>F: tên, trạng thái, nhóm, chiến dịch
+        S->>F: tổng chi tiêu tài khoản (để đối chiếu)
+        alt thành công
+            S->>D: ghi trọn một lần: số ngày, trạng thái, ảnh chụp nếu có đổi
+        else lỗi
+            S->>D: ghi lại lỗi, giữ mốc thành công cũ
+        end
+    end
 ```
+
+Khoảng ngày lấy: 7 ngày tính lùi từ lần thành công gần nhất (mỗi đêm là 30 ngày). Tài khoản mới thì lấy 30 ngày, quảng cáo mới thấy thì lấy bù từ ngày tạo.
 
 **Bản chụp (snapshot)** là số liệu của một quảng cáo tại một thời điểm. So các bản chụp với nhau mới biết đơn nào về muộn.
 
