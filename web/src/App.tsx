@@ -2,9 +2,10 @@ import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Table, Tag, 
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { Level, Report, ReportRow } from '../../src/report.ts';
+import { today, vietnamDayNote } from '../../src/dates.ts';
 import { countColumn, metricColumns, statusColumn } from './columns.tsx';
 
-type Account = { id: string; name: string; currency: string | null; enabled: number; fetchedAt: string | null; error: string | null };
+type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null };
 type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
 
 const LEVEL_OPTIONS = [
@@ -25,14 +26,19 @@ export function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountId, setAccountId] = useState<string>('');
   const [level, setLevel] = useState<Level>('campaign');
-  const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().startOf('month'), dayjs()]);
+  const [picked, setRange] = useState<[Dayjs, Dayjs] | null>(null);
   const [search, setSearch] = useState('');
   const [parent, setParent] = useState<Parent | null>(null);
   const [report, setReport] = useState<Report>({ rows: [], total: null });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  // Ngày theo múi giờ của tài khoản đang xem, không theo giờ máy người xem.
+  const zones = [...new Set(accounts.filter((a) => !accountId || a.id === accountId).map((a) => a.timezone).filter((z) => z !== null))];
+  const latest = dayjs(zones.map((z) => today(new Date(), z)).sort().at(-1));
+  const range: [Dayjs, Dayjs] = picked ?? [latest.startOf('month'), latest];
   const [since, until] = range.map((d) => d.format('YYYY-MM-DD'));
+  const notes = zones.map((z) => vietnamDayNote(z)).filter(Boolean);
 
   useEffect(() => {
     getJson<Account[]>('/api/accounts').then(setAccounts).catch((e) => setError(e.message));
@@ -86,6 +92,11 @@ export function App() {
         <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
         {parent && <Tag closable onClose={() => setParent(null)}>Trong: {parent.name}</Tag>}
       </Flex>
+      {notes.length > 0 && (
+        <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
+          Ngày theo múi giờ tài khoản quảng cáo. {notes.map((n) => <div key={n}>{n}.</div>)}
+        </Typography.Paragraph>
+      )}
       {failed.length > 0 && (
         <Alert
           type="warning"
@@ -101,7 +112,7 @@ export function App() {
         loading={loading}
         dataSource={filtered}
         pagination={{ defaultPageSize: 50, showSizeChanger: true }}
-        scroll={{ x: 'max-content', y: 'calc(100vh - 260px)' }}
+        scroll={{ x: 'max-content', y: notes.length ? 'calc(100vh - 330px)' : 'calc(100vh - 260px)' }}
         columns={[
           {
             key: 'name', title: 'Tên', dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,

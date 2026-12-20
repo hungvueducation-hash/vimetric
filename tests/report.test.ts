@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AdInfo } from '../src/connectors/facebook.ts';
-import { today, windows } from '../src/dates.ts';
+import { today, vietnamDayNote, windows } from '../src/dates.ts';
 import { openDb, saveAccount, type AccountData, type DayRow } from '../src/db.ts';
 import { emptyMetrics, type Metrics } from '../src/metrics.ts';
 import { buildReport } from '../src/report.ts';
@@ -38,6 +38,14 @@ test('ngày tính theo múi giờ tài khoản, khoảng dài được chia nh�
     { since: '2026-10-01', until: '2026-10-30' },
     { since: '2026-10-31', until: '2026-11-15' },
   ]);
+});
+
+test('ghi rõ một ngày của tài khoản ứng với giờ Việt Nam', () => {
+  const now = new Date('2026-12-20T05:00:00Z');
+  assert.equal(vietnamDayNote('Asia/Ho_Chi_Minh', now), '');
+  assert.equal(vietnamDayNote('Asia/Bangkok', now), '');
+  assert.match(vietnamDayNote('US/Arizona', now), /14:00 ngày đó đến 14:00 ngày hôm sau/);
+  assert.match(vietnamDayNote('Asia/Seoul', now), /22:00 ngày hôm trước đến 22:00 ngày đó/);
 });
 
 const ad = (id: string, status: string): AdInfo => ({

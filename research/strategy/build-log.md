@@ -34,6 +34,15 @@ Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới l�
 - ⬜ Khi vượt khoảng 20 tài khoản: hàng đợi chạy song song và chia mức tần suất lấy.
 - ⬜ Chưa thử: quảng cáo bị xoá trên Facebook có làm lỗi lần lấy không.
 
+### Múi giờ (chốt 20/12)
+
+- Dùng ngày theo múi giờ của tài khoản quảng cáo, khớp Ads Manager. Giao diện ghi rõ khi lệch giờ Việt Nam.
+- Xem theo ngày Việt Nam để làm sau, khi cần phân tích. Không tính được từ số theo ngày đã lưu, phải lấy thêm số theo giờ.
+
+### Tiền tệ (chưa giải quyết)
+
+- ⬜ Một số tài khoản VND có doanh thu mỗi đơn chỉ vài nghìn, ra %CPQC vô lý. Đoán là doanh thu được gửi theo đơn vị tiền khác, chưa kiểm chứng. Hùng sẽ kiểm tra; %CPQC của các tài khoản này chưa dùng được.
+
 ## Vấn đề, để giải quyết cùng nhau
 
 | # | Vấn đề | Chi tiết | Khi nào cần |

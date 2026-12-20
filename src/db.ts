@@ -90,7 +90,7 @@ export function markError(db: Database.Database, id: string, message: string, at
 export const listAccounts = (db: Database.Database) =>
   db
     .prepare(
-      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error
+      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, a.timezone, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error
        FROM tracked_accounts t LEFT JOIN accounts a ON a.id = t.id ORDER BY name`,
     )
     .all();
