@@ -8,6 +8,7 @@ Vimetric là bảng điều khiển web cho người chạy quảng cáo Faceboo
 
 ## Tài liệu
 
+- [Database](docs/database.md): sơ đồ bảng và quy ước lưu số.
 - [Kiến trúc](docs/architecture.md): bộ công nghệ, luồng dữ liệu, quy tắc gọi API và bảo mật.
 
 ## Chạy
