@@ -4,14 +4,28 @@ Biết quảng cáo nào cần tắt, và quảng cáo đã tắt nào nên bậ
 
 Vimetric là bảng điều khiển web cho người chạy quảng cáo Facebook. App theo dõi số liệu theo ngưỡng của từng người, báo quảng cáo **cần tắt**, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
 
-**Trạng thái:** đang lập kế hoạch, chưa có code. Bản đầu chỉ dùng dữ liệu Facebook và dùng quy tắc (rule); phân loại tin nhắn Pancake bằng AI làm sau.
+**Trạng thái:** đang dựng bản đầu. Đã có bảng xem quảng cáo chạy trên máy cá nhân; chưa có đăng nhập. Bản đầu chỉ dùng dữ liệu Facebook và dùng quy tắc (rule); phân loại tin nhắn Pancake bằng AI làm sau.
 
 ## Tài liệu
 
 - [Kiến trúc](docs/architecture.md): bộ công nghệ, luồng dữ liệu, quy tắc gọi API và bảo mật.
 
+## Chạy
+
+Cần Node.js 24. Chép `.env.example` thành `.env` rồi điền.
+
+```
+npm install
+npm run sync        # lấy 7 ngày gần nhất (thêm -- --days=30 để lấy 30 ngày)
+npm run build       # dựng giao diện
+npm start           # mở http://localhost:3132
+npm test
+npm run typecheck
+```
+
 ## Cấu trúc thư mục
 
 - `docs/` - tài liệu đã chốt
-- `src/` - code
+- `src/` - máy chủ, lấy số, quy tắc
+- `web/` - giao diện
 - `tests/` - kiểm thử, gồm đối chiếu số liệu

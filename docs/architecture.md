@@ -33,6 +33,8 @@ cron → connectors/facebook → lưu bản chụp số liệu → áp quy tắc
 
 ## Database
 
+- Số liệu lưu theo từng ngày, chỉ ở cấp quảng cáo (ad). Nhóm quảng cáo và chiến dịch cộng lên từ đó.
+
 - File SQLite đặt **ngoài thư mục app**, để triển khai lại không mất lịch sử. Phải thử triển khai lại để kiểm chứng trước khi dùng thật.
 
 ## Quy tắc gọi Facebook API
