@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS snapshots (
   effective_status TEXT NOT NULL, spend REAL NOT NULL, orders REAL NOT NULL, revenue REAL,
   PRIMARY KEY (run_id, ad_id)
 );
+CREATE INDEX IF NOT EXISTS snapshots_by_ad ON snapshots (ad_id, run_id);
+-- Tài khoản cần lấy số. last_success_date tính theo múi giờ tài khoản.
+CREATE TABLE IF NOT EXISTS tracked_accounts (
+  id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1,
+  last_success_date TEXT, last_success_at TEXT, last_error TEXT, last_error_at TEXT
+);
+-- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
+INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 `;
 
 export type DayRow = Metrics & { adId: string; date: string };
@@ -57,6 +65,35 @@ export function knownAdIds(db: Database.Database, accountId: string): string[] {
     .pluck()
     .all(accountId) as string[];
 }
+
+export const trackAccounts = (db: Database.Database, ids: string[]) => {
+  const add = db.prepare('INSERT INTO tracked_accounts (id) VALUES (?) ON CONFLICT(id) DO UPDATE SET enabled = 1');
+  for (const id of ids) add.run(id);
+};
+
+export const disableAccount = (db: Database.Database, id: string) => db.prepare('UPDATE tracked_accounts SET enabled = 0 WHERE id = ?').run(id).changes;
+
+export const enabledAccounts = (db: Database.Database) =>
+  db.prepare('SELECT id FROM tracked_accounts WHERE enabled = 1 ORDER BY last_success_at').pluck().all() as string[];
+
+export const lastSuccessDate = (db: Database.Database, id: string) =>
+  db.prepare('SELECT last_success_date FROM tracked_accounts WHERE id = ?').pluck().get(id) as string | null | undefined;
+
+export function markSuccess(db: Database.Database, id: string, date: string, at: string): void {
+  db.prepare('UPDATE tracked_accounts SET last_success_date = ?, last_success_at = ?, last_error = NULL, last_error_at = NULL WHERE id = ?').run(date, at, id);
+}
+
+export function markError(db: Database.Database, id: string, message: string, at: string): void {
+  db.prepare('UPDATE tracked_accounts SET last_error = ?, last_error_at = ? WHERE id = ?').run(message, at, id);
+}
+
+export const listAccounts = (db: Database.Database) =>
+  db
+    .prepare(
+      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error
+       FROM tracked_accounts t LEFT JOIN accounts a ON a.id = t.id ORDER BY name`,
+    )
+    .all();
 
 /** Ghi trọn một lần lấy của một tài khoản; lỗi giữa chừng thì không ghi gì. */
 export function saveAccount(db: Database.Database, data: AccountData, fetchedAt: string): void {
@@ -84,9 +121,17 @@ export function saveAccount(db: Database.Database, data: AccountData, fetchedAt:
     for (const d of data.daily) day.run(d);
 
     const run = db.prepare('INSERT INTO runs (account_id, fetched_at) VALUES (?, ?)').run(account.account_id, fetchedAt).lastInsertRowid;
+    // Chỉ thêm ảnh chụp khi trạng thái hoặc số khác lần trước; số tại một thời điểm là ảnh gần nhất trước đó.
     const snapshot = db.prepare(
-      `INSERT INTO snapshots SELECT ?, ?, ?, COALESCE(SUM(spend), 0), COALESCE(SUM(orders), 0), SUM(revenue) FROM daily WHERE ad_id = ?`,
+      `INSERT INTO snapshots
+       SELECT @run, @ad, @status, n.spend, n.orders, n.revenue
+       FROM (SELECT ROUND(COALESCE(SUM(spend), 0), 2) AS spend, ROUND(COALESCE(SUM(orders), 0), 2) AS orders,
+               ROUND(SUM(revenue), 2) AS revenue FROM daily WHERE ad_id = @ad) n
+       WHERE NOT EXISTS (
+         SELECT 1 FROM (SELECT * FROM snapshots WHERE ad_id = @ad ORDER BY run_id DESC LIMIT 1) p
+         WHERE p.effective_status = @status AND ROUND(p.spend, 2) = n.spend AND ROUND(p.orders, 2) = n.orders
+           AND ROUND(p.revenue, 2) IS n.revenue)`,
     );
-    for (const a of data.ads) snapshot.run(run, a.id, a.effective_status, a.id);
+    for (const a of data.ads) snapshot.run({ run, ad: a.id, status: a.effective_status });
   })();
 }

@@ -3,7 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { dbPath } from './config.ts';
-import { openDb } from './db.ts';
+import { listAccounts, openDb } from './db.ts';
 import { buildReport, LEVELS, type Level } from './report.ts';
 
 const PORT = Number(process.env.PORT ?? 3132);
@@ -20,7 +20,7 @@ createServer((req, res) => {
   if (req.method !== 'GET') return send(405, { error: 'Chỉ hỗ trợ GET' });
   try {
     if (url.pathname === '/api/accounts') {
-      return send(200, db.prepare('SELECT a.id, a.name, a.currency, a.timezone, MAX(r.fetched_at) AS fetchedAt FROM accounts a LEFT JOIN runs r ON r.account_id = a.id GROUP BY a.id ORDER BY a.name').all());
+      return send(200, listAccounts(db));
     }
     if (url.pathname === '/api/report') {
       const [level, since, until] = ['level', 'since', 'until'].map((k) => url.searchParams.get(k) ?? '');

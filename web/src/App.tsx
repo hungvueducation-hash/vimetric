@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Level, Report, ReportRow } from '../../src/report.ts';
 import { countColumn, metricColumns, statusColumn } from './columns.tsx';
 
-type Account = { id: string; name: string; currency: string; timezone: string; fetchedAt: string | null };
+type Account = { id: string; name: string; currency: string | null; enabled: number; fetchedAt: string | null; error: string | null };
 type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
 
 const LEVEL_OPTIONS = [
@@ -55,6 +55,7 @@ export function App() {
   );
   // Đang lọc thì dòng tổng của máy chủ không còn đúng, nên chỉ hiện khi xem đủ.
   const total = filtered.length === report.rows.length ? report.total : null;
+  const failed = accounts.filter((a) => a.enabled && a.error && (!accountId || a.id === accountId));
   const fetched = accounts.filter((a) => !accountId || a.id === accountId).map((a) => a.fetchedAt).filter(Boolean).sort()[0];
 
   const drill = (row: ReportRow) => {
@@ -72,7 +73,7 @@ export function App() {
           style={{ minWidth: 360 }}
           value={accountId}
           onChange={(v) => { setAccountId(v); setParent(null); }}
-          options={[{ value: '', label: 'Tất cả tài khoản' }, ...accounts.map((a) => ({ value: a.id, label: `${a.name} (${a.currency})` }))]}
+          options={[{ value: '', label: 'Tất cả tài khoản' }, ...accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))]}
         />
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v?.[0] && v[1] && setRange([v[0], v[1]])} />
         <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
@@ -85,6 +86,14 @@ export function App() {
         <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
         {parent && <Tag closable onClose={() => setParent(null)}>Trong: {parent.name}</Tag>}
       </Flex>
+      {failed.length > 0 && (
+        <Alert
+          type="warning"
+          style={{ marginBottom: 12 }}
+          message={`Lần lấy gần nhất bị lỗi ở ${failed.length} tài khoản, số có thể đã cũ`}
+          description={failed.slice(0, 5).map((a) => <div key={a.id}>{a.name}: {a.error}</div>)}
+        />
+      )}
       {error && <Alert type="error" message={error} style={{ marginBottom: 12 }} />}
       <Table<ReportRow>
         size="small"

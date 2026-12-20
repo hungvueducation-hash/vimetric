@@ -17,7 +17,8 @@ Cần Node.js 24. Chép `.env.example` thành `.env` rồi điền.
 
 ```
 npm install
-npm run sync        # lấy 7 ngày gần nhất (thêm -- --days=30 để lấy 30 ngày)
+npm run sync -- <id>   # thêm tài khoản quảng cáo và lấy số
+npm run sync           # lấy số mọi tài khoản đang theo dõi
 npm run build       # dựng giao diện
 npm start           # mở http://localhost:3132
 npm test

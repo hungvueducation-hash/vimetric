@@ -26,6 +26,14 @@ Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới l�
 - Cộng số theo ngày khớp số từ lúc chạy của Facebook trên 71 quảng cáo, chỉ lệch 2 đồng doanh thu.
 - Một lần lấy thường ngày: 5 lượt gọi, hạn ngạch cao nhất 9%.
 
+### Sửa sau khi review (20/12)
+
+- Đã sửa lỗ hổng số khi máy tắt: khoảng ngày cần lấy tính lùi từ lần lấy thành công gần nhất.
+- Đã sửa việc lấy nhầm tài khoản: danh sách theo dõi nằm trong database (`tracked_accounts`), lỗi của từng tài khoản hiện trên giao diện.
+- Ảnh chụp chỉ thêm khi số hoặc trạng thái đổi, để không phình database khi có nhiều tài khoản.
+- ⬜ Khi vượt khoảng 20 tài khoản: hàng đợi chạy song song và chia mức tần suất lấy.
+- ⬜ Chưa thử: quảng cáo bị xoá trên Facebook có làm lỗi lần lấy không.
+
 ## Vấn đề, để giải quyết cùng nhau
 
 | # | Vấn đề | Chi tiết | Khi nào cần |

@@ -14,6 +14,12 @@ erDiagram
     runs ||--o{ snapshots : "ảnh chụp"
     ads ||--o{ snapshots : "ảnh chụp"
 
+    tracked_accounts { text id PK
+                       integer enabled
+                       text last_success_date
+                       text last_success_at
+                       text last_error
+                       text last_error_at }
     accounts { text id PK
                text name
                text currency
@@ -60,6 +66,7 @@ erDiagram
 
 - **Số liệu chỉ lưu ở cấp quảng cáo.** Nhóm quảng cáo và chiến dịch cộng lên khi xem.
 - `daily` là nguồn số chính. Lấy lại một khoảng ngày thì thay số cũ của khoảng đó.
-- `snapshots` là số cộng dồn tại mỗi lần lấy, không ghi đè. Dùng để biết số ở một thời điểm đã qua.
+- `snapshots` là số cộng dồn, không ghi đè. Chỉ thêm dòng khi số hoặc trạng thái khác lần trước; số ở một thời điểm là dòng gần nhất trước thời điểm đó.
+- `tracked_accounts` là danh sách tài khoản cần lấy. Khoảng ngày cần lấy tính lùi từ lần thành công gần nhất, nên gián đoạn không để lại lỗ hổng.
 - `revenue` để trống (NULL) khi Facebook không ghi doanh thu, khác với 0.
 - Ngày tính theo múi giờ của tài khoản quảng cáo.

@@ -1,11 +1,16 @@
-// Lấy số theo ngày của các tài khoản đã cấu hình.
-// Chạy: npm run sync                          (7 ngày gần nhất, tài khoản trong FB_AD_ACCOUNT_IDS)
-//       npm run sync -- --days=30 <id> ...    (30 ngày, chỉ các tài khoản nêu ra)
+// Lấy số theo ngày của các tài khoản đang theo dõi (bảng tracked_accounts).
+// Chạy: npm run sync                          (mọi tài khoản đang bật)
+//       npm run sync -- <id> ...              (thêm vào danh sách theo dõi và chỉ lấy các tài khoản này)
+//       npm run sync -- --disable=<id>        (ngừng lấy một tài khoản)
+//       npm run sync -- --days=30             (lấy lại 30 ngày thay vì 7)
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.ts';
 import { FacebookClient, INSIGHT_FIELDS, toMetrics, type InsightRow } from './connectors/facebook.ts';
 import { addDays, today, windows } from './dates.ts';
-import { knownAdIds, openDb, saveAccount, type AccountData } from './db.ts';
+import {
+  disableAccount, enabledAccounts, knownAdIds, lastSuccessDate, markError, markSuccess, openDb, saveAccount, trackAccounts,
+  type AccountData,
+} from './db.ts';
 
 async function dailyRows(client: FacebookClient, accountId: string, since: string, until: string, adIds?: string[]) {
   const rows: InsightRow[] = [];
@@ -17,46 +22,81 @@ async function dailyRows(client: FacebookClient, accountId: string, since: strin
   return rows;
 }
 
-export async function fetchAccount(client: FacebookClient, accountId: string, known: string[], days: number, now = new Date()) {
+/**
+ * Ngày bắt đầu cần lấy. Tính lùi từ lần THÀNH CÔNG gần nhất, để máy tắt hay lấy lỗi nhiều ngày không để lại lỗ hổng.
+ * Chưa từng thành công thì lấy ít nhất 30 ngày, để có cả quảng cáo vừa tắt.
+ */
+export function startDate(until: string, days: number, lastSuccess?: string | null): string {
+  if (!lastSuccess) return addDays(until, 1 - Math.max(days, 30));
+  return addDays(lastSuccess < until ? lastSuccess : until, 1 - days);
+}
+
+export async function fetchAccount(client: FacebookClient, accountId: string, known: string[], days: number, lastSuccess?: string | null, now = new Date()) {
   const account = await client.account(accountId);
   const until = today(now, account.timezone_name);
-  const since = addDays(until, 1 - days);
-  // Lần đầu lấy rộng hơn 30 ngày để có cả quảng cáo vừa tắt.
-  const firstTime = known.length === 0;
-  const recent = await dailyRows(client, accountId, firstTime ? addDays(until, -29) : since, until);
+  const since = startDate(until, days, lastSuccess);
+  const recent = await dailyRows(client, accountId, since, until);
   const ads = await client.ads([...new Set([...known, ...recent.map((r) => r.ad_id!)])]);
 
   // Quảng cáo mới thấy: lấy bù từ ngày tạo, để tổng "từ lúc bắt đầu chạy" đúng.
   const fresh = ads.filter((a) => !known.includes(a.id));
-  const rows = recent.filter((r) => firstTime || r.date_start! >= since);
+  const rows = [...recent];
   const freshSince = fresh.map((a) => a.created_time.slice(0, 10)).sort()[0];
-  const coveredFrom = firstTime ? addDays(until, -29) : since;
-  if (freshSince && freshSince < coveredFrom) {
+  if (freshSince && freshSince < since) {
     // Lùi thêm 1 ngày vì múi giờ của ngày tạo có thể khác múi giờ tài khoản.
-    rows.push(...(await dailyRows(client, accountId, addDays(freshSince, -1), addDays(coveredFrom, -1), fresh.map((a) => a.id))));
+    rows.push(...(await dailyRows(client, accountId, addDays(freshSince, -1), addDays(since, -1), fresh.map((a) => a.id))));
   }
   const data: AccountData = {
     account,
     ads,
     daily: rows.map((r) => ({ adId: r.ad_id!, date: r.date_start!, ...toMetrics(r) })),
-    since: coveredFrom,
+    since,
     until,
   };
-  const [total] = await client.insights(accountId, { level: 'account', fields: 'spend', time_range: JSON.stringify({ since: coveredFrom, until }) });
+  const [total] = await client.insights(accountId, { level: 'account', fields: 'spend', time_range: JSON.stringify({ since, until }) });
   return { data, accountSpend: Number(total?.spend ?? 0) };
+}
+
+/** Lấy và lưu một tài khoản, ghi lại thành công hay lỗi. Lỗi của tài khoản này không chặn tài khoản khác. */
+export async function syncAccount(db: ReturnType<typeof openDb>, client: FacebookClient, id: string, days: number, now = new Date()) {
+  try {
+    const { data, accountSpend } = await fetchAccount(client, id, knownAdIds(db, id), days, lastSuccessDate(db, id), now);
+    db.transaction(() => {
+      saveAccount(db, data, now.toISOString());
+      markSuccess(db, id, data.until, now.toISOString());
+    })();
+    return { data, accountSpend };
+  } catch (error) {
+    markError(db, id, (error as Error).message, now.toISOString());
+    throw error;
+  }
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  const days = Number(args.find((a) => a.startsWith('--days='))?.slice(7) ?? 7);
+  const option = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  const unknown = args.find((a) => a.startsWith('--') && !/^--(days|disable)=/.test(a));
+  if (unknown) throw new Error(`Tuỳ chọn không hợp lệ: ${unknown}`);
+  const days = Number(option('days') ?? 7);
   if (!Number.isInteger(days) || days < 1) throw new Error('--days phải là số nguyên dương');
   const config = loadConfig(args.filter((a) => !a.startsWith('--')));
-  const client = new FacebookClient(config.token, config.apiVersion);
+  if (config.accountIds.some((id) => !/^\d+$/.test(id))) throw new Error('ID tài khoản chỉ gồm chữ số');
   const db = openDb(config.dbPath);
-  for (const id of config.accountIds) {
+
+  const disable = option('disable');
+  if (disable) {
+    console.log(disableAccount(db, disable.replace(/^act_/, '')) ? `Đã ngừng lấy ${disable}` : `Không theo dõi ${disable}`);
+    db.close();
+    return;
+  }
+  trackAccounts(db, config.accountIds.length ? config.accountIds : enabledAccounts(db).length ? [] : config.seedIds);
+  const ids = config.accountIds.length ? config.accountIds : enabledAccounts(db);
+  if (!ids.length) console.log('Chưa theo dõi tài khoản nào. Chạy: npm run sync -- <id>');
+
+  const client = new FacebookClient(config.token, config.apiVersion);
+  for (const id of ids) {
     try {
-      const { data, accountSpend } = await fetchAccount(client, id, knownAdIds(db, id), days);
-      saveAccount(db, data, new Date().toISOString());
+      const { data, accountSpend } = await syncAccount(db, client, id, days);
       const adSpend = data.daily.filter((d) => d.date >= data.since).reduce((sum, d) => sum + d.spend, 0);
       console.log(`${data.account.name} (${data.account.currency}, ${data.account.timezone_name})`);
       console.log(`  ${data.ads.length} quảng cáo, ${data.daily.length} dòng theo ngày, đối chiếu ${data.since} → ${data.until}`);

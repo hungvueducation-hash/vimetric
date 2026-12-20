@@ -10,11 +10,13 @@ function required(name: string): string {
 export const dbPath = () => process.env.VIMETRIC_DB_PATH?.trim() || join(homedir(), '.vimetric', 'vimetric.db');
 
 export function loadConfig(accountArgs: string[] = []) {
-  const ids = accountArgs.length ? accountArgs : required('FB_AD_ACCOUNT_IDS').split(',');
+  // ID trên dòng lệnh thêm tài khoản; FB_AD_ACCOUNT_IDS chỉ dùng khi database chưa theo dõi tài khoản nào.
+  const clean = (list: string[]) => list.map((id) => id.trim().replace(/^act_/, '')).filter(Boolean);
   return {
     apiVersion: process.env.FB_API_VERSION?.trim() || 'v24.0',
     token: required('FB_ACCESS_TOKEN'),
-    accountIds: ids.map((id) => id.trim().replace(/^act_/, '')).filter(Boolean),
+    accountIds: clean(accountArgs),
+    seedIds: clean((process.env.FB_AD_ACCOUNT_IDS ?? '').split(',')),
     dbPath: dbPath(),
   };
 }
