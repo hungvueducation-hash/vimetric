@@ -1,8 +1,8 @@
-import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Switch, Table, Tag, Typography } from 'antd';
+import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Table, Tag, Typography } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { Level, Report, ReportRow } from '../../src/report.ts';
-import { countColumn, flagColumn, metricColumns, statusColumn } from './columns.tsx';
+import { countColumn, metricColumns, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string; timezone: string; fetchedAt: string | null };
 type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
@@ -27,7 +27,6 @@ export function App() {
   const [level, setLevel] = useState<Level>('campaign');
   const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().startOf('month'), dayjs()]);
   const [search, setSearch] = useState('');
-  const [onlyTodo, setOnlyTodo] = useState(false);
   const [parent, setParent] = useState<Parent | null>(null);
   const [report, setReport] = useState<Report>({ rows: [], total: null });
   const [error, setError] = useState('');
@@ -52,7 +51,6 @@ export function App() {
   const filtered = report.rows.filter(
     (r) =>
       r.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (!onlyTodo || r.toOff > 0 || r.toOn > 0) &&
       (!parent || r[parent.key] === parent.id),
   );
   // Đang lọc thì dòng tổng của máy chủ không còn đúng, nên chỉ hiện khi xem đủ.
@@ -78,7 +76,6 @@ export function App() {
         />
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v?.[0] && v[1] && setRange([v[0], v[1]])} />
         <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
-        <span><Switch checked={onlyTodo} onChange={setOnlyTodo} /> Chỉ việc cần làm</span>
         <Button onClick={() => setReload((n) => n + 1)}>Tải lại</Button>
         <Typography.Text type="secondary">
           {fetched ? `Số lấy lúc ${dayjs(fetched).format('HH:mm DD/MM')}` : 'Chưa có số, hãy chạy npm run sync'}
@@ -103,20 +100,20 @@ export function App() {
             render: (name: string, row) => (level === 'ad' ? <span title={name}>{name}</span> : <a title={name} onClick={() => drill(row)}>{name}</a>),
           },
           ...(level === 'account' ? [] : [statusColumn]),
-          level === 'ad' ? flagColumn : countColumn,
+          ...(level === 'ad' ? [] : [countColumn]),
           ...metricColumns,
         ]}
         summary={() =>
           total && (
             <Table.Summary fixed>
               <Table.Summary.Row>
-                <Table.Summary.Cell index={0}><b>Tổng {filtered.length} dòng</b></Table.Summary.Cell>
-                {level !== 'account' && <Table.Summary.Cell index={1} />}
-                <Table.Summary.Cell index={2}>{countColumn.render!(null, total, 0) as React.ReactNode}</Table.Summary.Cell>
-                {metricColumns.map((c, i) => (
-                  <Table.Summary.Cell key={c.key} index={i + 3} align="right">
-                    <b>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>
-                  </Table.Summary.Cell>
+                {[
+                  <b key="name">Tổng {filtered.length} dòng</b>,
+                  ...(level === 'account' ? [] : [null]),
+                  ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
+                  ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
+                ].map((cell, i) => (
+                  <Table.Summary.Cell key={i} index={i} align={i ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
                 ))}
               </Table.Summary.Row>
             </Table.Summary>

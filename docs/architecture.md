@@ -9,7 +9,7 @@ Bảng điều khiển web theo dõi quảng cáo Facebook theo ngưỡng của 
 - Báo quảng cáo **cần tắt**.
 - Theo dõi tiếp quảng cáo đã tắt và báo **nên bật lại** khi đơn về muộn.
 
-Bản đầu dùng quy tắc (rule), chưa dùng AI. Người dùng tự quyết định tắt hay bật.
+**Giai đoạn hiện tại (20/12):** chỉ hiện dữ liệu, chưa cảnh báo hay gợi ý gì. Cảnh báo làm sau, dùng quy tắc (rule), chưa dùng AI. Người dùng tự quyết định tắt hay bật.
 
 ## Tech stack (bộ công nghệ)
 

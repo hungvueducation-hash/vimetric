@@ -53,23 +53,13 @@ const data = (ads: AdInfo[], daily: DayRow[]): AccountData => ({
 const now = new Date('2026-12-10T05:00:00Z');
 const query = { since: '2026-12-01', until: '2026-12-10' } as const;
 
-test('cộng từ ad lên chiến dịch, đếm quảng cáo cần tắt; lấy lại thì thay số cũ', () => {
+test('cộng từ ad lên chiến dịch; lấy lại thì thay số cũ', () => {
   const db = openDb(':memory:');
   const d = data([ad('a', 'ACTIVE'), ad('b', 'ACTIVE')], [day('a', 3_000_000, 1, 1_000_000), day('b', 1_000_000, 5, 5_000_000)]);
   saveAccount(db, d, now.toISOString());
   saveAccount(db, d, now.toISOString());
-  const { rows, total } = buildReport(db, { ...query, level: 'campaign' }, now);
+  const { rows, total } = buildReport(db, { ...query, level: 'campaign' });
   assert.equal(rows.length, 1);
-  assert.deepEqual([rows[0].spend, rows[0].revenue, rows[0].adCount, rows[0].toOff], [4_000_000, 6_000_000, 2, 1]);
+  assert.deepEqual([rows[0].spend, rows[0].revenue, rows[0].adCount], [4_000_000, 6_000_000, 2]);
   assert.equal(Math.round(total!.cpqc!), 67);
-});
-
-test('quảng cáo vừa tắt, đơn về muộn thì báo nên bật lại', () => {
-  const db = openDb(':memory:');
-  const at = (hour: string) => `2026-12-10T0${hour}:00:00Z`;
-  saveAccount(db, data([ad('a', 'ACTIVE')], [day('a', 2_000_000, 3, 3_000_000)]), at('1'));
-  saveAccount(db, data([ad('a', 'PAUSED')], [day('a', 2_000_000, 3, 3_000_000)]), at('2'));
-  assert.equal(buildReport(db, { ...query, level: 'ad' }, now).rows[0].flag, '');
-  saveAccount(db, data([ad('a', 'PAUSED')], [day('a', 2_000_000, 5, 5_000_000)]), at('3'));
-  assert.equal(buildReport(db, { ...query, level: 'ad' }, now).rows[0].flag, 'Nên bật lại');
 });

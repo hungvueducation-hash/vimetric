@@ -1,4 +1,4 @@
-import { Tag, Tooltip, Typography } from 'antd';
+import { Tag, Tooltip } from 'antd';
 import type { TableColumnType } from 'antd';
 import type { ReportRow } from '../../src/report.ts';
 
@@ -35,22 +35,8 @@ export const metricColumns: TableColumnType<ReportRow>[] = [
   column('hold_rate', 'Hold', 'percent', 'Xem hết hoặc ít nhất 15 giây ÷ hiển thị', 80),
 ];
 
-const COLORS = { 'Cần tắt': 'red', 'Nên bật lại': 'green', 'Đạt': 'blue', 'Đang test': 'default', 'Thiếu dữ liệu': 'orange' } as const;
-
-export const flagColumn: TableColumnType<ReportRow> = {
-  key: 'flag', title: 'Gợi ý', width: 130,
-  render: (_, r) => (r.flag ? <Tooltip title={r.reason}><Tag color={COLORS[r.flag]}>{r.flag}</Tag></Tooltip> : null),
-};
-
 export const countColumn: TableColumnType<ReportRow> = {
-  key: 'toOff', title: 'Gợi ý', width: 150, sorter: sortBy('toOff'),
-  render: (_, r) => (
-    <>
-      {r.toOff > 0 && <Tag color="red">{r.toOff} cần tắt</Tag>}
-      {r.toOn > 0 && <Tag color="green">{r.toOn} nên bật</Tag>}
-      {!r.toOff && !r.toOn && <Typography.Text type="secondary">{r.adCount} QC</Typography.Text>}
-    </>
-  ),
+  key: 'adCount', title: 'Số QC', width: 80, align: 'right', dataIndex: 'adCount', sorter: sortBy('adCount'),
 };
 
 export const statusColumn: TableColumnType<ReportRow> = {
