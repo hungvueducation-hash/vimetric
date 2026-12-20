@@ -75,12 +75,19 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 | 27/12 – 29/12 | Theo dõi quảng cáo đã tắt, báo bật lại |
 | 30/12 – 31/12 | Người dùng thử, sửa lỗi, demo |
 
+**Đã làm đến 20/12:**
+
+- Lấy số Facebook (chỉ đọc) về database, chạy định kỳ mỗi giờ trên máy của em.
+- Trang web xem số theo tài khoản, chiến dịch, nhóm quảng cáo, quảng cáo.
+- Đã chạy thử với 1 tài khoản. Chi tiêu cộng theo ngày khớp tổng Facebook trả về; chưa đối chiếu tay với Ads Manager.
+- **Chưa có** đánh dấu "cần tắt", "nên bật lại", đăng nhập và hosting. Trang hiện chỉ hiện số thô.
+
 ## 9. Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
 | Quy tắc tự động của Facebook đã đủ cho người dùng | Hỏi người dùng họ còn phải canh gì, kiểm tra trong tuần đầu |
-| Facebook ghi thiếu doanh thu (em đã gặp ở một số tài khoản) | Ghi "chưa đủ dữ liệu", không đánh dấu tắt |
+| Doanh thu Facebook ghi thiếu, hoặc sai do quy đổi tiền tệ (em đã gặp ở một số tài khoản) | Coi doanh thu Facebook là tham khảo. Dự kiến chỉ đánh dấu tắt ở tài khoản đã kiểm tra doanh thu đúng, còn lại ghi "chưa đủ dữ liệu". Muốn chính xác thì sau này nối CRM |
 | Đơn đến muộn chỉ thấy được nếu lưu số tại lúc tắt | Lưu số định kỳ ngay từ đầu |
 | Dữ liệu thật của công ty | Chỉ đọc, không sửa quảng cáo, không đưa lên nơi công khai. Chỉ đưa lên hosting khi được anh đồng ý |
 
