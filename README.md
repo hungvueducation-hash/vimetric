@@ -26,6 +26,7 @@ npm run typecheck
 
 ## Cấu trúc thư mục
 
+- `research/` - nghiên cứu: đề tài, PRD, khảo sát, đối thủ ([mục lục](research/README.md))
 - `docs/` - tài liệu đã chốt
 - `src/` - máy chủ, lấy số, quy tắc
 - `web/` - giao diện

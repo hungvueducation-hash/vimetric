@@ -1,0 +1,50 @@
+<!-- md-style -->
+# Nhật ký xây dựng và vấn đề còn mở
+
+> Hiện tại chỉ hiện dữ liệu thô: **chưa cảnh báo, chưa gợi ý, không can thiệp quảng cáo**.
+
+## Đã chốt
+
+| Ngày | Quyết định |
+|---|---|
+| 19/12 | Không phỏng vấn thêm, chốt đề tài |
+| 19/12 | Node.js (TypeScript), React, Ant Design, SQLite đặt ngoài thư mục app, cron mỗi giờ, không Docker |
+| 19/12 | Chỉ đọc Facebook, không tạo, sửa, tắt hay bật quảng cáo |
+| 20/12 | Database đủ 3 cấp (chiến dịch, nhóm, quảng cáo), số liệu chỉ lưu ở cấp quảng cáo, theo ngày |
+| 20/12 | Làm bảng Ads Manager chỉ từ Facebook trước; Odoo, Pancake để sau |
+| 20/12 | **Trước mắt chỉ dữ liệu thô**, cảnh báo làm sau khi Hùng yêu cầu |
+
+Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới là đề xuất, lệnh mặc định đang là 7 ngày, chưa có cron); nơi đưa app lên (chờ anh Đạo).
+
+## 20/12/2026: bản Ads Manager đầu tiên
+
+Đã có: lấy số theo ngày, 4 cấp xem, cột gợi ý (đã gỡ cùng ngày theo yêu cầu), chạy ở `http://localhost:3132`. 12 test đạt. Quy tắc nằm ở `src/rules.ts`, chưa được gọi ở đâu.
+
+Đã đo trên 1 tài khoản (VND):
+
+- Cộng số theo ngày khớp số từ lúc chạy của Facebook trên 71 quảng cáo, chỉ lệch 2 đồng doanh thu.
+- Một lần lấy thường ngày: 5 lượt gọi, hạn ngạch cao nhất 9%.
+
+## Vấn đề, để giải quyết cùng nhau
+
+| # | Vấn đề | Chi tiết | Khi nào cần |
+|---|---|---|---|
+| 1 | Quy tắc cảnh báo xét theo khoảng nào | Thử ngày 20/12: cả 7/7 quảng cáo đang bật vượt 50% nếu tính từ lúc chạy, dù có cái đạt 47% trong tháng 12 | Khi làm cảnh báo |
+| 2 | Chưa có đăng nhập, chưa được phép đặt số lên hosting | App chỉ mở được trên máy Hùng | Trước khi đưa người khác dùng |
+
+## Còn thiếu
+
+- ⬜ Cron mỗi giờ và lần lấy 30 ngày mỗi đêm. Chưa có cron thì không có lịch sử số tại từng thời điểm.
+- ⬜ Đối chiếu tay với Ads Manager.
+- ⬜ Đăng nhập, ngưỡng riêng từng người, ghi "đã tắt hay bỏ qua".
+- ⬜ Ảnh quảng cáo, tần suất, tiếp cận.
+- ⬜ Triển khai thử và kiểm tra file database không bị mất.
+
+## Giới hạn đã biết
+
+- Mới thử 1 tài khoản; chưa thử tài khoản USD.
+- Ngày tính theo múi giờ tài khoản (US/Arizona), lệch 14 giờ so với giờ Việt Nam.
+- Trạng thái chiến dịch ghi "Bật" kể cả khi mọi quảng cáo con đã tắt, vì đó là trạng thái riêng của chiến dịch.
+- Quảng cáo đã tắt và không chi tiêu trong 30 ngày trước lần lấy đầu thì không được theo dõi.
+- Gói JavaScript hơn 1 MB, chấp nhận ở bản đầu.
+- Database cấu trúc cũ được đổi tên thành `vimetric-v1.db.bak`. Hai file trong `sample-data/` là bản chép để xem: `vimetric.db` cập nhật ngày 20/12, file CSV quảng cáo là bản cũ.
