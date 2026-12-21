@@ -103,3 +103,13 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 3. Quản lý muốn xem số cả đội. Em có nên đưa việc này vào phạm vi đến 31/12 không?
 4. Em có được đặt số liệu quảng cáo lên hosting em tự thuê không, hay công ty có máy chủ cho em dùng?
 5. Em mở rộng đề tài thành dashboard báo cáo. Anh thấy phạm vi đến 31/12 có vừa sức không?
+
+## 11. Cập nhật sau khi nộp (21/12)
+
+Phần trên giữ nguyên như bản nộp. Sau khi chốt user story, [PRD](prd.md) và [lộ trình](roadmap.md) đã sửa như sau:
+
+- Đăng nhập 2 vai (quản lý, marketer) nằm trong phạm vi đến 31/12. Giai đoạn đầu ai cũng thấy mọi tài khoản quảng cáo; phân quyền theo tài khoản làm sau. Điều này trả lời câu hỏi 3 ở mục 10 (quản lý xem cả đội: có).
+- Ngưỡng đặt được cho nhiều chỉ số: quản lý đặt mặc định cho nhóm, mỗi người đổi lại cho riêng mình.
+- "Cùng kỳ" đổi thành so với kỳ liền trước (tháng chưa hết thì so cùng số ngày đầu tháng trước). Không làm cùng kỳ năm trước.
+- Xem bài quảng cáo và báo nên bật lại nằm trong phạm vi bắt buộc. Kiểm tra chính sách bài viết, báo bị từ chối, gợi ý tăng ngân sách ở mức "nếu còn giờ".
+- Mục "Vài người dùng thử, mỗi người chỉ thấy quảng cáo của mình" ở mục 6 không còn đúng: giai đoạn 1 mọi người thấy mọi tài khoản.
