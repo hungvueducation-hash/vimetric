@@ -72,26 +72,26 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Vai trò:** người chạy quảng cáo
 - **Tôi muốn:** thấy ngay quảng cáo nào đang lỗ hoặc cần tắt
 - **Để:** cắt lỗ sớm
-- **Xong khi:** quảng cáo có %CPQC lớn hơn 50% hiện nhãn "Cần tắt" ở đầu bảng
+- **Xong khi:** quảng cáo có %CPQC lớn hơn 50% hiện nhãn "Cần tắt" ở đầu bảng. Quảng cáo chưa đủ dữ liệu (chưa đủ số ngày hoặc chưa tiêu đủ tiền) hiện "Đang test", không hiện "Cần tắt" dù %CPQC cao hay chưa có đơn
 - **Khi nào dùng:** hàng ngày
 - **Hiện đang làm thế nào:** tự nhìn %CPQC trên Ads Manager để biết đang lỗ hay không
 - **Ai nói cần:** U1, U4, U5, U6 (đều lấy 50% làm mốc tắt); M1, M2 (quảng cáo đắt vẫn bật là chuyện đã xảy ra); U3, U6 (phát hiện lỗ muộn)
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
-- **Ghi chú:** "lỗ" = %CPQC lớn hơn 50% (Hùng xác nhận 21/12). Ngưỡng 50% là mặc định, đổi được ở US-05
+- **Ghi chú:** "lỗ" = %CPQC lớn hơn 50% (Hùng xác nhận 21/12). Ngưỡng 50% là mặc định, đổi được ở US-05. Mốc "đủ dữ liệu" (mặc định 3 ngày và đã tiêu từ 2 lần trung bình đơn) cũng đổi được ở US-05 (Hùng, 21/12). Phỏng vấn mỗi người một kiểu: U3 tiêu trên 1 triệu thì tắt, U1 tiêu đạt 2 lần trung bình đơn
 
 ### US-05. Tự đặt ngưỡng cho các chỉ số
 
 - **Vai trò:** marketer và quản lý
 - **Tôi muốn:** tự đặt ngưỡng cảnh báo cho chỉ số tôi quan tâm (trước hết %CPQC)
 - **Để:** cảnh báo đúng với sản phẩm và cách làm của tôi
-- **Xong khi:** đổi ngưỡng %CPQC từ 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"; đặt ngưỡng cho một chỉ số khác (ví dụ giá mess) thì cũng cảnh báo được
+- **Xong khi:** đổi ngưỡng %CPQC từ 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"; đặt ngưỡng cho một chỉ số khác (ví dụ giá mess) thì cũng cảnh báo được. Đổi mốc "đủ dữ liệu" từ 3 ngày thành 5 ngày thì quảng cáo mới chạy 4 ngày vẫn là "Đang test"
 - **Khi nào dùng:** lúc mới dùng, và khi đổi sản phẩm
 - **Hiện đang làm thế nào:** tự nhớ ngưỡng trong đầu
 - **Ai nói cần:** U1, U3, U4, U5, U6 (mỗi người một mốc khác nhau), M1 (cả đội theo một quy trình chung)
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
-- **Ghi chú:** các mốc phỏng vấn đã nghe: U4 tắt trên 50%, theo dõi 40–50%, tăng ngân sách dưới 40%; U5 trên 50% tắt, 45–50% xem thêm giá mes; U3 tắt khi tiêu trên 1 triệu; U1 chỉ tính khi chi tiêu đạt 2 lần trung bình đơn. Mốc khác nhau giữa các người, nên cần tự đặt được. Mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Đã chốt (21/12): quản lý đặt ngưỡng mặc định cho cả nhóm, mỗi marketer đổi lại được cho riêng mình. Giai đoạn 1 có nhiều người dùng, nên cần US-20. Ba lớp ngưỡng (chốt 21/12): hệ thống (có sẵn khi mới dùng) → nhóm (quản lý đặt) → cá nhân (marketer đặt); lấy lớp cụ thể nhất đang có giá trị, có nút về mặc định. Mặc định hệ thống: %CPQC 50%; chỉ số khác so với trung bình 30 ngày của chính tài khoản, chưa đủ dữ liệu thì không tô màu. Điểm cắt marketing và sale (bắt đầu nhắn tin hoặc trả lời lần 2, mặc định lần 2) cũng đặt theo ba lớp này
+- **Ghi chú:** các mốc phỏng vấn đã nghe: U4 tắt trên 50%, theo dõi 40–50%, tăng ngân sách dưới 40%; U5 trên 50% tắt, 45–50% xem thêm giá mes; U3 tắt khi tiêu trên 1 triệu; U1 chỉ tính khi chi tiêu đạt 2 lần trung bình đơn. Mốc khác nhau giữa các người, nên cần tự đặt được. Mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Đã chốt (21/12): quản lý đặt ngưỡng mặc định cho cả nhóm, mỗi marketer đổi lại được cho riêng mình. Giai đoạn 1 có nhiều người dùng, nên cần US-20. Ngưỡng tự đặt gồm cả mốc "đủ dữ liệu" (số ngày tối thiểu, số tiền tối thiểu hoặc bội số của trung bình đơn) của US-04 (chốt 21/12). Ba lớp ngưỡng (chốt 21/12): hệ thống (có sẵn khi mới dùng) → nhóm (quản lý đặt) → cá nhân (marketer đặt); lấy lớp cụ thể nhất đang có giá trị, có nút về mặc định. Mặc định hệ thống: %CPQC 50%; chỉ số khác so với trung bình 30 ngày của chính tài khoản, chưa đủ dữ liệu thì không tô màu. Điểm cắt marketing và sale (bắt đầu nhắn tin hoặc trả lời lần 2, mặc định lần 2) cũng đặt theo ba lớp này
 
 ### US-06. Biết nghẽn ở marketing hay ở sale
 
