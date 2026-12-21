@@ -14,4 +14,4 @@
 - **Mức cần:** phải có
 - **Giai đoạn:** giai đoạn 1 (Facebook), doanh số và đơn là số ước tính. Giai đoạn Odoo/Pancake thay bằng số chính xác
 - **Đã kiểm tra (21/12):** Facebook có cột giá trị mua hàng. Chưa đối chiếu độ chính xác với đơn thật
-- **Ghi chú:** 6 trên 8 người phỏng vấn nói số đơn trên Facebook "không lệch nhiều" so với đơn thật; U1 ước khoảng 90%; M1 và M2 xem Odoo mới chính xác nhưng quyết định theo chiến dịch thì dùng số Facebook. U2 nói có lệch về tổng giá trị và đôi khi đơn bị ghi nhầm sang chiến dịch khác. Gộp từ 3.1 và US-22 cũ. Chỉ số nào nằm ở tổng quan, chỉ số nào chỉ nằm ở phễu (US-06): chưa chốt
+- **Ghi chú:** 6 trên 8 người phỏng vấn nói số đơn trên Facebook "không lệch nhiều" so với đơn thật; U1 ước khoảng 90%; M1 và M2 xem Odoo mới chính xác nhưng quyết định theo chiến dịch thì dùng số Facebook. U2 nói có lệch về tổng giá trị và đôi khi đơn bị ghi nhầm sang chiến dịch khác. Gộp từ 3.1 và US-22 cũ. Đã chốt (21/12): tổng quan chỉ giữ 8 chỉ số trên cho gọn. CTR và các tỷ lệ chuyển nằm ở phễu (US-06a); CPM, CPC là cột có sẵn trong bảng để người dùng tự bật (US-03); hook, hold, giây xem ở US-06c
