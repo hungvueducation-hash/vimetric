@@ -47,6 +47,7 @@ Mỗi story một file trong thư mục này. Việc cần sửa một story th�
 | [US-12](us-12.md) | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | nên có | 1 |
 | [US-14](us-14.md) | Được gợi ý quảng cáo nên tăng ngân sách | nên có | 1 |
 | [US-16](us-16.md) | Xem kết quả sau khi tắt hoặc bật lại quảng cáo | nên có | 1 |
+| [US-20](us-20.md) | Đăng nhập bằng tài khoản riêng, có 2 vai | phải có | 1 |
 | [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
@@ -61,7 +62,6 @@ Mỗi story một file trong thư mục này. Việc cần sửa một story th�
 | US-17 | US-12 | Hỏi trợ lý bằng câu tự do | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt | sau | để sau | Hùng |
 | US-18 | US-19 | Xem hội thoại tin nhắn của từng khách trên Pancake | Biết khách từ quảng cáo nào nói gì | Che số điện thoại, địa chỉ; cần được phép xem | Pancake | giai đoạn sau | Hùng; U2, M1 |
 | US-19 | US-20 | Kiểm tra vi phạm của sale trong hội thoại | Chấn chỉnh kịp, giữ khách | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake | giai đoạn sau | Hùng |
-| US-20 | mới | Đăng nhập bằng tài khoản riêng, có 2 vai (quản lý, marketer) | Mỗi người có ngưỡng riêng; quản lý đặt mặc định cho nhóm | Giai đoạn 1: mọi người thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền. Chỉ quản lý thêm TKQC và gán người phụ trách (chốt 21/12) | 1 | phải có | Hùng chốt 21/12 |
 | US-21 | mới | Mỗi marketer chỉ thấy TKQC được giao | Giữ số liệu đúng người, đúng phần | Làm sau khi giai đoạn 1 chạy tốt (Hùng, 21/12) | sau | để sau | Hùng |
 | US-23 | mới | Xem phễu mua lại sau đơn | Biết bộ phận chăm sóc khách (Resale) làm tốt không | Cần Odoo. Resale chưa dùng Vimetric; có đăng nhập hay không, quyết khi làm giai đoạn Odoo (Hùng, 21/12) | Odoo | để sau | Hùng |
 
