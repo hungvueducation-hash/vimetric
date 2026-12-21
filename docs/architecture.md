@@ -19,7 +19,7 @@ Dashboard báo cáo kinh doanh cho quảng cáo Facebook (chỉ số theo kỳ, 
 | Giao diện (frontend) | React, Vite, TypeScript, Ant Design | Có sẵn bảng và bộ lọc |
 | Database (cơ sở dữ liệu) | SQLite | Một file, không cần máy chủ database; đủ cho ít người dùng |
 | Lấy số liệu định kỳ | Bộ hẹn giờ: Task Scheduler trên máy cá nhân, cron trên hosting | Vẫn chạy khi không ai mở web |
-| Chạy | Tuần đầu trên máy cá nhân, sau đó lên hosting hỗ trợ Node.js | Không cần Docker |
+| Chạy | Tuần đầu trên máy cá nhân, sau đó lên Hostinger của Hùng (Node.js và SQLite chạy được; **cron chưa kiểm tra**, xem TODO tối 21/12) | Không cần Docker. Anh Đạo đã đồng ý Hùng tự triển khai (21/12) |
 
 ## Sơ đồ tổng thể
 

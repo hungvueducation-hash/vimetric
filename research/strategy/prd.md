@@ -123,7 +123,7 @@ Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 
 - Nguồn: Facebook Marketing API, chỉ đọc.
 - Cron lấy số mỗi giờ, mỗi lần lưu một bản, không ghi đè.
-- Tuần đầu chạy trên máy cá nhân, sau đó lên hosting. Chi tiết công nghệ nằm ở `docs/architecture.md` trong repo `vimetric`.
+- Tuần đầu chạy trên máy cá nhân, sau đó lên Hostinger của Hùng. Chi tiết công nghệ nằm ở `docs/architecture.md` trong repo `vimetric`.
 - Lần lấy đầu không biết số lúc tắt của quảng cáo đã tắt trước đó, nên không xét bật lại cho chúng.
 - Chỉ lấy tài khoản đã cấu hình, vì BM có hơn 5.000 tài khoản.
 
@@ -133,7 +133,7 @@ Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 - Token nằm trong `.env`, không đưa vào git.
 - Không đưa số liệu thật vào repo public hoặc bản demo công khai.
 - Khi còn chạy trên máy cá nhân, máy tắt thì không lấy số.
-- Giai đoạn 1 mọi người đăng nhập thấy mọi TKQC; phân quyền theo TKQC làm sau. Chỉ đưa số liệu lên hosting khi anh Đạo đồng ý.
+- Giai đoạn 1 mọi người đăng nhập thấy mọi TKQC; phân quyền theo TKQC làm sau. Anh Đạo đã đồng ý Hùng tự triển khai trên Hostinger của mình (21/12). Đây là dự án cá nhân, dữ liệu là của công ty Hùng.
 
 ## 8. Câu hỏi còn mở
 

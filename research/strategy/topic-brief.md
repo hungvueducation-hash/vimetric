@@ -112,4 +112,5 @@ Phần trên giữ nguyên như bản nộp. Sau khi chốt user story, [PRD](pr
 - Ngưỡng đặt được cho nhiều chỉ số: quản lý đặt mặc định cho nhóm, mỗi người đổi lại cho riêng mình.
 - "Cùng kỳ" đổi thành so với kỳ liền trước (tháng chưa hết thì so cùng số ngày đầu tháng trước). Không làm cùng kỳ năm trước.
 - Xem bài quảng cáo và báo nên bật lại nằm trong phạm vi bắt buộc. Kiểm tra chính sách bài viết, báo bị từ chối, gợi ý tăng ngân sách ở mức "nếu còn giờ".
+- Câu hỏi 4 ở mục 10 đã có trả lời: anh Đạo đồng ý Hùng tự triển khai trên Hostinger của mình (dự án cá nhân, dữ liệu là của công ty Hùng).
 - Mục "Vài người dùng thử, mỗi người chỉ thấy quảng cáo của mình" ở mục 6 không còn đúng: giai đoạn 1 mọi người thấy mọi tài khoản.

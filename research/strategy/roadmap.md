@@ -13,13 +13,17 @@
 | Ngày | Việc | Cổng qua mốc |
 |---|---|---|
 | 18/12 – 20/12 | Trang đề tài, lấy được dữ liệu, phỏng vấn | Đã đạt: dữ liệu qua API, 6 người trả lời |
-| 21/12 – 23/12 | Khung dự án, lấy số về database, lưu số định kỳ, đăng nhập 2 vai | Số khớp Ads Manager trên các ngày cũ hơn 3 ngày |
+| 21/12 – 23/12 | Khung dự án, lấy số về database, lưu số định kỳ, đăng nhập 2 vai, **thử đưa lên Hostinger** (trang đăng nhập, một bảng số, cron lấy số) | Số khớp Ads Manager trên các ngày cũ hơn 3 ngày; chạy được trên Hostinger, cron lấy số hoạt động |
 | 24/12 – 26/12 | Dashboard báo cáo (chỉ số, biểu đồ, so kỳ trước, creative), đánh dấu cần tắt, đang test, thiếu dữ liệu, ngưỡng đặt được (quản lý mặc định, marketer riêng) | Số khớp Ads Manager; đúng các tình huống viết trước |
 | 27/12 – 29/12 | Theo dõi quảng cáo đã tắt, báo nên bật lại, xem bài quảng cáo (nếu API cho) | Phát hiện được trường hợp đơn đến muộn cài sẵn |
 | 30/12 | Người dùng dùng thử, sửa lỗi | Không còn lỗi số liệu |
 | 31/12 | Demo và báo cáo | |
 
 Số phải được lưu định kỳ từ 23/12, muộn hơn thì không còn thời gian để thấy đơn đến muộn.
+
+**Thứ tự cắt khi thiếu giờ** (cắt từ trên xuống): xem bài quảng cáo (US-10); 2 trong 4 biểu đồ; ngưỡng 2 tầng chỉ còn ngưỡng cho cả nhóm; creative. Không cắt: số khớp Ads Manager, cần tắt, nên bật lại, đăng nhập.
+
+**Cách làm:** Hùng làm cùng Claude, nên 6 giờ mỗi ngày là giả định, chưa có số đo tốc độ thật. Đo lại sau 23/12 và chỉnh phạm vi 24–29/12.
 
 ## Làm và không làm
 
@@ -28,7 +32,7 @@ Số phải được lưu định kỳ từ 23/12, muộn hơn thì không còn 
 | Dashboard báo cáo, đánh dấu cần tắt, báo nên bật lại | Phân loại tin nhắn bằng AI, phân tích nguyên nhân |
 | Số Facebook: quảng cáo, tin nhắn, đơn, doanh thu | Pancake, Odoo |
 | Luật cố định, ngưỡng mặc định theo nhóm, mỗi người đổi riêng | Agent, mục tiêu doanh số, nhắc việc |
-| Đăng nhập 2 vai, ai cũng thấy mọi TKQC; vài người dùng thử | Phân quyền theo TKQC, tự sửa quảng cáo |
+| Đưa lên Hostinger của Hùng; đăng nhập 2 vai, ai cũng thấy mọi TKQC; vài người dùng thử | Phân quyền theo TKQC, tự sửa quảng cáo |
 | Xem 2 đối thủ và quy tắc tự động của Facebook | Nghiên cứu thị trường |
 
 ## Sau 31/12 (nếu được làm tiếp)
