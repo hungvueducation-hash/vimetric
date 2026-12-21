@@ -23,8 +23,6 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-
 /** Chia khoảng dài thành các đoạn tối đa 30 ngày để mỗi lần hỏi Facebook không quá nặng. */
 export function windows(since: string, until: string, size = 30): { since: string; until: string }[] {
   const out = [];
