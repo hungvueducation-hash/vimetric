@@ -1,7 +1,7 @@
 <!-- md-style -->
 # PRD Vimetric: dashboard báo cáo và canh quảng cáo Facebook
 
-> Bản nháp ngày 19/12, cập nhật 21/12: mở rộng thành dashboard báo cáo. Mã user story theo [bản điền](user-stories-draft.md) (mức cần đã chốt 21/12; US-06 còn gác để hỏi sâu). MVP đến 31/12. Trang đề tài: [topic-brief.md](topic-brief.md).
+> Bản nháp ngày 19/12, cập nhật 21/12: mở rộng thành dashboard báo cáo. Mã user story theo [bản điền](user-stories/README.md) (mức cần đã chốt 21/12; US-06 còn gác để hỏi sâu). MVP đến 31/12. Trang đề tài: [topic-brief.md](topic-brief.md).
 
 ## 1. Vấn đề và mục tiêu
 
@@ -42,7 +42,7 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 
 ## 4. Phạm vi
 
-Cập nhật 21/12 theo mức cần đã chốt ở [bản điền](user-stories-draft.md).
+Cập nhật 21/12 theo mức cần đã chốt ở [bản điền](user-stories/README.md).
 
 | Bắt buộc (phải có, và 2 việc nâng lên) | Nếu còn giờ (nên có) | Ngoài MVP |
 |---|---|---|

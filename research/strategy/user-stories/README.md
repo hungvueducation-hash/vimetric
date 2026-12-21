@@ -1,0 +1,67 @@
+<!-- md-style -->
+
+# User story
+
+> Mỗi việc một khối. Bắt buộc 4 dòng đầu, các dòng sau bỏ trống được. Viết theo lời thường.
+
+## 1. Cách viết
+
+- **Một story một việc.** Có chữ "và" nối hai việc thì tách ra.
+- **Viết cái cần làm được, không viết cách làm.** "Biết quảng cáo nào đang lỗ", không phải "có nút lọc màu đỏ".
+- **"Để làm gì" là lợi ích thật.** Không ghi được thì story đó có thể chưa cần.
+- **"Xong khi" phải kiểm tra được.** "Dễ dùng" không kiểm tra được; "tìm ra trong dưới 5 phút" thì được.
+- **Không biết thì ghi "chưa biết".** Đừng đoán cho đủ.
+
+## 2. Ví dụ đã điền
+
+- **Vai trò:** người chạy quảng cáo
+- **Tôi muốn:** tự đổi ngưỡng %CPQC
+- **Để:** cảnh báo đúng với sản phẩm tôi bán
+- **Xong khi:** đổi 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"
+- **Khi nào dùng:** lúc mới dùng, và khi đổi sản phẩm
+- **Hiện đang làm thế nào:** tự nhớ ngưỡng trong đầu
+- **Ai nói cần:** tự nghĩ
+- **Mức cần:** phải có
+
+## 3. Mục lục
+
+`Ai nói cần`: mã người phỏng vấn (U1–U6, M1–M2) hoặc "tự nghĩ".
+`Mức cần`: phải có / nên có / để sau.
+Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Chỗ ghi "chưa biết" là cần Hùng điền.
+Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-05 gồm US-05a và US-05b.
+
+| Mã | Tên | Mức cần | Giai đoạn |
+| --- | --- | --- | --- |
+| [US-01](us-01.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 |
+| [US-02](us-02.md) | Xem nhiều TKQC trên một bảng | phải có | 1 |
+| [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 |
+| [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 |
+| [US-05a](us-05a.md) | Marketer tự đặt ngưỡng cho các chỉ số | phải có | 1 |
+| [US-05b](us-05b.md) | Quản lý đặt ngưỡng mặc định cho nhóm | phải có | 1 |
+| [US-06](us-06.md) | Biết nghẽn ở marketing hay sale (06a phễu, 06b bước nghẽn, 06c video, 06d sale) | 06a, 06b phải có; 06c nên có; 06d để sau | 1 |
+| [US-07](us-07.md) | Đặt mục tiêu doanh số | nên có | 1 |
+| [US-08](us-08.md) | Xem tỷ lệ hoàn thành mục tiêu | nên có | 1 |
+| [US-09](us-09.md) | Được nhắc và cảnh báo khi bất thường | nên có | sau US-07, 08 |
+| [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 |
+
+## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
+
+> Hùng đã chốt bảng này ngày 21/12. Nguồn: Hùng, Claude đề xuất, và mã người phỏng vấn nếu có người nói (Claude đề xuất mà không có mã thì chưa ai được hỏi). Cột "Cũ" là mã trước khi đánh số lại.
+
+| Mã    | Cũ        | Tôi muốn                                                  | Để                                        | Lưu ý khi làm thật                                                          | Giai đoạn | Mức cần     | Nguồn  |
+| ----- | --------- | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------- | --------- | ----------- | ------ |
+| US-10 | US-13 | Bấm vào quảng cáo để xem bài viết | Biết nội dung nào đang chạy | Cần thử xem trước bài quảng cáo ẩn qua API | 1 | nên có | Hùng; M1 |
+| US-11 | US-14 | Kiểm tra bài viết có vi phạm chính sách không | Tránh bị từ chối, khóa tài khoản | Chỉ cảnh báo rủi ro. Phụ thuộc US-10 | 1 | nên có | Hùng; M1 (gặp bài vi phạm) |
+| US-12 | US-15 | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | Xử lý trước khi mất đơn | Cần thử API cấp được những trạng thái nào | 1 | nên có | Claude; M1 (gặp bài vi phạm) |
+| US-13 | US-16 | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp | Phải lấy thêm tiếp cận, tần suất | 1 | để sau | Claude |
+| US-14 | US-17 | Được gợi ý quảng cáo nên tăng ngân sách | Không bỏ lỡ quảng cáo tốt | PRD đang để "nếu còn giờ" | 1 | nên có | Claude; M1, U5 (tự nhắc tăng ngân sách) |
+| US-15 | US-18 (a) | Ghi lại việc đã tắt, bật và lý do | Nhớ vì sao mình quyết định | Nếu app chỉ đọc thì người dùng tự bấm ghi. Cần hỏi người dùng | 1 | để sau | Claude |
+| US-16 | US-18 (b) | Xem kết quả sau mỗi quyết định | Biết quyết định có đúng không | Phụ thuộc US-15 | 1 | nên có | Claude; U1, U3, U4, U5, U6 (xem lại sau khi tắt) |
+| US-17 | US-12 | Hỏi trợ lý bằng câu tự do | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt | sau | để sau | Hùng |
+| US-18 | US-19 | Xem hội thoại tin nhắn của từng khách trên Pancake | Biết khách từ quảng cáo nào nói gì | Che số điện thoại, địa chỉ; cần được phép xem | Pancake | giai đoạn sau | Hùng; U2, M1 |
+| US-19 | US-20 | Kiểm tra vi phạm của sale trong hội thoại | Chấn chỉnh kịp, giữ khách | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake | giai đoạn sau | Hùng |
+| US-20 | mới | Đăng nhập bằng tài khoản riêng, có 2 vai (quản lý, marketer) | Mỗi người có ngưỡng riêng; quản lý đặt mặc định cho nhóm | Giai đoạn 1: mọi người thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền. Chỉ quản lý thêm TKQC và gán người phụ trách (chốt 21/12) | 1 | phải có | Hùng chốt 21/12 |
+| US-21 | mới | Mỗi marketer chỉ thấy TKQC được giao | Giữ số liệu đúng người, đúng phần | Làm sau khi giai đoạn 1 chạy tốt (Hùng, 21/12) | sau | để sau | Hùng |
+| US-23 | mới | Xem phễu mua lại sau đơn | Biết bộ phận chăm sóc khách (Resale) làm tốt không | Cần Odoo. Resale chưa dùng Vimetric; có đăng nhập hay không, quyết khi làm giai đoạn Odoo (Hùng, 21/12) | Odoo | để sau | Hùng |
+
+Bỏ: US-21 cũ (xem biểu đồ) vì là cách làm, nhu cầu thật đã nằm trong US-01 và US-06. US-22 cũ (so kỳ trước) đã gộp vào US-01.
