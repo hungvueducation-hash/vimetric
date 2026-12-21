@@ -25,7 +25,8 @@ const lastSuccess = (p: Problem) => (p.fetchedAt ? `số đang hiện là của 
 
 export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () => void; onExpired: () => void }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [accountId, setAccountId] = useState<string>('');
+  // Rỗng nghĩa là tất cả tài khoản (US-02: chọn được nhiều).
+  const [accountIds, setAccountIds] = useState<string[]>([]);
   const [level, setLevel] = useState<Level>('campaign');
   const [picked, setRange] = useState<[Dayjs, Dayjs] | null>(null);
   const [search, setSearch] = useState('');
@@ -35,7 +36,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   // Ngày theo múi giờ của tài khoản đang xem, không theo giờ máy người xem.
-  const zones = [...new Set(accounts.filter((a) => !accountId || a.id === accountId).map((a) => a.timezone).filter((z) => z !== null))];
+  const zones = [...new Set(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)).map((a) => a.timezone).filter((z) => z !== null))];
   const latest = dayjs(zones.map((z) => today(new Date(), z)).sort().at(-1));
   const range: [Dayjs, Dayjs] = picked ?? [latest.startOf('month'), latest];
   const [since, until] = range.map((d) => d.format('YYYY-MM-DD'));
@@ -48,12 +49,12 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   useEffect(() => {
     let stale = false;
     setLoading(true);
-    getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountId })}`)
+    getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
       .then((r) => !stale && (setReport(r), setError('')))
       .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [] }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
     return () => { stale = true; };
-  }, [level, since, until, accountId, reload]);
+  }, [level, since, until, accountIds, reload]);
 
   const filtered = report.rows.filter(
     (r) =>
@@ -63,12 +64,12 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   // Tổng tính lại từ các dòng đang hiện, mỗi loại tiền một dòng (không cộng chéo tiền khác loại).
   const totals = totalsByCurrency(filtered);
   const owners = new Map(accounts.map((a) => [a.id, a.owner]));
-  const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountId || a.id === accountId), new Date());
+  const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
 
   const drill = (row: ReportRow) => {
     setSearch('');
-    if (level === 'account') { setAccountId(row.id); setLevel('campaign'); setParent(null); }
+    if (level === 'account') { setAccountIds([row.id]); setLevel('campaign'); setParent(null); }
     if (level === 'campaign') { setParent({ key: 'campaignId', id: row.id, name: row.name }); setLevel('adset'); }
     if (level === 'adset') { setParent({ key: 'adsetId', id: row.id, name: row.name }); setLevel('ad'); }
   };
@@ -79,9 +80,14 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         <Typography.Title level={4} style={{ margin: 0 }}>Vimetric</Typography.Title>
         <Select
           style={{ minWidth: 360 }}
-          value={accountId}
-          onChange={(v) => { setAccountId(v); setParent(null); }}
-          options={[{ value: '', label: 'Tất cả tài khoản' }, ...accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))]}
+          mode="multiple"
+          allowClear
+          maxTagCount="responsive"
+          placeholder={`Tất cả tài khoản (${accounts.length})`}
+          optionFilterProp="label"
+          value={accountIds}
+          onChange={(v) => { setAccountIds(v); setParent(null); }}
+          options={accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))}
         />
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v?.[0] && v[1] && setRange([v[0], v[1]])} />
         <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />

@@ -10,6 +10,7 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.j
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const COOKIE = 'vimetric_session';
 const MAX_BODY = 10_000;
+const MAX_ACCOUNTS = 100;
 // Sai mật khẩu quá nhiều lần cho cùng một email thì tạm khoá, để không dò mật khẩu hàng loạt được.
 export const MAX_FAILED_LOGINS = 10;
 export const LOCK_MINUTES = 15;
@@ -120,7 +121,9 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
         if (url.pathname === '/api/report') {
           const [level, since, until] = ['level', 'since', 'until'].map((k) => url.searchParams.get(k) ?? '');
           if (!LEVELS.includes(level as Level) || !DATE.test(since) || !DATE.test(until)) return send(400, { error: 'Tham số không hợp lệ' });
-          return send(200, buildReport(db, { level: level as Level, since, until, accountId: url.searchParams.get('account') || undefined }));
+          const accountIds = (url.searchParams.get('account') ?? '').split(',').filter(Boolean);
+          if (accountIds.length > MAX_ACCOUNTS || accountIds.some((id) => !/^\d+$/.test(id))) return send(400, { error: 'Tham số không hợp lệ' });
+          return send(200, buildReport(db, { level: level as Level, since, until, accountIds }));
         }
         return send(404, { error: 'Không tìm thấy' });
       }

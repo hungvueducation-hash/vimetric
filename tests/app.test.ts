@@ -64,6 +64,9 @@ test('đăng nhập đúng: có cookie an toàn, rồi xem được số liệu;
     assert.equal((await fetch(s.base + '/api/accounts', { headers })).status, 200);
     assert.equal((await fetch(s.base + '/api/report?level=ad&since=2026-12-01&until=2026-12-20', { headers })).status, 200);
     assert.equal((await fetch(s.base + '/api/report?level=sai', { headers })).status, 400);
+    const range = '/api/report?level=account&since=2026-12-01&until=2026-12-20';
+    assert.equal((await fetch(s.base + range + '&account=1,2', { headers })).status, 200, 'chọn nhiều tài khoản');
+    assert.equal((await fetch(s.base + range + '&account=1,abc', { headers })).status, 400, 'ID không phải số');
   } finally {
     s.close();
   }

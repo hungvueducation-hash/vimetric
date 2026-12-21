@@ -48,9 +48,17 @@ test('mỗi dòng ở mọi cấp đều có loại tiền của tài khoản m�
 
 test('xem một tài khoản thì chỉ có một dòng tổng; không có số thì không có tổng', () => {
   const db = setup();
-  assert.equal(buildReport(db, { ...query, level: 'ad', accountId: '2' }).totals.length, 1);
+  assert.equal(buildReport(db, { ...query, level: 'ad', accountIds: ['2'] }).totals.length, 1);
   assert.deepEqual(buildReport(db, { since: '2025-01-01', until: '2025-01-31', level: 'ad' }).totals, []);
   assert.deepEqual(totalsByCurrency([]), []);
+});
+
+test('chọn nhiều tài khoản (US-02): chỉ thấy các tài khoản đã chọn, mỗi loại tiền một tổng', () => {
+  const db = setup();
+  const both = buildReport(db, { ...query, level: 'account', accountIds: ['1', '2'] });
+  assert.deepEqual(both.rows.map((r) => r.accountId).sort(), ['1', '2']);
+  assert.deepEqual(both.totals.map((t) => t.currency), ['USD', 'VND']);
+  assert.equal(buildReport(db, { ...query, level: 'account', accountIds: [] }).rows.length, 3, 'rỗng là tất cả');
 });
 
 test('tổng tính lại được từ các dòng đang lọc (không cộng chéo kể cả khi chỉ còn một nửa số dòng)', () => {

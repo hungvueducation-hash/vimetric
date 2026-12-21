@@ -26,7 +26,9 @@ function sumsByAd(db: Database.Database, since: string, until: string) {
   return new Map((rows as (Metrics & { adId: string })[]).map(({ adId, ...m }) => [adId, m as Metrics]));
 }
 
-export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountId?: string }): Report {
+/** Chọn nhiều TKQC (US-02): `accountIds` rỗng hoặc không có nghĩa là tất cả. */
+export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[] }): Report {
+  const chosen = q.accountIds ?? [];
   const ads = db
     .prepare(
       `SELECT ads.id, ads.name, ads.effective_status AS status,
@@ -34,9 +36,9 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
          c.id AS campaignId, c.name AS campaignName, c.effective_status AS campaignStatus,
          a.id AS accountId, a.name AS accountName, a.currency
        FROM ads JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id JOIN accounts a ON a.id = c.account_id
-       WHERE @accountId IS NULL OR a.id = @accountId`,
+       ${chosen.length ? `WHERE a.id IN (${chosen.map(() => '?').join(', ')})` : ''}`,
     )
-    .all({ accountId: q.accountId ?? null }) as AdRow[];
+    .all(...chosen) as AdRow[];
   const inRange = sumsByAd(db, q.since, q.until);
   const groups = new Map<string, ReportRow>();
 
