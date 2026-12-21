@@ -8,4 +8,4 @@ Bản đã ẩn danh: người được phỏng vấn ghi là U1–U6, quản l�
 - Phiếu phỏng vấn: [U1](user-research/interviews/u1.md), [U2](user-research/interviews/u2.md), [U3](user-research/interviews/u3.md), [U4](user-research/interviews/u4.md), [U5](user-research/interviews/u5.md), [U6](user-research/interviews/u6.md), [M1](user-research/interviews/m1.md), [M2](user-research/interviews/m2.md)
 - [So sánh đối thủ](competitors/meta-ai-connectors-vs-madgicx.md)
 
-Trang đề tài và PRD mô tả sản phẩm đến 31/12, có cảnh báo. Bản đang chạy mới chỉ hiện dữ liệu.
+Trang đề tài và PRD mô tả sản phẩm đến 31/12, gồm báo cáo và cảnh báo. Bản đang chạy mới chỉ hiện dữ liệu.

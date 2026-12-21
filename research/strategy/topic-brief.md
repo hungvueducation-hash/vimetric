@@ -2,11 +2,13 @@
 
 **Người thực hiện:** Vũ Tiến Hùng · **Ngày:** 21/12/2026 · **Trạng thái:** bản nộp
 
-**Một câu:** Canh quảng cáo Facebook theo ngưỡng của từng người: báo cái nào cần tắt, và cái đã tắt nào nên bật lại.
+**Một câu:** Dashboard báo cáo kinh doanh cho người chạy quảng cáo Facebook: gom số liệu về một màn hình, theo dõi tiến độ và so cùng kỳ, đồng thời báo cái nào cần tắt và cái đã tắt nào nên bật lại.
+
+> Cập nhật 21/12: đề tài mở rộng từ "cảnh báo tắt, bật" thành dashboard báo cáo. Cảnh báo vẫn là điểm khác biệt, báo cáo là nền.
 
 ## 1. Vấn đề
 
-Người chạy quảng cáo bán qua tin nhắn phải mở từng chiến dịch, xem từng chỉ số, nhiều lần trong ngày để quyết định tắt hay giữ. Xem muộn thì mất tiền. Tắt rồi mà đơn đến muộn thì quảng cáo tốt bị tắt oan.
+Người chạy quảng cáo bán qua tin nhắn phải mở từng chiến dịch, xem từng chỉ số, nhiều lần trong ngày để quyết định tắt hay giữ. Xem muộn thì mất tiền. Tắt rồi mà đơn đến muộn thì quảng cáo tốt bị tắt oan. Số liệu nằm rải ở nhiều tài khoản, mỗi tài khoản một tab, và báo cáo tiến độ, so cùng kỳ phải làm tay trên bảng tính.
 
 ## 2. Người dùng
 
@@ -31,13 +33,13 @@ Trước đó, khảo sát 45 người làm marketing và phỏng vấn 5 ngư�
 
 ## 4. Giải pháp
 
-Một trang web (dashboard) gộp mọi quảng cáo đang chạy của nhiều tài khoản.
+Một trang web (dashboard báo cáo) gộp mọi quảng cáo đang chạy của nhiều tài khoản.
 
-1. **Xem:** chi tiêu, đơn, doanh thu, tỷ lệ chi phí quảng cáo trên doanh thu, tin nhắn.
+1. **Báo cáo:** chi tiêu, đơn, doanh thu, tỷ lệ chi phí quảng cáo trên doanh thu (%CPQC), tin nhắn, giá mỗi đơn. Xem theo ngày, tuần, tháng và theo cấp tài khoản, chiến dịch, nhóm, quảng cáo, creative. Có biểu đồ và so với kỳ trước, cùng kỳ.
 2. **Cần tắt:** đánh dấu theo ngưỡng người dùng tự đặt, kèm lý do. Ví dụ mặc định: trên 50%, đã chạy đủ 3 ngày và tiêu đủ 2 lần giá trị đơn trung bình. Chưa đủ thì ghi "đang test".
 3. **Nên bật lại:** tiếp tục theo dõi quảng cáo đã tắt, báo khi đơn đến muộn làm nó đạt ngưỡng.
 
-**Điểm khác biệt dự kiến** là bước 3: kiểm lại chính quyết định tắt. Em chưa kiểm tra hết quy tắc tự động của Facebook và các công cụ khác có làm được việc này chưa.
+**Điểm khác biệt dự kiến** là bước 2 và 3: báo cáo đã có nhiều công cụ, còn kiểm lại chính quyết định tắt thì chưa thấy. Em chưa kiểm tra hết quy tắc tự động của Facebook và các công cụ khác có làm được việc này chưa.
 
 ## 5. AI ở đâu
 
@@ -49,11 +51,11 @@ AI dành cho phần phải đọc hiểu, ví dụ phân biệt khách thật v�
 
 | Làm | Để sau |
 |---|---|
-| Bước 1, 2, 3 ở mục 4 | Phân loại tin nhắn bằng AI |
-| Dữ liệu Facebook (quảng cáo, tin nhắn, đơn và doanh thu Facebook ghi nhận) | Pancake, Odoo |
+| Bước 1, 2, 3 ở mục 4, gồm biểu đồ, so cùng kỳ, creative | Phân loại tin nhắn bằng AI, trợ lý hỏi đáp |
+| Dữ liệu Facebook (quảng cáo, tin nhắn, đơn và doanh thu Facebook ghi nhận) | Pancake, Odoo (hội thoại khách, kiểm tra sale, đơn thật) |
 | Người dùng tự quyết và tự tắt, bật | Hệ thống tự sửa quảng cáo |
 | Vài người dùng thử, mỗi người đăng nhập và chỉ thấy quảng cáo của mình | Phân quyền cho quản lý, thu phí |
-| | Biểu đồ xu hướng, phân tích nguyên nhân, thông báo qua tin nhắn |
+| | Mục tiêu doanh số và nhắc việc, kiểm tra chính sách bài viết, thông báo qua tin nhắn, phân tích nguyên nhân |
 
 **Cách chạy:** viết bằng Node.js, lấy số mỗi giờ. Tuần đầu chạy trên máy của em, sau đó đưa lên web hosting để người dùng mở được từ máy của họ.
 
@@ -62,6 +64,7 @@ AI dành cho phần phải đọc hiểu, ví dụ phân biệt khách thật v�
 | Chỉ số | Mục tiêu | Cách đo |
 |---|---|---|
 | Số liệu so với Ads Manager | Khớp trên các ngày cũ hơn 3 ngày | Đối chiếu cùng thời điểm |
+| Báo cáo đủ chỉ số | Xem được chi tiêu, đơn, doanh thu, %CPQC, mess, giá mess, trung bình đơn, giá mỗi đơn theo ngày, tuần, tháng, có so kỳ trước | Đối chiếu từng chỉ số với Ads Manager |
 | Đánh dấu đúng quy tắc | Đúng cả 5 tình huống viết trước | Gồm cần tắt, đang test, nên bật lại, thiếu dữ liệu |
 | Thời gian biết quảng cáo nào cần tắt | Dưới 5 phút | Bấm giờ với người dùng thử, so với cách làm hiện tại |
 | Người dùng làm theo | Ít nhất 1 gợi ý được thực hiện | Kiểm tra trạng thái quảng cáo trên Facebook |
@@ -73,7 +76,7 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 | Thời gian | Kết quả |
 |---|---|
 | 21/12 – 23/12 | Lấy số về database, bắt đầu lưu số định kỳ |
-| 24/12 – 26/12 | Dashboard và đánh dấu cần tắt |
+| 24/12 – 26/12 | Dashboard báo cáo (chỉ số, biểu đồ, so cùng kỳ, creative) và đánh dấu cần tắt |
 | 27/12 – 29/12 | Theo dõi quảng cáo đã tắt, báo bật lại |
 | 30/12 – 31/12 | Người dùng thử, sửa lỗi, demo |
 
@@ -98,4 +101,5 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 1. Anh mong phần AI trong đề tài đến mức nào?
 2. Hướng "báo nên bật lại" đã đủ khác các công cụ sẵn có chưa?
 3. Quản lý muốn xem số cả đội. Em có nên đưa việc này vào phạm vi đến 31/12 không?
+5. Em mở rộng đề tài thành dashboard báo cáo. Anh thấy phạm vi đến 31/12 có vừa sức không?
 4. Em có được đặt số liệu quảng cáo lên hosting em tự thuê không, hay công ty có máy chủ cho em dùng?

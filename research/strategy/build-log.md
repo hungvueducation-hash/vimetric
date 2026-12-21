@@ -14,6 +14,7 @@
 | 20/12 | Làm bảng Ads Manager chỉ từ Facebook trước; Odoo, Pancake để sau |
 | 20/12 | Repo `vimetric` là repo nộp, gồm code và nghiên cứu đã ẩn danh. Mỗi tài liệu chỉ có một bản, ở `research/`; phần riêng tư để ở repo khác |
 | 20/12 | **Trước mắt chỉ dữ liệu thô**, cảnh báo làm sau khi Hùng yêu cầu |
+| 21/12 | Mở rộng đề tài thành dashboard báo cáo kinh doanh; cảnh báo vẫn là điểm khác biệt. Thứ tự sau Facebook không đổi: Odoo, Pancake |
 
 Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới là đề xuất, lệnh mặc định đang là 7 ngày, chưa có cron); nơi đưa app lên (chờ anh Đạo).
 

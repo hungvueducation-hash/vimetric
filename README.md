@@ -1,8 +1,8 @@
 # Vimetric
 
-Biết quảng cáo nào cần tắt, và quảng cáo đã tắt nào nên bật lại.
+Dashboard báo cáo kinh doanh cho người chạy quảng cáo Facebook, kèm cảnh báo quảng cáo nào cần tắt và cái đã tắt nào nên bật lại.
 
-Vimetric là bảng điều khiển web cho người chạy quảng cáo Facebook. App theo dõi số liệu theo ngưỡng của từng người, báo quảng cáo **cần tắt**, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
+Vimetric là bảng điều khiển web cho người chạy quảng cáo Facebook: gom số liệu về một màn hình, xem theo ngày, tuần, tháng và so cùng kỳ. App còn theo dõi số liệu theo ngưỡng của từng người, báo quảng cáo **cần tắt**, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
 
 **Trạng thái:** đang dựng bản đầu. Bản hiện tại chỉ hiện dữ liệu, chưa đưa cảnh báo hay gợi ý; chạy trên máy cá nhân, chưa có đăng nhập. Bản đầu chỉ dùng dữ liệu Facebook và dùng quy tắc (rule); phân loại tin nhắn Pancake bằng AI làm sau.
 

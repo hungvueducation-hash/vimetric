@@ -1,13 +1,13 @@
 <!-- md-style -->
-# PRD Vimetric: canh quảng cáo Facebook
+# PRD Vimetric: dashboard báo cáo và canh quảng cáo Facebook
 
-> Bản nháp ngày 19/12. MVP đến 31/12. Trang đề tài: [topic-brief.md](topic-brief.md).
+> Bản nháp ngày 19/12, cập nhật 21/12: mở rộng thành dashboard báo cáo. Các user story mới còn nằm ở [bản điền](user-stories-draft.md), chưa chốt. MVP đến 31/12. Trang đề tài: [topic-brief.md](topic-brief.md).
 
 ## 1. Vấn đề và mục tiêu
 
 Người chạy quảng cáo phải xem từng chiến dịch nhiều lần mỗi ngày để tắt kịp, và quảng cáo đã tắt có thể vẫn được ghi thêm đơn muộn.
 
-**Mục tiêu:** mở một trang là biết quảng cáo nào cần tắt và quảng cáo đã tắt nào nên bật lại, trong dưới 5 phút.
+**Mục tiêu:** mở một trang là thấy tiến độ kinh doanh (chỉ số theo ngày, tuần, tháng, so cùng kỳ), biết quảng cáo nào cần tắt và quảng cáo đã tắt nào nên bật lại, trong dưới 5 phút.
 
 ## 2. Người dùng
 
@@ -44,6 +44,8 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 | Bắt buộc | Nếu còn giờ | Ngoài MVP |
 |---|---|---|
 | 3 use case ở mục 5 | Thông báo qua tin nhắn | Phân loại tin nhắn bằng AI |
+| Báo cáo theo ngày, tuần, tháng; biểu đồ; so cùng kỳ; creative (UC-04) | | Mục tiêu doanh số, nhắc việc, trợ lý hỏi đáp, kiểm tra chính sách |
+| | | Hội thoại Pancake, kiểm tra sale, đơn thật Odoo |
 | Danh sách tài khoản cấu hình sẵn, đăng nhập riêng từng người | Gợi ý tăng ngân sách dưới 40% | Pancake, Odoo |
 | Ngưỡng chỉnh được | | Phân quyền cho quản lý |
 | | | Tự tắt, bật quảng cáo |
@@ -55,6 +57,11 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 | US-01 | Là người chạy quảng cáo, tôi muốn xem mọi quảng cáo trên một trang để khỏi mở từng chiến dịch | UC-01 |
 | US-02 | Là người chạy quảng cáo, tôi muốn biết cái nào cần tắt kèm lý do để tắt kịp | UC-02 |
 | US-03 | Là người chạy quảng cáo, tôi muốn được báo khi quảng cáo đã tắt có đơn muộn để bật lại | UC-03 |
+| US-05 | Là marketer, tôi muốn xem chỉ số theo ngày, tuần, tháng để biết tiến độ hiện tại | UC-04 |
+| US-06 | Là marketer, tôi muốn xem mọi tài khoản, chiến dịch, nhóm, quảng cáo trên một màn hình, lọc, sắp xếp, ẩn hiện cột | UC-01 |
+| US-11 | Là marketer, tôi muốn xem creative kèm chỉ số để biết nội dung nào hiệu quả | UC-04 |
+| US-21 | Là marketer, tôi muốn xem biểu đồ kinh doanh để thấy xu hướng | UC-04 |
+| US-22 | Là marketer, tôi muốn so với kỳ trước và cùng kỳ để biết đang tốt lên hay xấu đi | UC-04 |
 | US-04 | Là quản lý, tôi muốn xem chi phí và doanh thu của cả đội theo từng người, từng chiến dịch để biết cần nhắc ai | Chưa viết |
 
 ### UC-01: Xem quảng cáo đang chạy
@@ -65,6 +72,16 @@ Mở trang, thấy một bảng gộp các tài khoản: tên, tài khoản, chi
 - Thiếu doanh thu hiện "chưa có", không hiện 0.
 - Tiền VND và USD không cộng chung.
 - Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo, không lặng lẽ dùng số cũ.
+
+### UC-04: Báo cáo theo kỳ và so cùng kỳ
+
+Chọn ngày, tuần hoặc tháng, thấy chi tiêu, đơn, doanh thu, %CPQC, mess, giá mess, trung bình đơn, giá mỗi đơn; biểu đồ doanh thu luỹ kế, %CPQC theo ngày, phễu, chi phí theo chiến dịch; cấp xem gồm creative.
+
+- Mỗi chỉ số khớp Ads Manager ở cùng khoảng ngày, trên các ngày cũ hơn 3 ngày.
+- So kỳ trước và cùng kỳ: tăng giảm hiện theo phần trăm, chỉ số càng thấp càng tốt (%CPQC, giá) tô ngược màu.
+- Kỳ trước chưa có số thì hiện "chưa có", không hiện 0.
+- **?Chưa xác nhận:** "cùng kỳ" là cùng ngày của tháng trước hay năm trước.
+- Lấy được nội dung creative qua API: chưa thử.
 
 ### UC-02: Cần tắt
 

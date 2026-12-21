@@ -4,7 +4,7 @@
 
 ## Mục tiêu
 
-Bảng điều khiển web theo dõi quảng cáo Facebook theo ngưỡng của từng người:
+Dashboard báo cáo kinh doanh cho quảng cáo Facebook (chỉ số theo kỳ, so cùng kỳ, biểu đồ), kèm theo dõi theo ngưỡng của từng người:
 
 - Báo quảng cáo **cần tắt**.
 - Theo dõi tiếp quảng cáo đã tắt và báo **nên bật lại** khi đơn về muộn.
