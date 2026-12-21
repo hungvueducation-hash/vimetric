@@ -2,7 +2,7 @@
 
 Dashboard báo cáo kinh doanh cho người chạy quảng cáo Facebook: gom số liệu của nhiều tài khoản về một màn hình, xem theo ngày, tuần, tháng và so với kỳ trước. App báo quảng cáo **cần tắt** theo ngưỡng của từng người, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
 
-**Trạng thái (21/12):** đang dựng bản đầu. Hiện chỉ có bảng số liệu theo 4 cấp; chưa có cảnh báo, đăng nhập. Chạy trên máy cá nhân, sẽ đưa lên Hostinger. Bản đầu chỉ dùng dữ liệu Facebook và luật cố định; Odoo, Pancake và AI làm sau.
+**Trạng thái (21/12):** đang dựng bản đầu. Hiện có bảng số liệu theo 4 cấp và đăng nhập (nhánh `feat/login`); chưa có cảnh báo. Chạy trên máy cá nhân, sẽ đưa lên Hostinger. Bản đầu chỉ dùng dữ liệu Facebook và luật cố định; Odoo, Pancake và AI làm sau.
 
 ## Tài liệu
 
@@ -18,8 +18,9 @@ Cần Node.js 22.18 trở lên (đã thử 22 và 24). Chép `.env.example` thà
 npm install
 npm run sync -- <id>   # thêm tài khoản quảng cáo và lấy số
 npm run sync           # lấy số mọi tài khoản đang theo dõi
+npm run user -- create-manager <email>   # tạo quản lý đầu tiên (hỏi mật khẩu trong terminal)
 npm run build          # dựng giao diện
-npm start              # mở http://localhost:3132
+npm start              # mở http://localhost:3132, đăng nhập bằng tài khoản vừa tạo
 npm test
 npm run typecheck
 # Windows: lấy số tự động mỗi giờ và mỗi đêm (thêm -Remove để gỡ)

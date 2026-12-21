@@ -56,7 +56,7 @@ flowchart LR
         SYNC["sync.ts<br/>lấy số"]
         CONN["connectors/facebook<br/>chỉ GET"]
         DB[("SQLite")]
-        API["server.ts + report.ts<br/>chỉ nghe 127.0.0.1"]
+        API["server.ts + app.ts + report.ts<br/>chỉ nghe 127.0.0.1"]
     end
     WEB["Trình duyệt<br/>React + Ant Design"]
 
@@ -107,9 +107,18 @@ Khoảng ngày lấy: 7 ngày tính lùi từ lần thành công gần nhất (m
 - Chỉ lấy các tài khoản đã cấu hình.
 - Ghim phiên bản Graph API và tự giảm tốc theo mức hạn ngạch đã dùng.
 
+## Đăng nhập (US-20, nhánh `feat/login`)
+
+- **Hai vai:** quản lý (`manager`) và marketer. Không có tự đăng ký; quản lý đầu tiên tạo bằng lệnh `npm run user -- create-manager <email>` (mật khẩu nhập trong terminal, không hiện ra, không nhận qua tham số dòng lệnh). Quên mật khẩu thì quản lý đặt lại; quản lý duy nhất quên thì dùng `npm run user -- reset-password <email>`.
+- **Mật khẩu:** băm bằng scrypt có sẵn trong Node (không thêm thư viện), tối thiểu 8 ký tự. Sai email và sai mật khẩu cho cùng một thông báo.
+- **Phiên:** cookie `HttpOnly`, `SameSite=Strict`, thêm `Secure` khi chạy sau HTTPS (nhận biết qua `x-forwarded-proto`). Hết hạn sau **7 ngày không dùng**. Database chỉ lưu bản băm của mã phiên.
+- **Chống dò mật khẩu:** sai 10 lần cho cùng một email thì khoá 15 phút. Bộ đếm nằm trong bộ nhớ, khởi động lại server thì xoá. Nhược điểm: ai biết email cũng có thể cố tình gây khoá.
+- **Phạm vi:** mọi đường dẫn `/api` cần đăng nhập, trừ `/api/login`. Trang web tĩnh tải được không cần đăng nhập (để hiện trang đăng nhập). Giai đoạn 1 ai đăng nhập cũng thấy mọi TKQC; phân quyền theo TKQC làm sau (US-21).
+- **Chưa làm:** màn hình quản lý tạo marketer (US-27), đổi tên miền cho phép. Server **vẫn chỉ nghe 127.0.0.1 và chặn Host lạ**; chỉ mở ra ngoài khi đã có HTTPS và triển khai lên Hostinger.
+
 ## Bảo mật
 
 - Token (mã truy cập) để trong `.env`, không đưa lên git.
-- Mỗi người đăng nhập riêng và chỉ thấy quảng cáo của mình.
+- Mỗi người đăng nhập riêng. Giai đoạn 1 ai đăng nhập cũng thấy mọi TKQC.
 - Dữ liệu thật và file database không đưa lên git.
 - Thiếu dữ liệu thì báo "chưa đủ dữ liệu", không ghi là 0.

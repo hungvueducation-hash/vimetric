@@ -13,7 +13,8 @@ Hai thứ không có trên GitHub (đã gitignore), phải chép riêng từ má
 2. Chép `.env` và `data/vimetric.db` vào đúng chỗ (tạo thư mục `data/` nếu chưa có). Không chép file `-wal`, `-shm`.
 3. Cần Node.js 22.18 trở lên (đã thử 22 và 24). Chạy `npm install`.
 4. `npm run build` (thư mục `web/dist/` không có trên GitHub).
-5. `npm start`, mở http://127.0.0.1:3132.
+5. Database chép từ máy cũ đã có tài khoản thì bỏ qua bước này. Chưa có: `npm run user -- create-manager <email>` (nhập mật khẩu trong terminal).
+6. `npm start`, mở http://127.0.0.1:3132 và đăng nhập.
 
 Muốn cập nhật dữ liệu: `npm run sync`. Token chỉ đọc (GET).
 

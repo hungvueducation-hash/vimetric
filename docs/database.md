@@ -13,6 +13,7 @@ erDiagram
     accounts ||--o{ runs : "mỗi lần lấy"
     runs ||--o{ snapshots : "ảnh chụp"
     ads ||--o{ snapshots : "ảnh chụp"
+    users ||--o{ sessions : "phiên đăng nhập"
 
     tracked_accounts { text id PK
                        integer enabled
@@ -60,6 +61,15 @@ erDiagram
                 real spend
                 real orders
                 real revenue }
+    users { integer id PK
+            text email
+            text password_hash
+            text role
+            text created_at }
+    sessions { text token_hash PK
+               integer user_id FK
+               text created_at
+               text last_seen_at }
 ```
 
 ## Quy ước
@@ -70,3 +80,5 @@ erDiagram
 - `tracked_accounts` là danh sách tài khoản cần lấy. Khoảng ngày cần lấy tính lùi từ lần thành công gần nhất, nên gián đoạn không để lại lỗ hổng.
 - `revenue` để trống (NULL) khi Facebook không ghi doanh thu, khác với 0.
 - Ngày tính theo múi giờ của tài khoản quảng cáo.
+- `users`: email lưu chữ thường, không trùng. `role` chỉ là `manager` (quản lý) hoặc `marketer`. Mật khẩu lưu dạng băm scrypt (`scrypt:N:r:p:muối:băm`), không bao giờ lưu mật khẩu thô.
+- `sessions`: chỉ lưu **bản băm** của mã phiên, nên lộ file database cũng không lộ mã đang dùng được. Phiên hết hạn sau 7 ngày không dùng; mỗi lần dùng thì gia hạn. Xoá người dùng hoặc đặt lại mật khẩu thì phiên của người đó bị xoá.
