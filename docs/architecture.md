@@ -19,7 +19,30 @@ Dashboard báo cáo kinh doanh cho quảng cáo Facebook (chỉ số theo kỳ, 
 | Giao diện (frontend) | React, Vite, TypeScript, Ant Design | Có sẵn bảng và bộ lọc |
 | Database (cơ sở dữ liệu) | SQLite | Một file, không cần máy chủ database; đủ cho ít người dùng |
 | Lấy số liệu định kỳ | Bộ hẹn giờ: Task Scheduler trên máy cá nhân, cron trên hosting | Vẫn chạy khi không ai mở web |
-| Chạy | Tuần đầu trên máy cá nhân, sau đó lên Hostinger của Hùng (Node.js và SQLite chạy được; **cron chưa kiểm tra**, xem TODO tối 21/12) | Không cần Docker. Anh Đạo đã đồng ý Hùng tự triển khai (21/12) |
+| Chạy | Tuần đầu trên máy cá nhân, sau đó lên Hostinger của Hùng (Node.js và SQLite chạy được; cron chạy được lệnh Node, xem mục "Hostinger" bên dưới) | Không cần Docker. Anh Đạo đã đồng ý Hùng tự triển khai (21/12) |
+
+## Hostinger (kiểm tra ngày 21/12/2026, chỉ đọc trong hPanel)
+
+Gói Business Web Hosting, hạn đến 17/03/2027. Đã có vài app Node.js khác chạy trên cùng gói.
+
+| Mục cần biết | Kết quả |
+|---|---|
+| Cron job | **Có.** Trang Cron Jobs của app Node có kiểu "Node.js" (lệnh dạng `node --env-file=<.env> <file>`), nên cron chạy được lệnh Node và đọc được `.env` |
+| Bản Node của cron và app | **Node 22.x.** Chưa thấy cách chọn Node 24 |
+| Cron chạy mỗi giờ được không | Chưa biết (chưa xem hết danh sách chọn giờ) |
+| SSH | Có (đang bật) |
+| Cài better-sqlite3 | Chưa kiểm tra cho Vimetric. Một app khác trên cùng gói từng chạy `better-sqlite3` trên Node 22 |
+| Thư mục ghi được ngoài app để đặt DB | Chưa kiểm tra |
+| Tên miền hoặc subdomain có HTTPS | Chưa kiểm tra |
+| Triển khai lại có mất DB không | Chưa thử. Ghi chú cũ: mỗi lần deploy Hostinger giữ file theo bản deploy, thư mục `data/` cũ không tự giữ lại |
+| Giới hạn tài nguyên | Giới hạn chặt nhất là số tiến trình (120). Đỉnh 24 giờ qua là 120/120 (99%); lúc kiểm tra là 0/120. Ổ đĩa 5%, số file 12%, CPU khoảng 1%, bộ nhớ khoảng 540 MB trên 3 GB |
+| Nút tắt app Node | Không có (chỉ có Redeploy). Chỉ xoá được app |
+
+**Hệ quả cho thiết kế (đề xuất):**
+
+- Hostinger chỉ có Node 22, không có Node 24. Phải kiểm tra Node 22 chạy được file `.ts` trực tiếp, hoặc biên dịch trước khi đưa lên, hoặc hạ yêu cầu trong `package.json`. Chưa chốt.
+- Theo dõi số tiến trình sau khi cron mỗi giờ chạy. Nếu gói chạm 120 lúc cron chạy thì lấy số có thể thất bại; lỗi này phải hiện ra theo US-25, không được lặng lẽ dùng số cũ.
+- Còn lại cần kiểm tra: mục "Chưa biết" và "Chưa kiểm tra" trong bảng trên.
 
 ## Sơ đồ tổng thể
 
