@@ -15,12 +15,13 @@
 | 20/12 | Repo `vimetric` là repo nộp, gồm code và nghiên cứu đã ẩn danh. Mỗi tài liệu chỉ có một bản, ở `research/`; phần riêng tư để ở repo khác |
 | 20/12 | **Trước mắt chỉ dữ liệu thô**, cảnh báo làm sau khi Hùng yêu cầu |
 | 21/12 | Mở rộng đề tài thành dashboard báo cáo kinh doanh; cảnh báo vẫn là điểm khác biệt. Thứ tự sau Facebook không đổi: Odoo, Pancake |
+| 21/12 | Đưa app lên Hostinger của Hùng; anh Đạo đồng ý Hùng tự triển khai. Chưa kiểm tra cron trên Hostinger |
 
-Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới là đề xuất, lệnh mặc định đang là 7 ngày, chưa có cron); nơi đưa app lên (chờ anh Đạo).
+Chưa chốt: cách lấy số trên Hostinger nếu không có cron. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
 
 ## 20/12/2026: bản Ads Manager đầu tiên
 
-Đã có: lấy số theo ngày, 4 cấp xem, cột gợi ý (đã gỡ cùng ngày theo yêu cầu), chạy ở `http://localhost:3132`. 12 test đạt. Quy tắc nằm ở `src/rules.ts`, chưa được gọi ở đâu.
+Đã có: lấy số theo ngày, 4 cấp xem, cột gợi ý (đã gỡ cùng ngày theo yêu cầu), chạy ở `http://localhost:3132`. Quy tắc nằm ở `src/rules.ts`, chưa được gọi ở đâu.
 
 Đã đo trên 1 tài khoản (VND):
 
@@ -52,7 +53,7 @@ Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới l�
 | # | Vấn đề | Chi tiết | Khi nào cần |
 |---|---|---|---|
 | 1 | Quy tắc cảnh báo xét theo khoảng nào | Thử ngày 20/12: cả 7/7 quảng cáo đang bật vượt 50% nếu tính từ lúc chạy, dù có cái đạt 47% trong tháng 12 | Khi làm cảnh báo |
-| 2 | Chưa có đăng nhập, chưa được phép đặt số lên hosting | App chỉ mở được trên máy Hùng | Trước khi đưa người khác dùng |
+| 2 | Chưa có đăng nhập. Server chỉ nghe ở 127.0.0.1 và chặn mọi Host khác, nên chưa chạy được trên Hostinger | App chỉ mở được trên máy Hùng | Trước khi đưa người khác dùng |
 
 ## Còn thiếu
 
@@ -69,4 +70,3 @@ Chưa chốt: lấy lại 7 ngày mỗi giờ và 30 ngày mỗi đêm (mới l�
 - Trạng thái chiến dịch ghi "Bật" kể cả khi mọi quảng cáo con đã tắt, vì đó là trạng thái riêng của chiến dịch.
 - Quảng cáo đã tắt và không chi tiêu trong 30 ngày trước lần lấy đầu thì không được theo dõi.
 - Gói JavaScript hơn 1 MB, chấp nhận ở bản đầu.
-- Database cấu trúc cũ được đổi tên thành `vimetric-v1.db.bak`. Hai file trong `sample-data/` là bản chép để xem: `vimetric.db` cập nhật ngày 20/12, file CSV quảng cáo là bản cũ.

@@ -7,7 +7,7 @@
 
 | Ngày | Việc |
 |---|---|
-| Trước 21/12 | Mời và hỏi 6 câu ở mục 2 |
+| Trước 21/12 | Mời và hỏi theo mục 2 |
 | 21/12 | Gửi 1–2 gợi ý |
 | 22/12 | Hỏi đã làm chưa |
 | 22/12 – 30/12 | Không nhắc gì về kết quả |
@@ -15,20 +15,7 @@
 
 ## 2. Trước khi đưa gợi ý
 
-Lời mời (sửa cách xưng hô cho hợp):
-
-> Em đang làm một công cụ nhỏ tìm chỗ quảng cáo đang tốn tiền mà ít tin nhắn. Anh/chị cho em hỏi 10 phút, rồi em gửi thử 1–2 gợi ý từ số liệu tài khoản của anh/chị được không? Làm hay không là anh/chị quyết.
-
-Câu hỏi, hỏi về lần gần nhất đã xảy ra thay vì ý định:
-
-1. Anh/chị đang chạy tài khoản nào?
-2. Lần gần nhất thấy quảng cáo kém đi là khi nào? Lúc đó anh/chị làm gì, từng bước?
-3. Từ lúc thấy đến lúc biết nguyên nhân mất bao lâu?
-4. Lần gần nhất sửa quảng cáo, sau đó anh/chị có xem lại kết quả không? Xem lúc nào, xem số gì?
-5. Anh/chị xem số nào để biết quảng cáo đang tốt hay kém? Bao nhiêu thì gọi là kém?
-6. Trong tài khoản này anh/chị được tự sửa những gì, việc gì phải xin phép?
-
-**?Lưu ý:** đừng hỏi "anh/chị có dùng không" và đừng giải thích trước là mình muốn xem họ có quay lại không.
+Hỏi theo [câu hỏi phỏng vấn](interview-questions.md). Đừng hỏi "anh/chị có dùng không" và đừng giải thích trước là mình muốn xem họ có quay lại không.
 
 ## 3. Khi gửi gợi ý
 
@@ -64,7 +51,7 @@ Sau đó mới đưa số đo được. Nếu mỗi kỳ dưới khoảng 30 tin
 | Mục | Ghi |
 |---|---|
 | Người (chỉ ghi mã, ví dụ U1) và ngày | |
-| Trả lời 6 câu ở mục 2 | |
+| Trả lời phỏng vấn (mục 2) | |
 | Gợi ý đã gửi và dự đoán | |
 | Làm, không làm hay làm khác; lý do | |
 | Có tự xem lại không, hôm nào | |

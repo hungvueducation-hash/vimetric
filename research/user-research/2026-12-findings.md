@@ -73,25 +73,17 @@ Người phỏng vấn hỏi về những lần hiệu quả kinh doanh giảm: 
 
 | Giả định | Cách kiểm tra |
 |---|---|
-| Quản lý cũng cần công cụ này | Đã hỏi 2 người (mục 5.4): có nhu cầu xem báo cáo; còn phải cho dùng thử |
+| Quản lý cũng cần công cụ này | Đã hỏi 2 người (mục 5.3): có nhu cầu xem báo cáo; còn phải cho dùng thử |
 | Người bán qua tin nhắn chịu nối dữ liệu quảng cáo và đơn hàng. Bằng chứng yếu: Hùng đã hỏi miệng 5 người và cả 5 đồng ý, không có ghi chép | Xin 1 người cấp quyền truy cập thật |
-| Người dùng làm theo đề xuất rồi quay lại xem kết quả | Hỏi theo mục 6, rồi thử thủ công với 1 người trong 2 tuần |
+| Người dùng làm theo đề xuất rồi quay lại xem kết quả | Hỏi theo [câu hỏi phỏng vấn](interview-questions.md), rồi thử thủ công với 1 người trong 2 tuần |
 
 **!Giả định rủi ro nhất** (chốt 18/12): người dùng làm theo đề xuất rồi quay lại xem kết quả. Chưa ai được hỏi, và điểm khác biệt của Vimetric phụ thuộc vào nó. Đạt khi ít nhất 3/5 người kể được lần gần nhất họ có xem lại.
 
 Cập nhật 18/12: đã có người đầu tiên nhận gợi ý, xem [nhật ký thử](trial-log.md), [quy tắc ra quyết định](decision-rule.md).
 
-### 5.1. Hai phiếu đầu (18–19/12)
+### 5.1. Tổng hợp 6 người chạy quảng cáo (19/12)
 
-- **Xem lại sau khi tắt:** U1 nói có. U2 hỏi ngược "tắt rồi thì xem lại kết quả kiểu gì", tức là không xem. Giả định rủi ro nhất chưa đứng vững: kiểm chứng có thể phải do hệ thống tự làm và xem ở cấp tài khoản.
-- **U2 tốn công nhất:** mở từng chiến dịch rồi đọc tin nhắn trên Pancake để quyết định tắt hay giữ.
-- **U2 từng phát hiện muộn:** một chiến dịch tiêu khoảng 1 triệu mới được tắt, đáng lẽ 400–500 nghìn.
-- **Số Facebook:** cả hai dùng được; U2 nói đơn đôi khi bị ghi nhầm sang chiến dịch khác.
-- **Đối thủ sẵn có:** U1 đã dùng quy tắc tự động của Facebook.
-
-### 5.2. Tổng hợp 6 người chạy quảng cáo (19/12)
-
-Kết luận này thay cho mục 5.1 ở chỗ nào khác nhau. Câu trả lời ngắn, chưa hỏi sâu; chưa có quản lý.
+Câu trả lời ngắn, chưa hỏi sâu. Hai phiếu đầu (U1, U2) đã nằm trong bảng này.
 
 | Điều hỏi | Kết quả |
 |---|---|
@@ -105,13 +97,13 @@ Kết luận này thay cho mục 5.1 ở chỗ nào khác nhau. Câu trả lời
 - **?Giả định rủi ro nhất chưa đạt rõ:** chỉ 3/6 xem lại, và không ai nói xem để biết gợi ý hay quyết định đó đúng không.
 - **Nỗi đau rõ nhất:** phải canh liên tục để tắt kịp và bật lại đúng lúc, hơn là tìm nguyên nhân.
 
-### 5.3. Tắt rồi phải bật lại (19/12)
+### 5.2. Tắt rồi phải bật lại (19/12)
 
 Hỏi "10 lần tắt thì khoảng mấy lần sau đó phải bật lại?": U5 trả lời 2, U6 trả lời 1–2, tức khoảng 10–20%. Đây là trí nhớ của hai người có canh đơn muộn. Người không xem lại (U2, U3, U4) có thể đang bỏ sót mà không biết, chưa kiểm chứng.
 
-### 5.4. Hai quản lý (20/12, gọi điện)
+### 5.3. Hai quản lý (20/12, gọi điện)
 
-Kết luận này thay cho câu "chưa có quản lý" ở trên. Phiếu: [M1](interviews/m1.md), [M2](interviews/m2.md). Mẫu chỉ có 2 người, câu trả lời ngắn.
+Phiếu: [M1](interviews/m1.md), [M2](interviews/m2.md). Mẫu chỉ có 2 người, câu trả lời ngắn.
 
 | Điều hỏi | Kết quả |
 |---|---|
@@ -122,16 +114,3 @@ Kết luận này thay cho câu "chưa có quản lý" ở trên. Phiếu: [M1](
 | Muốn gì | Cả hai muốn một trang báo cáo từ tổng quan đến chi tiết. M1 nhắc thêm tạo ảnh, video |
 | Đơn thật | Odoo chính xác nhất nhưng cả hai nói không biết đơn đến từ quảng cáo nào; vẫn dùng số Facebook để quyết từng chiến dịch. M1 nghe nói có thể nối qua số điện thoại trên Pancake, chưa kiểm chứng |
 | Dùng thử trước 31/12 | Cả hai đồng ý, chưa nói rõ ai dùng |
-
-## 6. Câu hỏi khi gặp người dùng
-> Hỏi chuyện đã xảy ra, không hỏi họ có định dùng không.
-
-1. "Lần gần nhất số xấu đi và bạn tìm ra nguyên nhân là khi nào? Chuyện gì xảy ra?"
-2. "Tìm ra rồi bạn làm gì? Ai là người làm, sau bao lâu thì làm?"
-3. "Sau đó bạn có xem lại nó hiệu quả không? Xem ở đâu, sau mấy ngày, nhìn số nào?"
-4. Nếu không xem lại: "Vì sao?"
-5. "Có lần nào được gợi ý cách sửa mà bạn không làm theo không? Vì sao?"
-6. "Số quảng cáo và đơn hàng bên bạn đang nằm ở đâu? Ai có quyền xem?"
-7. Cuối buổi: "Bạn cấp cho mình quyền xem thử được không? Khi nào?"
-
-Ghi lại ngay sau buổi: ngày, vai trò của người trả lời, câu trả lời theo lời của họ.
