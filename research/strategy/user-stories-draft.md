@@ -158,6 +158,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 | US-17 | US-12     | Hỏi trợ lý bằng câu tự do                                 | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt                         | sau       | để sau      | Hùng   |
 | US-18 | US-19     | Xem hội thoại tin nhắn của từng khách trên Pancake        | Biết khách từ quảng cáo nào nói gì        | Che số điện thoại, địa chỉ; cần được phép xem                               | Pancake   | để sau      | Hùng   |
 | US-19 | US-20     | Kiểm tra vi phạm của sale trong hội thoại                 | Chấn chỉnh kịp, giữ khách                 | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake   | để sau      | Hùng   |
-| US-20 | mới | Đăng nhập và phân vai (quản lý, marketer) | Mỗi người thấy và đặt đúng phần của mình; quản lý đặt mặc định cho nhóm | Hệ quả của US-05. Chưa biết: marketer có thấy dữ liệu TKQC của nhau không | 1 | phải có (đề xuất) | Claude |
+| US-20 | mới | Đăng nhập bằng tài khoản riêng, có 2 vai (quản lý, marketer) | Mỗi người có ngưỡng riêng; quản lý đặt mặc định cho nhóm | Giai đoạn 1: mọi người thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền | 1 | phải có (đề xuất) | Claude |
+| US-21 | mới | Mỗi marketer chỉ thấy TKQC được giao | Giữ số liệu đúng người, đúng phần | Làm sau khi giai đoạn 1 chạy tốt (Hùng, 21/12) | sau | để sau | Hùng |
 
 Bỏ: US-21 cũ (xem biểu đồ) vì là cách làm, nhu cầu thật đã nằm trong US-01 và US-06. US-22 cũ (so kỳ trước) đã gộp vào US-01.
