@@ -91,7 +91,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Ai nói cần:** tự nghĩ
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
-- **Ghi chú:** mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Chưa chốt: ngưỡng của quản lý có áp cho cả nhóm, hay mỗi người một bộ riêng
+- **Ghi chú:** mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Đã chốt (21/12): quản lý đặt ngưỡng mặc định cho cả nhóm, mỗi marketer đổi lại được cho riêng mình. Giai đoạn 1 có nhiều người dùng, nên cần US-20
 
 ### US-06. Biết nghẽn ở marketing hay ở sale
 
@@ -158,5 +158,6 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 | US-17 | US-12     | Hỏi trợ lý bằng câu tự do                                 | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt                         | sau       | để sau      | Hùng   |
 | US-18 | US-19     | Xem hội thoại tin nhắn của từng khách trên Pancake        | Biết khách từ quảng cáo nào nói gì        | Che số điện thoại, địa chỉ; cần được phép xem                               | Pancake   | để sau      | Hùng   |
 | US-19 | US-20     | Kiểm tra vi phạm của sale trong hội thoại                 | Chấn chỉnh kịp, giữ khách                 | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake   | để sau      | Hùng   |
+| US-20 | mới | Đăng nhập và phân vai (quản lý, marketer) | Mỗi người thấy và đặt đúng phần của mình; quản lý đặt mặc định cho nhóm | Hệ quả của US-05. Chưa biết: marketer có thấy dữ liệu TKQC của nhau không | 1 | phải có (đề xuất) | Claude |
 
 Bỏ: US-21 cũ (xem biểu đồ) vì là cách làm, nhu cầu thật đã nằm trong US-01 và US-06. US-22 cũ (so kỳ trước) đã gộp vào US-01.
