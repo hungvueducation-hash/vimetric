@@ -14,13 +14,15 @@ erDiagram
     runs ||--o{ snapshots : "ảnh chụp"
     ads ||--o{ snapshots : "ảnh chụp"
     users ||--o{ sessions : "phiên đăng nhập"
+    users ||--o{ tracked_accounts : "phụ trách"
 
     tracked_accounts { text id PK
                        integer enabled
                        text last_success_date
                        text last_success_at
                        text last_error
-                       text last_error_at }
+                       text last_error_at
+                       integer owner_user_id FK }
     accounts { text id PK
                text name
                text currency
@@ -81,4 +83,5 @@ erDiagram
 - `revenue` để trống (NULL) khi Facebook không ghi doanh thu, khác với 0.
 - Ngày tính theo múi giờ của tài khoản quảng cáo.
 - `users`: email lưu chữ thường, không trùng. `role` chỉ là `manager` (quản lý) hoặc `marketer`. Mật khẩu lưu dạng băm scrypt (`scrypt:N:r:p:muối:băm`), không bao giờ lưu mật khẩu thô.
+- `tracked_accounts.owner_user_id`: người phụ trách (US-27), có thể trống. Xoá người dùng thì cột này về trống, số liệu không mất. Database cũ tự được thêm cột khi mở.
 - `sessions`: chỉ lưu **bản băm** của mã phiên, nên lộ file database cũng không lộ mã đang dùng được. Phiên hết hạn sau 7 ngày không dùng; mỗi lần dùng thì gia hạn. Xoá người dùng hoặc đặt lại mật khẩu thì phiên của người đó bị xoá.

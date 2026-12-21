@@ -28,37 +28,37 @@
 `Ai nói cần`: mã người phỏng vấn (U1–U6, M1–M2) hoặc "tự nghĩ".
 `Mức cần`: phải có / nên có / để sau.
 Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Chỗ ghi "chưa biết" là cần Hùng điền.
-Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-01 gồm US-01a, US-01b; US-05 gồm US-05a, US-05b.
+Cột `Trạng thái`: chưa làm / một phần / xong. Chi tiết trạng thái và file code nằm ở dòng `Trạng thái` và `Mã nguồn` cuối mỗi file story. Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-01 gồm US-01a, US-01b; US-05 gồm US-05a, US-05b.
 
-| Mã | Tên | Mức cần | Giai đoạn |
-| --- | --- | --- | --- |
-| [US-01a](us-01a.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 |
-| [US-01b](us-01b.md) | So với kỳ liền trước | nên có | 1 |
-| [US-02](us-02.md) | Xem nhiều TKQC trên một bảng | phải có | 1 |
-| [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 |
-| [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 |
-| [US-05a](us-05a.md) | Marketer tự đặt ngưỡng cho các chỉ số | phải có | 1 |
-| [US-05b](us-05b.md) | Quản lý đặt ngưỡng mặc định cho nhóm | phải có | 1 |
-| [US-06](us-06.md) | Biết nghẽn ở marketing hay sale (06a phễu, 06b bước nghẽn, 06c video, 06d sale) | 06a, 06b phải có; 06c nên có; 06d để sau | 1 |
-| [US-07](us-07.md) | Đặt mục tiêu doanh số | nên có | 1 |
-| [US-08](us-08.md) | Xem tỷ lệ hoàn thành mục tiêu | nên có | 1 |
-| [US-09](us-09.md) | Được nhắc và cảnh báo khi bất thường | nên có | sau US-07, 08 |
-| [US-10](us-10.md) | Bấm vào quảng cáo để xem bài (10a thông tin bài, 10b tương tác) | nên có | 1 |
-| [US-12](us-12.md) | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | nên có | 1 |
-| [US-14](us-14.md) | Được gợi ý quảng cáo nên tăng ngân sách | nên có | 1 |
-| [US-16](us-16.md) | Xem kết quả sau khi tắt hoặc bật lại quảng cáo | nên có | 1 |
-| [US-20](us-20.md) | Đăng nhập bằng tài khoản riêng, có 2 vai | phải có | 1 |
-| [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 |
-| [US-24](us-24.md) | Tra cứu định nghĩa chỉ số | nên có | 1 |
-| [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 |
-| [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 |
-| [US-27](us-27.md) | Quản lý thêm TKQC và gán người phụ trách | phải có | 1 |
-| [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 |
-| [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 |
-| [US-30](us-30.md) | Hiểu vì sao số khác Ads Manager | nên có (đề xuất) | 1 |
-| [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 |
-| [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 |
-| [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 |
+| Mã | Tên | Mức cần | Giai đoạn | Trạng thái |
+| --- | --- | --- | --- | --- |
+| [US-01a](us-01a.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 | chưa làm |
+| [US-01b](us-01b.md) | So với kỳ liền trước | nên có | 1 | chưa làm |
+| [US-02](us-02.md) | Xem nhiều TKQC trên một bảng | phải có | 1 | chưa làm |
+| [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 | chưa làm |
+| [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 | chưa làm |
+| [US-05a](us-05a.md) | Marketer tự đặt ngưỡng cho các chỉ số | phải có | 1 | chưa làm |
+| [US-05b](us-05b.md) | Quản lý đặt ngưỡng mặc định cho nhóm | phải có | 1 | chưa làm |
+| [US-06](us-06.md) | Biết nghẽn ở marketing hay sale (06a phễu, 06b bước nghẽn, 06c video, 06d sale) | 06a, 06b phải có; 06c nên có; 06d để sau | 1 | chưa làm |
+| [US-07](us-07.md) | Đặt mục tiêu doanh số | nên có | 1 | chưa làm |
+| [US-08](us-08.md) | Xem tỷ lệ hoàn thành mục tiêu | nên có | 1 | chưa làm |
+| [US-09](us-09.md) | Được nhắc và cảnh báo khi bất thường | nên có | sau US-07, 08 | chưa làm |
+| [US-10](us-10.md) | Bấm vào quảng cáo để xem bài (10a thông tin bài, 10b tương tác) | nên có | 1 | chưa làm |
+| [US-12](us-12.md) | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | nên có | 1 | chưa làm |
+| [US-14](us-14.md) | Được gợi ý quảng cáo nên tăng ngân sách | nên có | 1 | chưa làm |
+| [US-16](us-16.md) | Xem kết quả sau khi tắt hoặc bật lại quảng cáo | nên có | 1 | chưa làm |
+| [US-20](us-20.md) | Đăng nhập bằng tài khoản riêng, có 2 vai | phải có | 1 | một phần |
+| [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 | chưa làm |
+| [US-24](us-24.md) | Tra cứu định nghĩa chỉ số | nên có | 1 | chưa làm |
+| [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 | xong |
+| [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 | một phần |
+| [US-27](us-27.md) | Quản lý thêm TKQC và gán người phụ trách | phải có | 1 | một phần |
+| [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 | chưa làm |
+| [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 | chưa làm |
+| [US-30](us-30.md) | Hiểu vì sao số khác Ads Manager | nên có (đề xuất) | 1 | chưa làm |
+| [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 | chưa làm |
+| [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 | chưa làm |
+| [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 | chưa làm |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 

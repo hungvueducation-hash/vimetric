@@ -17,6 +17,10 @@
 | 21/12 | Mở rộng đề tài thành dashboard báo cáo kinh doanh; cảnh báo vẫn là điểm khác biệt. Thứ tự sau Facebook không đổi: Odoo, Pancake |
 | 21/12 | Đưa app lên Hostinger của Hùng; anh Đạo đồng ý Hùng tự triển khai. Đã kiểm tra hPanel: có cron kiểu Node.js (Node 22), chọn được mỗi giờ; chưa chạy thử thành công; giới hạn chặt nhất là số tiến trình (đỉnh 120/120 trong 24 giờ, lúc kiểm tra 0/120) |
 | 21/12 | Hạ yêu cầu Node từ `>=24` xuống `>=22.18` vì Hostinger chỉ có Node 22. Đã thử Node 22.24.0: chạy thẳng file `.ts`, SQLite mở được, 17/17 test đạt |
+| 21/12 | Đăng nhập (US-20): 2 vai, mật khẩu băm scrypt, phiên hết hạn sau 7 ngày không dùng, khoá 15 phút sau 10 lần sai cùng một email. Quản lý đầu tiên tạo bằng dòng lệnh. Server vẫn chỉ nghe localhost cho đến khi có HTTPS |
+| 21/12 | Cảnh báo số cũ (US-25): mốc "quá cũ" là 3 giờ (đề xuất); "lỗi từ lúc nào" tính từ lần lỗi đầu của chuỗi lỗi liên tiếp |
+| 21/12 | Tiền tệ (US-26 phần 1): dòng tổng tách theo từng loại tiền, tính lại từ các dòng đang lọc. Quy đổi về VND để phần 2 |
+| 21/12 | Người phụ trách (US-27 phần 1): cột trong database, gán bằng dòng lệnh; màn hình quản lý để phần 2 |
 
 Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa, thư mục đặt database, HTTPS, triển khai lại có mất database không. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
 

@@ -83,7 +83,7 @@ Mở trang, thấy một bảng gộp các tài khoản: tên, tài khoản, chi
 
 - Khớp Ads Manager ở cùng thời điểm, trên các ngày cũ hơn 3 ngày.
 - Thiếu doanh thu hiện "chưa có", không hiện 0.
-- Tiền VND, USD, baht không cộng chung (US-26). Trước 23/12: mỗi số ghi loại tiền, tổng chỉ cộng cùng loại. Từ 24–26/12: quy đổi về VND theo tỷ giá quản lý nhập tay cho từng loại tiền (kèm ngày nhập), ghi nhãn "quy đổi", xem được số gốc. %CPQC không bị ảnh hưởng vì tính trong cùng một TKQC.
+- Tiền VND, USD, baht không cộng chung (US-26). Trước 23/12: mỗi số ghi loại tiền, tổng chỉ cộng cùng loại (**đã làm 21/12:** cột "Tiền" ở mỗi dòng, dòng tổng tách theo từng loại tiền, tính lại theo các dòng đang lọc). Từ 24–26/12: quy đổi về VND theo tỷ giá quản lý nhập tay cho từng loại tiền (kèm ngày nhập), ghi nhãn "quy đổi", xem được số gốc. %CPQC không bị ảnh hưởng vì tính trong cùng một TKQC.
 - Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo TKQC nào lỗi, từ lúc nào, không lặng lẽ dùng số cũ (US-25). **Đã làm 21/12:**
   - Giờ hiện ra là lần lấy cũ nhất trong các TKQC đang xem, tô màu cảnh báo khi có vấn đề.
   - Lấy lỗi: báo tên TKQC, nội dung lỗi, lỗi từ lúc nào (tính từ lần lỗi đầu của chuỗi lỗi liên tiếp), và số đang hiện là của lúc nào.
@@ -128,7 +128,7 @@ Hệ thống theo dõi quảng cáo đã tắt trong 7 ngày và báo khi đạt
 Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 
 - Giai đoạn 1: ai đăng nhập cũng thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền (US-21).
-- Chỉ quản lý thêm TKQC, gán người phụ trách và ngừng theo dõi (US-27). Ngừng theo dõi thì không lấy số nữa, số đã lưu vẫn giữ. Trước 23/12 mới có cột người phụ trách, thêm TKQC vẫn bằng lệnh; màn hình cho quản lý làm 24–26/12.
+- Chỉ quản lý thêm TKQC, gán người phụ trách và ngừng theo dõi (US-27). Ngừng theo dõi thì không lấy số nữa, số đã lưu vẫn giữ. Trước 23/12 mới có cột người phụ trách, thêm TKQC vẫn bằng lệnh; màn hình cho quản lý làm 24–26/12. **Đã làm 21/12:** cột người phụ trách trong database, lệnh `npm run user -- assign-account`, cột "Người phụ trách" ở cấp Tài khoản.
 - Quản lý đặt ngưỡng mặc định cho nhóm; marketer đổi lại cho riêng mình, không ảnh hưởng người khác.
 - Đăng nhập sai thì không xem được số liệu. **Đã làm 21/12:**
   - Chưa đăng nhập thì mọi đường dẫn dữ liệu (`/api`) bị chặn; chỉ trang đăng nhập tải được.
