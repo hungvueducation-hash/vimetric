@@ -41,7 +41,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Mức cần:** phải có
 - **Giai đoạn:** giai đoạn 1 (Facebook), doanh số và đơn là số ước tính. Giai đoạn Odoo/Pancake thay bằng số chính xác
 - **Đã kiểm tra (21/12):** Facebook có cột giá trị mua hàng. Chưa đối chiếu độ chính xác với đơn thật
-- **Ghi chú:** 6 trên 8 người phỏng vấn nói số đơn trên Facebook "không lệch nhiều" so với đơn thật; U1 ước khoảng 90%; M1 và M2 xem Odoo mới chính xác nhưng quyết định theo chiến dịch thì dùng số Facebook. U2 nói có lệch về tổng giá trị và đôi khi đơn bị ghi nhầm sang chiến dịch khác. Gộp từ 3.1 và US-22 cũ. "Cùng kỳ" đề xuất là kỳ liền trước cùng độ dài
+- **Ghi chú:** 6 trên 8 người phỏng vấn nói số đơn trên Facebook "không lệch nhiều" so với đơn thật; U1 ước khoảng 90%; M1 và M2 xem Odoo mới chính xác nhưng quyết định theo chiến dịch thì dùng số Facebook. U2 nói có lệch về tổng giá trị và đôi khi đơn bị ghi nhầm sang chiến dịch khác. Gộp từ 3.1 và US-22 cũ. So sánh đã chốt (21/12): ngày so với hôm qua, tuần so với tuần liền trước, tháng so với tháng liền trước; tháng chưa hết thì so với cùng số ngày đầu tháng trước (ví dụ ngày 10 so với 10 ngày đầu tháng trước). Không làm "cùng kỳ năm trước" ở giai đoạn 1. Phần so sánh là "nên có", làm sau các tính năng cốt lõi
 
 ### US-02. Xem nhiều TKQC trên một bảng
 
