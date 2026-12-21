@@ -44,6 +44,7 @@ Mỗi story một file trong thư mục này. Việc cần sửa một story th�
 | [US-08](us-08.md) | Xem tỷ lệ hoàn thành mục tiêu | nên có | 1 |
 | [US-09](us-09.md) | Được nhắc và cảnh báo khi bất thường | nên có | sau US-07, 08 |
 | [US-10](us-10.md) | Bấm vào quảng cáo để xem bài (10a thông tin bài, 10b tương tác) | nên có | 1 |
+| [US-12](us-12.md) | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | nên có | 1 |
 | [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
@@ -53,7 +54,6 @@ Mỗi story một file trong thư mục này. Việc cần sửa một story th�
 | Mã    | Cũ        | Tôi muốn                                                  | Để                                        | Lưu ý khi làm thật                                                          | Giai đoạn | Mức cần     | Nguồn  |
 | ----- | --------- | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------- | --------- | ----------- | ------ |
 | US-11 | US-14 | Kiểm tra bài viết có vi phạm chính sách không | Tránh bị từ chối, khóa tài khoản | Chỉ cảnh báo rủi ro. Phụ thuộc US-10 | 1 | nên có | Hùng; M1 (gặp bài vi phạm) |
-| US-12 | US-15 | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | Xử lý trước khi mất đơn | Cần thử API cấp được những trạng thái nào | 1 | nên có | Claude; M1 (gặp bài vi phạm) |
 | US-13 | US-16 | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp | Phải lấy thêm tiếp cận, tần suất | 1 | để sau | Claude |
 | US-14 | US-17 | Được gợi ý quảng cáo nên tăng ngân sách | Không bỏ lỡ quảng cáo tốt | PRD đang để "nếu còn giờ" | 1 | nên có | Claude; M1, U5 (tự nhắc tăng ngân sách) |
 | US-15 | US-18 (a) | Ghi lại việc đã tắt, bật và lý do | Nhớ vì sao mình quyết định | Nếu app chỉ đọc thì người dùng tự bấm ghi. Cần hỏi người dùng | 1 | để sau | Claude |
