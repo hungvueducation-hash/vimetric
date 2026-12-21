@@ -101,5 +101,5 @@ Chưa đủ thời gian để chứng minh công cụ làm tăng doanh số.
 1. Anh mong phần AI trong đề tài đến mức nào?
 2. Hướng "báo nên bật lại" đã đủ khác các công cụ sẵn có chưa?
 3. Quản lý muốn xem số cả đội. Em có nên đưa việc này vào phạm vi đến 31/12 không?
-5. Em mở rộng đề tài thành dashboard báo cáo. Anh thấy phạm vi đến 31/12 có vừa sức không?
 4. Em có được đặt số liệu quảng cáo lên hosting em tự thuê không, hay công ty có máy chủ cho em dùng?
+5. Em mở rộng đề tài thành dashboard báo cáo. Anh thấy phạm vi đến 31/12 có vừa sức không?
