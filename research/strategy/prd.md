@@ -54,7 +54,7 @@ Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/RE
 | Biết quảng cáo lỗ, cần tắt, đang test (US-04, UC-02) | Xem kết quả sau khi tắt, bật (US-16) | Trợ lý hỏi đáp (US-17), phân loại tin nhắn bằng AI |
 | Ngưỡng ba lớp: hệ thống, nhóm, cá nhân (US-05a, 05b) | So kỳ trước (US-01b) | Hội thoại Pancake, kiểm tra sale (US-18, 19) |
 | Báo nên bật lại (US-22, UC-03) | Xem bài quảng cáo, nếu API cho (US-10a) | Odoo, phễu mua lại (US-23) |
-| Phễu và bước nghẽn (US-06a, 06b, UC-06; đề xuất) | Lọc, thêm bớt cột (US-03) | Phân quyền theo TKQC (US-21) |
+| Phễu và bước nghẽn (US-06a, 06b, UC-06) | Lọc, thêm bớt cột (US-03) | Phân quyền theo TKQC (US-21) |
 | Đăng nhập 2 vai, ai cũng thấy mọi TKQC (US-20, UC-05) | Hook, hold của video (US-06c); tương tác bài (US-10b); kiểm tra bài vi phạm (US-11) | Tự tắt, bật quảng cáo |
 
 ## 5. Use case và tiêu chí nghiệm thu
@@ -66,7 +66,7 @@ Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/RE
 | US-04 | Biết quảng cáo nào lỗ (%CPQC trên 50%) và cần tắt; chưa đủ dữ liệu thì "Đang test" | phải có | UC-02 |
 | US-05a, 05b | Ngưỡng và mốc đủ dữ liệu tự đặt; quản lý đặt mặc định cho nhóm | phải có | UC-02, UC-05 |
 | US-22 | Được báo khi quảng cáo đã tắt nên bật lại | phải có | UC-03 |
-| US-06a, 06b | Xem phễu từng bước kèm tỷ lệ chuyển; biết bước nào nghẽn | phải có (đề xuất) | UC-06 |
+| US-06a, 06b | Xem phễu từng bước kèm tỷ lệ chuyển; biết bước nào nghẽn | phải có (Hùng duyệt 21/12) | UC-06 |
 | US-20 | Đăng nhập tài khoản riêng, 2 vai; chỉ quản lý thêm TKQC | phải có | UC-05 |
 
 Các story còn lại nằm ở [mục lục user story](user-stories/README.md), không nằm trong các use case này: "nên có" làm nếu còn giờ (US-01b, 03, 06c, 10, 11, 12, 14, 16); ngoài MVP (US-07 đến 09, 13, 15, 17 đến 19, 21, 23).
@@ -88,7 +88,7 @@ Chọn ngày, tuần hoặc tháng, thấy chi tiêu, đơn, doanh thu, %CPQC, m
 - Mỗi chỉ số khớp Ads Manager ở cùng khoảng ngày, trên các ngày cũ hơn 3 ngày.
 - So kỳ trước (US-01b, nên có): ngày so hôm qua, tuần so tuần liền trước, tháng so tháng liền trước; tháng chưa hết thì so cùng số ngày đầu tháng trước (ví dụ ngày 10 so 10 ngày đầu tháng trước). Không làm cùng kỳ năm trước ở giai đoạn 1. Tăng giảm hiện theo phần trăm, chỉ số càng thấp càng tốt (%CPQC, giá) tô ngược màu.
 - Kỳ trước chưa có số thì hiện "chưa có", không hiện 0.
-- Lấy được nội dung creative qua API: chưa thử.
+- Lấy được nội dung creative qua API: đã thử 21/12, được (tiêu đề, nội dung, ảnh đại diện); đường dẫn đích chỉ có ở một phần quảng cáo.
 
 ### UC-02: Cần tắt
 
@@ -124,13 +124,13 @@ Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 - Quản lý đầu tiên là Hùng, tạo khi cài đặt. Quản lý tạo tài khoản (email, mật khẩu) cho marketer, không có tự đăng ký; quên mật khẩu thì quản lý đặt lại (US-20).
 - Marketer không vào được chức năng của quản lý (thêm TKQC, gán người phụ trách, đặt ngưỡng nhóm).
 
-### UC-06: Phễu và bước nghẽn (đề xuất)
+### UC-06: Phễu và bước nghẽn
 
 Chọn một chiến dịch, thấy phễu: hiển thị, bấm, xem tin nhắn đầu tiên của page, bắt đầu nhắn tin, khách trả lời lần 2, đơn. Mỗi bước có số và tỷ lệ chuyển từ bước trước (US-06a).
 
 - Bước chưa có số hiện "chưa có dữ liệu", không hiện 0.
 - Bước có tỷ lệ kém hơn ngưỡng thì tô đỏ, ghi thuộc marketing hay sale theo điểm cắt (US-06b). Điểm cắt mặc định là "khách trả lời lần 2"; công ty đổi được thành "bắt đầu nhắn tin" (đặt theo ba lớp của US-05b).
-- Chưa chắc: Facebook có trả số "xem tin nhắn đầu tiên" và "trả lời lần 2" không (Hùng nói có trường trả lời lần 2, 3, 5). Cần thử API.
+- Đã thử API (21/12): có số xem tin nhắn đầu tiên, bắt đầu nhắn tin, trả lời lần 2 và lần 3; không thấy lần 5.
 - Phần sale chính xác (đơn thật, thời gian phản hồi, chất lượng tin nhắn) cần Odoo, Pancake: giai đoạn sau.
 
 ## 6. Dữ liệu
@@ -155,4 +155,4 @@ Chọn một chiến dịch, thấy phễu: hiển thị, bấm, xem tin nhắn 
 2. Anh Đạo mong phần AI đến mức nào?
 3. Theo dõi quảng cáo đã tắt 7 ngày có đủ không?
 4. Người dùng không tắt theo giờ làm việc (từ 0 giờ đến 8 giờ) thì cần gì?
-5. Facebook API có trả được số xem tin nhắn đầu tiên, trả lời lần 2, bài quảng cáo ẩn, trạng thái bị từ chối không? Bình luận của bài có cần quyền đọc trang không? (thử một lần, chỉ đọc)
+5. Đã thử API 21/12: có số xem tin nhắn đầu tiên, trả lời lần 2, trạng thái và lý do bị từ chối, creative của bài ẩn. Không đọc được nội dung bình luận và nguồn video (thiếu quyền đọc trang, mã lỗi 10). Còn mở: có xin thêm quyền đọc trang không?
