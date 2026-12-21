@@ -44,3 +44,5 @@ Số phải được lưu định kỳ từ 23/12, muộn hơn thì không còn 
 ## Sau 31/12 (nếu được làm tiếp)
 
 Odoo (đơn thật, phễu mua lại), Pancake (hội thoại, kiểm tra sale), mục tiêu và nhắc việc, trợ lý hỏi đáp, kiểm tra chính sách bài viết, phân loại tin nhắn bằng AI, thông báo, bảo mật và triển khai.
+
+**Gợi ý kỹ thuật khi bắt đầu Odoo, Pancake (đề xuất, chưa chốt, có thể đổi):** hiện `sync.ts` gọi thẳng `FacebookClient`. Trước khi viết connector đầu tiên của nguồn mới, nên tách một giao diện chung (kiểu Adapter): mỗi nguồn là một connector trả về cùng dạng dữ liệu (`Metrics`, `AccountData`), phần còn lại của app không cần biết số đến từ đâu. Chưa làm bây giờ; xem lại khi tới giai đoạn này.
