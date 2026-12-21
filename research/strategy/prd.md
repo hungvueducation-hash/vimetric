@@ -45,7 +45,7 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 
 ## 4. Phạm vi
 
-Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/README.md). Thứ tự làm và thứ tự cắt nằm ở [lộ trình](roadmap.md). Chỗ "(đề xuất)" chờ Hùng duyệt.
+Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/README.md). Thứ tự làm và thứ tự cắt nằm ở [lộ trình](roadmap.md). Thêm US-24 đến US-33 ngày 21/12 (Hùng duyệt chia nhỏ US-26, US-27). Chỗ "(đề xuất)" chờ Hùng duyệt.
 
 | Bắt buộc (phải có) | Nếu còn giờ (nên có, theo thứ tự làm) | Ngoài MVP |
 |---|---|---|
@@ -56,6 +56,9 @@ Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/RE
 | Báo nên bật lại (US-22, UC-03) | Xem bài quảng cáo, nếu API cho (US-10a) | Odoo, phễu mua lại (US-23) |
 | Phễu và bước nghẽn (US-06a, 06b, UC-06) | Lọc, thêm bớt cột (US-03) | Phân quyền theo TKQC (US-21) |
 | Đăng nhập 2 vai, ai cũng thấy mọi TKQC (US-20, UC-05) | Hook, hold của video (US-06c); tương tác bài (US-10b); kiểm tra bài vi phạm (US-11) | Tự tắt, bật quảng cáo |
+| Biết số lấy lúc nào, lấy lỗi thì báo (US-25, UC-01) | Vì sao số khác Ads Manager (US-30); từ điển chỉ số (US-24) | |
+| Nhiều loại tiền: ghi loại tiền, không cộng chéo, quy đổi về VND theo tỷ giá nhập tay (US-26, UC-01) | Chỉ xem phần của tôi (US-28); số theo từng người (US-29) | |
+| Quản lý thêm TKQC, gán người phụ trách (US-27, UC-05) | Xuất file (US-31); diễn biến theo ngày (US-32); breakdown giờ, tuổi, giới tính, thiết bị (US-33) | |
 
 ## 5. Use case và tiêu chí nghiệm thu
 
@@ -68,8 +71,11 @@ Cập nhật 21/12 theo mức cần ở [mục lục user story](user-stories/RE
 | US-22 | Được báo khi quảng cáo đã tắt nên bật lại | phải có | UC-03 |
 | US-06a, 06b | Xem phễu từng bước kèm tỷ lệ chuyển; biết bước nào nghẽn | phải có (Hùng duyệt 21/12) | UC-06 |
 | US-20 | Đăng nhập tài khoản riêng, 2 vai; chỉ quản lý thêm TKQC | phải có | UC-05 |
+| US-25 | Luôn thấy giờ lấy số gần nhất; lấy lỗi thì báo TKQC nào, từ lúc nào | phải có (đề xuất) | UC-01 |
+| US-26 | Mỗi số tiền ghi loại tiền; không cộng chéo; TKQC khác VND quy đổi về VND theo tỷ giá quản lý nhập, nhãn "quy đổi" | phải có (đề xuất) | UC-01 |
+| US-27 | Quản lý thêm TKQC, gán người phụ trách, ngừng theo dõi (số cũ vẫn giữ) | phải có | UC-05 |
 
-Các story còn lại nằm ở [mục lục user story](user-stories/README.md), không nằm trong các use case này: "nên có" làm nếu còn giờ (US-01b, 03, 06c, 10, 11, 12, 14, 16); ngoài MVP (US-07 đến 09, 13, 15, 17 đến 19, 21, 23).
+Các story còn lại nằm ở [mục lục user story](user-stories/README.md), không nằm trong các use case này: "nên có" làm nếu còn giờ (US-01b, 03, 06c, 10, 11, 12, 14, 16, 24, 28 đến 33); ngoài MVP (US-07 đến 09, 13, 15, 17 đến 19, 21, 23).
 
 ### UC-01: Xem quảng cáo đang chạy
 
@@ -77,8 +83,8 @@ Mở trang, thấy một bảng gộp các tài khoản: tên, tài khoản, chi
 
 - Khớp Ads Manager ở cùng thời điểm, trên các ngày cũ hơn 3 ngày.
 - Thiếu doanh thu hiện "chưa có", không hiện 0.
-- Tiền VND và USD không cộng chung.
-- Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo, không lặng lẽ dùng số cũ.
+- Tiền VND, USD, baht không cộng chung (US-26). Trước 23/12: mỗi số ghi loại tiền, tổng chỉ cộng cùng loại. Từ 24–26/12: quy đổi về VND theo tỷ giá quản lý nhập tay cho từng loại tiền (kèm ngày nhập), ghi nhãn "quy đổi", xem được số gốc. %CPQC không bị ảnh hưởng vì tính trong cùng một TKQC.
+- Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo TKQC nào lỗi, từ lúc nào, không lặng lẽ dùng số cũ (US-25).
 - Mở ở cấp chiến dịch; bấm vào mới mở nhóm quảng cáo, quảng cáo, creative. Quy mô: marketer xem khoảng 5 TKQC, quản lý khoảng 20, mỗi TKQC vài trăm quảng cáo (Hùng, 21/12). Mốc tải (đề xuất): cấp chiến dịch dưới 5 giây.
 
 ### UC-04: Báo cáo theo kỳ và so kỳ trước
@@ -118,7 +124,7 @@ Hệ thống theo dõi quảng cáo đã tắt trong 7 ngày và báo khi đạt
 Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 
 - Giai đoạn 1: ai đăng nhập cũng thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền (US-21).
-- Chỉ quản lý thêm TKQC và gán người phụ trách.
+- Chỉ quản lý thêm TKQC, gán người phụ trách và ngừng theo dõi (US-27). Ngừng theo dõi thì không lấy số nữa, số đã lưu vẫn giữ. Trước 23/12 mới có cột người phụ trách, thêm TKQC vẫn bằng lệnh; màn hình cho quản lý làm 24–26/12.
 - Quản lý đặt ngưỡng mặc định cho nhóm; marketer đổi lại cho riêng mình, không ảnh hưởng người khác.
 - Đăng nhập sai thì không xem được số liệu.
 - Quản lý đầu tiên là Hùng, tạo khi cài đặt. Quản lý tạo tài khoản (email, mật khẩu) cho marketer, không có tự đăng ký; quên mật khẩu thì quản lý đặt lại (US-20).
