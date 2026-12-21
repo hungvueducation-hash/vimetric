@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import type { User } from '../../src/auth.ts';
 import type { Level, Report, ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
+import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
 import { countColumn, metricColumns, statusColumn } from './columns.tsx';
 
-type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null };
+type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null };
 type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
 
 const LEVEL_OPTIONS = [
@@ -18,6 +19,9 @@ const LEVEL_OPTIONS = [
 ];
 
 const ROLE_LABELS = { manager: 'Quản lý', marketer: 'Marketer' };
+const at = (iso: string) => dayjs(iso).format('HH:mm DD/MM');
+const ago = (hours: number) => (hours < 48 ? `${Math.floor(hours)} giờ trước` : `${Math.floor(hours / 24)} ngày trước`);
+const lastSuccess = (p: Problem) => (p.fetchedAt ? `số đang hiện là của lúc ${at(p.fetchedAt)} (${ago(p.hoursAgo!)})` : 'chưa lấy được số nào');
 
 export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () => void; onExpired: () => void }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -58,8 +62,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   );
   // Đang lọc thì dòng tổng của máy chủ không còn đúng, nên chỉ hiện khi xem đủ.
   const total = filtered.length === report.rows.length ? report.total : null;
-  const failed = accounts.filter((a) => a.enabled && a.error && (!accountId || a.id === accountId));
-  const fetched = accounts.filter((a) => !accountId || a.id === accountId).map((a) => a.fetchedAt).filter(Boolean).sort()[0];
+  const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountId || a.id === accountId), new Date());
+  const outdated = failed.length > 0 || stale.length > 0;
 
   const drill = (row: ReportRow) => {
     setSearch('');
@@ -81,8 +85,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v?.[0] && v[1] && setRange([v[0], v[1]])} />
         <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
         <Button onClick={() => setReload((n) => n + 1)}>Tải lại</Button>
-        <Typography.Text type="secondary">
-          {fetched ? `Số lấy lúc ${dayjs(fetched).format('HH:mm DD/MM')}` : 'Chưa có số, hãy chạy npm run sync'}
+        <Typography.Text type={outdated ? 'warning' : 'secondary'}>
+          {fetched ? `Số lấy lúc ${at(fetched)}` : accounts.length ? 'Chưa có đủ số, xem cảnh báo bên dưới' : 'Chưa có số, hãy chạy npm run sync'}
         </Typography.Text>
         <Flex gap={8} align="center" style={{ marginLeft: 'auto' }}>
           <Typography.Text type="secondary">{user.email} ({ROLE_LABELS[user.role]})</Typography.Text>
@@ -101,9 +105,21 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       {failed.length > 0 && (
         <Alert
           type="warning"
+          showIcon
           style={{ marginBottom: 12 }}
-          message={`Lần lấy gần nhất bị lỗi ở ${failed.length} tài khoản, số có thể đã cũ`}
-          description={failed.slice(0, 5).map((a) => <div key={a.id}>{a.name}: {a.error}</div>)}
+          message={`Lấy số bị lỗi ở ${failed.length} tài khoản, đang hiện số của lần lấy thành công trước đó`}
+          description={failed.slice(0, 5).map((p) => (
+            <div key={p.id}>{p.name}: {p.error}{p.errorAt ? ` (lỗi từ ${at(p.errorAt)})` : ''}; {lastSuccess(p)}</div>
+          ))}
+        />
+      )}
+      {stale.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`Số chưa được cập nhật hơn ${STALE_AFTER_HOURS} giờ ở ${stale.length} tài khoản, bộ hẹn giờ lấy số có thể chưa chạy`}
+          description={stale.slice(0, 5).map((p) => <div key={p.id}>{p.name}: {lastSuccess(p)}</div>)}
         />
       )}
       {error && <Alert type="error" message={error} style={{ marginBottom: 12 }} />}
@@ -113,7 +129,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         loading={loading}
         dataSource={filtered}
         pagination={{ defaultPageSize: 50, showSizeChanger: true }}
-        scroll={{ x: 'max-content', y: notes.length ? 'calc(100vh - 330px)' : 'calc(100vh - 260px)' }}
+        scroll={{ x: 'max-content', y: `calc(100vh - ${260 + (notes.length ? 70 : 0) + (failed.length + stale.length ? 80 : 0)}px)` }}
         columns={[
           {
             key: 'name', title: 'Tên', dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,

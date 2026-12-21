@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS snapshots (
   PRIMARY KEY (run_id, ad_id)
 );
 CREATE INDEX IF NOT EXISTS snapshots_by_ad ON snapshots (ad_id, run_id);
--- Tài khoản cần lấy số. last_success_date tính theo múi giờ tài khoản.
+-- Tài khoản cần lấy số. last_success_date tính theo múi giờ tài khoản. last_error_at là lúc BẮT ĐẦU chuỗi lỗi liên tiếp (xoá khi lấy thành công).
 CREATE TABLE IF NOT EXISTS tracked_accounts (
   id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1,
   last_success_date TEXT, last_success_at TEXT, last_error TEXT, last_error_at TEXT
@@ -95,13 +95,13 @@ export function markSuccess(db: Database.Database, id: string, date: string, at:
 }
 
 export function markError(db: Database.Database, id: string, message: string, at: string): void {
-  db.prepare('UPDATE tracked_accounts SET last_error = ?, last_error_at = ? WHERE id = ?').run(message, at, id);
+  db.prepare('UPDATE tracked_accounts SET last_error = ?, last_error_at = COALESCE(last_error_at, ?) WHERE id = ?').run(message, at, id);
 }
 
 export const listAccounts = (db: Database.Database) =>
   db
     .prepare(
-      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, a.timezone, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error
+      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, a.timezone, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error, t.last_error_at AS errorAt
        FROM tracked_accounts t LEFT JOIN accounts a ON a.id = t.id ORDER BY name`,
     )
     .all();
