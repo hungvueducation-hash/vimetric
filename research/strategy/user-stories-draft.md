@@ -37,11 +37,11 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Xong khi:** thấy chi phí, %CPQC, số mes, giá mess, và doanh số, số đơn, giá 1 đơn, trung bình đơn (giai đoạn 1: số ước tính từ Facebook, có nhãn "ước tính"). Chọn tuần này thì thấy kèm số của tuần trước
 - **Khi nào dùng:** hàng ngày, để luôn được định hướng đúng
 - **Hiện đang làm thế nào:** tự xem trên Facebook Ads
-- **Ai nói cần:** chưa biết (ghi mã người phỏng vấn hoặc "tự nghĩ")
+- **Ai nói cần:** M1, M2 (xem doanh thu, chi phí, giá mess, tỷ lệ chốt; muốn báo cáo tự động), U5 (xem chi phí, doanh số, giá mes). Chưa ai nói đến xem theo tuần, tháng hay so với kỳ trước: phần đó là tự nghĩ
 - **Mức cần:** phải có
 - **Giai đoạn:** giai đoạn 1 (Facebook), doanh số và đơn là số ước tính. Giai đoạn Odoo/Pancake thay bằng số chính xác
 - **Đã kiểm tra (21/12):** Facebook có cột giá trị mua hàng. Chưa đối chiếu độ chính xác với đơn thật
-- **Ghi chú:** gộp từ 3.1 và US-22 cũ. "Cùng kỳ" đề xuất là kỳ liền trước cùng độ dài
+- **Ghi chú:** 6 trên 8 người phỏng vấn nói số đơn trên Facebook "không lệch nhiều" so với đơn thật; U1 ước khoảng 90%; M1 và M2 xem Odoo mới chính xác nhưng quyết định theo chiến dịch thì dùng số Facebook. U2 nói có lệch về tổng giá trị và đôi khi đơn bị ghi nhầm sang chiến dịch khác. Gộp từ 3.1 và US-22 cũ. "Cùng kỳ" đề xuất là kỳ liền trước cùng độ dài
 
 ### US-02. Xem nhiều TKQC trên một bảng
 
@@ -51,7 +51,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Xong khi:** (đề xuất) chọn 10 TKQC thì thấy đủ 4 cấp trong một bảng, tải dưới 10 giây
 - **Khi nào dùng:** hàng ngày
 - **Hiện đang làm thế nào:** mở nhiều tab Facebook Ads Manager, mỗi tab một TKQC
-- **Ai nói cần:** chưa biết
+- **Ai nói cần:** M1 (xem toàn bộ từ tổng quan đến chi tiết), M2 (xem theo từng người, từng chiến dịch, cả đội), U2, U4 (mất công nhất là mở và xem từng chiến dịch, từng chỉ số một). "Mở nhiều tab" chưa ai nói: tự nghĩ
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
 
@@ -63,7 +63,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Xong khi:** (đề xuất) lọc "%CPQC trên 50%" ra đúng các dòng đó; ẩn một cột thì mở lại vẫn nhớ
 - **Khi nào dùng:** hàng ngày
 - **Hiện đang làm thế nào:** làm trong Facebook Ads Manager
-- **Ai nói cần:** chưa biết
+- **Ai nói cần:** M1 (báo cáo Facebook "không tùy chỉnh theo ý tôi được"), U3 (mất công nhất là tìm chỉ số bất thường để tắt). Thêm/bớt cột: tự nghĩ
 - **Mức cần:** nên có
 - **Giai đoạn:** 1
 
@@ -75,7 +75,7 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Xong khi:** quảng cáo có %CPQC lớn hơn 50% hiện nhãn "Cần tắt" ở đầu bảng
 - **Khi nào dùng:** hàng ngày
 - **Hiện đang làm thế nào:** tự nhìn %CPQC trên Ads Manager để biết đang lỗ hay không
-- **Ai nói cần:** tự nghĩ
+- **Ai nói cần:** U1, U4, U5, U6 (đều lấy 50% làm mốc tắt); M1, M2 (quảng cáo đắt vẫn bật là chuyện đã xảy ra); U3, U6 (phát hiện lỗ muộn)
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
 - **Ghi chú:** "lỗ" = %CPQC lớn hơn 50% (Hùng xác nhận 21/12). Ngưỡng 50% là mặc định, đổi được ở US-05
@@ -88,10 +88,10 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Xong khi:** đổi ngưỡng %CPQC từ 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"; đặt ngưỡng cho một chỉ số khác (ví dụ giá mess) thì cũng cảnh báo được
 - **Khi nào dùng:** lúc mới dùng, và khi đổi sản phẩm
 - **Hiện đang làm thế nào:** tự nhớ ngưỡng trong đầu
-- **Ai nói cần:** tự nghĩ
+- **Ai nói cần:** U1, U3, U4, U5, U6 (mỗi người một mốc khác nhau), M1 (cả đội theo một quy trình chung)
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
-- **Ghi chú:** mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Đã chốt (21/12): quản lý đặt ngưỡng mặc định cho cả nhóm, mỗi marketer đổi lại được cho riêng mình. Giai đoạn 1 có nhiều người dùng, nên cần US-20
+- **Ghi chú:** các mốc phỏng vấn đã nghe: U4 tắt trên 50%, theo dõi 40–50%, tăng ngân sách dưới 40%; U5 trên 50% tắt, 45–50% xem thêm giá mes; U3 tắt khi tiêu trên 1 triệu; U1 chỉ tính khi chi tiêu đạt 2 lần trung bình đơn. Mốc khác nhau giữa các người, nên cần tự đặt được. Mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Đã chốt (21/12): quản lý đặt ngưỡng mặc định cho cả nhóm, mỗi marketer đổi lại được cho riêng mình. Giai đoạn 1 có nhiều người dùng, nên cần US-20
 
 ### US-06. Biết nghẽn ở marketing hay ở sale
 
