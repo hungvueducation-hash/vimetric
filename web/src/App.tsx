@@ -1,8 +1,10 @@
 import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Table, Tag, Typography } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useState } from 'react';
+import type { User } from '../../src/auth.ts';
 import type { Level, Report, ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
+import { ApiError, getJson } from './api.ts';
 import { countColumn, metricColumns, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null };
@@ -15,14 +17,9 @@ const LEVEL_OPTIONS = [
   { value: 'ad', label: 'Quảng cáo' },
 ];
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-  return body;
-}
+const ROLE_LABELS = { manager: 'Quản lý', marketer: 'Marketer' };
 
-export function App() {
+export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () => void; onExpired: () => void }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountId, setAccountId] = useState<string>('');
   const [level, setLevel] = useState<Level>('campaign');
@@ -41,7 +38,7 @@ export function App() {
   const notes = zones.map((z) => vietnamDayNote(z)).filter(Boolean);
 
   useEffect(() => {
-    getJson<Account[]>('/api/accounts').then(setAccounts).catch((e) => setError(e.message));
+    getJson<Account[]>('/api/accounts').then(setAccounts).catch((e) => (e instanceof ApiError && e.status === 401 ? onExpired() : setError(e.message)));
   }, [reload]);
 
   useEffect(() => {
@@ -49,7 +46,7 @@ export function App() {
     setLoading(true);
     getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountId })}`)
       .then((r) => !stale && (setReport(r), setError('')))
-      .catch((e) => !stale && (setReport({ rows: [], total: null }), setError(e.message)))
+      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], total: null }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
     return () => { stale = true; };
   }, [level, since, until, accountId, reload]);
@@ -87,6 +84,10 @@ export function App() {
         <Typography.Text type="secondary">
           {fetched ? `Số lấy lúc ${dayjs(fetched).format('HH:mm DD/MM')}` : 'Chưa có số, hãy chạy npm run sync'}
         </Typography.Text>
+        <Flex gap={8} align="center" style={{ marginLeft: 'auto' }}>
+          <Typography.Text type="secondary">{user.email} ({ROLE_LABELS[user.role]})</Typography.Text>
+          <Button onClick={onSignOut}>Đăng xuất</Button>
+        </Flex>
       </Flex>
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
