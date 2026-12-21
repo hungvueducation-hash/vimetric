@@ -35,6 +35,11 @@ export const metricColumns: TableColumnType<ReportRow>[] = [
   column('hold_rate', 'Hold', 'percent', 'Xem hết hoặc ít nhất 15 giây ÷ hiển thị', 80),
 ];
 
+export const currencyColumn: TableColumnType<ReportRow> = {
+  key: 'currency', title: <Tooltip title="Loại tiền của tài khoản quảng cáo. Số tiền khác loại không bao giờ được cộng chung.">Tiền</Tooltip>,
+  width: 70, dataIndex: 'currency', sorter: (a, b) => a.currency.localeCompare(b.currency),
+};
+
 export const countColumn: TableColumnType<ReportRow> = {
   key: 'adCount', title: 'Số QC', width: 80, align: 'right', dataIndex: 'adCount', sorter: sortBy('adCount'),
 };

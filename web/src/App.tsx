@@ -2,13 +2,13 @@ import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Table, Tag, 
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { User } from '../../src/auth.ts';
-import type { Level, Report, ReportRow } from '../../src/report.ts';
+import { totalsByCurrency, type Level, type Report, type ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
-import { countColumn, metricColumns, statusColumn } from './columns.tsx';
+import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
-type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null };
+type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
 type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
 
 const LEVEL_OPTIONS = [
@@ -30,7 +30,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [picked, setRange] = useState<[Dayjs, Dayjs] | null>(null);
   const [search, setSearch] = useState('');
   const [parent, setParent] = useState<Parent | null>(null);
-  const [report, setReport] = useState<Report>({ rows: [], total: null });
+  const [report, setReport] = useState<Report>({ rows: [], totals: [] });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
@@ -50,7 +50,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     setLoading(true);
     getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountId })}`)
       .then((r) => !stale && (setReport(r), setError('')))
-      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], total: null }), setError(e.message))))
+      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [] }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
     return () => { stale = true; };
   }, [level, since, until, accountId, reload]);
@@ -60,8 +60,9 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       r.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (!parent || r[parent.key] === parent.id),
   );
-  // Đang lọc thì dòng tổng của máy chủ không còn đúng, nên chỉ hiện khi xem đủ.
-  const total = filtered.length === report.rows.length ? report.total : null;
+  // Tổng tính lại từ các dòng đang hiện, mỗi loại tiền một dòng (không cộng chéo tiền khác loại).
+  const totals = totalsByCurrency(filtered);
+  const owners = new Map(accounts.map((a) => [a.id, a.owner]));
   const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountId || a.id === accountId), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
 
@@ -136,23 +137,29 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
             sorter: (a, b) => a.name.localeCompare(b.name),
             render: (name: string, row) => (level === 'ad' ? <span title={name}>{name}</span> : <a title={name} onClick={() => drill(row)}>{name}</a>),
           },
-          ...(level === 'account' ? [] : [statusColumn]),
+          ...(level === 'account'
+            ? [{ key: 'owner', title: 'Người phụ trách', width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">Chưa gán</Typography.Text> }]
+            : [statusColumn]),
+          currencyColumn,
           ...(level === 'ad' ? [] : [countColumn]),
           ...metricColumns,
         ]}
         summary={() =>
-          total && (
+          totals.length > 0 && (
             <Table.Summary fixed>
-              <Table.Summary.Row>
-                {[
-                  <b key="name">Tổng {filtered.length} dòng</b>,
-                  ...(level === 'account' ? [] : [null]),
-                  ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
-                  ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
-                ].map((cell, i) => (
-                  <Table.Summary.Cell key={i} index={i} align={i ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
-                ))}
-              </Table.Summary.Row>
+              {totals.map((total) => (
+                <Table.Summary.Row key={total.id}>
+                  {[
+                    <b key="name">Tổng {filtered.filter((r) => r.currency === total.currency).length} dòng{totals.length > 1 ? ` (${total.currency})` : ''}</b>,
+                    null, // trạng thái hoặc người phụ trách
+                    <b key="currency">{total.currency}</b>,
+                    ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
+                    ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
+                  ].map((cell, i) => (
+                    <Table.Summary.Cell key={i} index={i} align={i > 2 ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+                  ))}
+                </Table.Summary.Row>
+              ))}
             </Table.Summary>
           )
         }

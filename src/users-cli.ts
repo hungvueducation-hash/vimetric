@@ -2,20 +2,30 @@
 // Chạy: npm run user -- create-manager <email>   (tạo quản lý; mật khẩu nhập trong terminal, không hiện ra)
 //       npm run user -- reset-password <email>   (đặt lại mật khẩu, huỷ mọi phiên đăng nhập của người đó)
 //       npm run user -- list                      (xem danh sách người dùng)
+//       npm run user -- assign-account <id TKQC> <email|none>   (gán người phụ trách cho một TKQC; none là bỏ gán)
 // Mật khẩu không nhận qua tham số dòng lệnh, để không nằm lại trong lịch sử lệnh.
 import { pathToFileURL } from 'node:url';
 import type Database from 'better-sqlite3';
 import { createUser, listUsers, resetPassword, userByEmail } from './auth.ts';
 import { dbPath } from './config.ts';
-import { openDb } from './db.ts';
+import { openDb, setAccountOwner } from './db.ts';
 
 export type AskPassword = (prompt: string) => Promise<string>;
 
-const USAGE = 'Cách dùng: npm run user -- create-manager <email> | reset-password <email> | list';
+const USAGE = 'Cách dùng: npm run user -- create-manager <email> | reset-password <email> | assign-account <id TKQC> <email|none> | list';
 
 /** Chạy một lệnh, trả về dòng thông báo. Lỗi dự kiến thì ném Error có nội dung tiếng Việt. */
 export async function run(db: Database.Database, args: string[], ask: AskPassword, now = new Date()): Promise<string> {
   const [command, email] = args;
+  if (command === 'assign-account') {
+    const [, accountArg, who] = args;
+    if (!accountArg || !who) throw new Error(USAGE);
+    const accountId = accountArg.trim().replace(/^act_/, '');
+    const owner = who === 'none' ? null : userByEmail(db, who);
+    if (who !== 'none' && !owner) throw new Error(`Không có tài khoản người dùng ${who}.`);
+    if (!setAccountOwner(db, accountId, owner?.id ?? null)) throw new Error(`TKQC ${accountId} chưa được theo dõi (thêm bằng npm run sync -- <id>).`);
+    return owner ? `Đã gán TKQC ${accountId} cho ${owner.email}.` : `Đã bỏ người phụ trách của TKQC ${accountId}.`;
+  }
   if (command === 'list') {
     const users = listUsers(db) as { email: string; role: string; createdAt: string }[];
     return users.length ? users.map((u) => `${u.email}\t${u.role}\t${u.createdAt}`).join('\n') : 'Chưa có người dùng nào.';

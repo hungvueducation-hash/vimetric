@@ -38,13 +38,6 @@ CREATE TABLE IF NOT EXISTS snapshots (
   PRIMARY KEY (run_id, ad_id)
 );
 CREATE INDEX IF NOT EXISTS snapshots_by_ad ON snapshots (ad_id, run_id);
--- Tài khoản cần lấy số. last_success_date tính theo múi giờ tài khoản. last_error_at là lúc BẮT ĐẦU chuỗi lỗi liên tiếp (xoá khi lấy thành công).
-CREATE TABLE IF NOT EXISTS tracked_accounts (
-  id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1,
-  last_success_date TEXT, last_success_at TEXT, last_error TEXT, last_error_at TEXT
-);
--- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
-INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 -- Người dùng. email luôn là chữ thường. Hai vai: manager (quản lý), marketer.
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -56,6 +49,15 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT NOT NULL, last_seen_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id);
+-- Tài khoản cần lấy số. last_success_date tính theo múi giờ tài khoản. last_error_at là lúc BẮT ĐẦU chuỗi lỗi liên tiếp (xoá khi lấy thành công).
+-- owner_user_id: người phụ trách (US-27); xoá người dùng thì để trống.
+CREATE TABLE IF NOT EXISTS tracked_accounts (
+  id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1,
+  last_success_date TEXT, last_success_at TEXT, last_error TEXT, last_error_at TEXT,
+  owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL
+);
+-- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
+INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 `;
 
 export type DayRow = Metrics & { adId: string; date: string };
@@ -67,6 +69,9 @@ export function openDb(path: string) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  // Database tạo trước khi có cột người phụ trách: thêm cột, giữ nguyên dữ liệu cũ.
+  const columns = db.prepare("SELECT name FROM pragma_table_info('tracked_accounts')").pluck().all();
+  if (!columns.includes('owner_user_id')) db.exec('ALTER TABLE tracked_accounts ADD COLUMN owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
   return db;
 }
 
@@ -101,10 +106,15 @@ export function markError(db: Database.Database, id: string, message: string, at
 export const listAccounts = (db: Database.Database) =>
   db
     .prepare(
-      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, a.timezone, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error, t.last_error_at AS errorAt
-       FROM tracked_accounts t LEFT JOIN accounts a ON a.id = t.id ORDER BY name`,
+      `SELECT t.id, COALESCE(a.name, t.id) AS name, a.currency, a.timezone, t.enabled, t.last_success_at AS fetchedAt, t.last_error AS error, t.last_error_at AS errorAt,
+         t.owner_user_id AS ownerId, u.email AS owner
+       FROM tracked_accounts t LEFT JOIN accounts a ON a.id = t.id LEFT JOIN users u ON u.id = t.owner_user_id ORDER BY name`,
     )
     .all();
+
+/** Gán người phụ trách cho một tài khoản đang theo dõi; userId null thì bỏ gán. Trả về số tài khoản được sửa (0 nếu tài khoản chưa theo dõi). */
+export const setAccountOwner = (db: Database.Database, accountId: string, userId: number | null) =>
+  db.prepare('UPDATE tracked_accounts SET owner_user_id = ? WHERE id = ?').run(userId, accountId).changes;
 
 /** Ghi trọn một lần lấy của một tài khoản; lỗi giữa chừng thì không ghi gì. */
 export function saveAccount(db: Database.Database, data: AccountData, fetchedAt: string): void {

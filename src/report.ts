@@ -9,7 +9,8 @@ export type ReportRow = Metrics &
     accountId: string; campaignId: string | null; adsetId: string | null;
     adCount: number;
   };
-export type Report = { rows: ReportRow[]; total: ReportRow | null };
+/** `totals`: mỗi loại tiền một dòng tổng, không bao giờ cộng chéo tiền khác loại (US-26). */
+export type Report = { rows: ReportRow[]; totals: ReportRow[] };
 
 const SUMS = [...SUM_KEYS, 'revenue'].map((k) => `SUM(d.${k}) AS ${k}`).join(', ');
 
@@ -64,16 +65,20 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
   }
 
   const rows = [...groups.values()].map((r) => Object.assign(r, ratios(r))).sort((a, b) => b.spend - a.spend);
-  return { rows, total: totalRow(rows) };
+  return { rows, totals: totalsByCurrency(rows) };
 }
 
-/** Không cộng tiền khác loại: có từ hai đơn vị tiền thì không có dòng tổng. */
-export function totalRow(rows: ReportRow[]): ReportRow | null {
-  if (!rows.length || new Set(rows.map((r) => r.currency)).size > 1) return null;
-  const total = rows.reduce((t, r) => {
-    addMetrics(t, r);
-    t.adCount += r.adCount;
-    return t;
-  }, { ...rows[0], ...emptyMetrics(), id: 'total', name: 'Tổng', status: '', adCount: 0 } as ReportRow);
-  return Object.assign(total, ratios(total));
+/** Mỗi loại tiền một dòng tổng (theo thứ tự chữ cái); các dòng khác loại tiền không bao giờ được cộng chung. Không có dòng nào thì không có tổng. */
+export function totalsByCurrency(rows: ReportRow[]): ReportRow[] {
+  const byCurrency = Map.groupBy(rows, (r) => r.currency);
+  return [...byCurrency.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([currency, group]) => {
+      const total = group.reduce((t, r) => {
+        addMetrics(t, r);
+        t.adCount += r.adCount;
+        return t;
+      }, { ...group[0], ...emptyMetrics(), currency, id: `total-${currency}`, name: 'Tổng', status: '', adCount: 0 } as ReportRow);
+      return Object.assign(total, ratios(total));
+    });
 }

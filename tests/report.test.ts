@@ -66,8 +66,9 @@ test('cộng từ ad lên chiến dịch; lấy lại thì thay số cũ', () =>
   const d = data([ad('a', 'ACTIVE'), ad('b', 'ACTIVE')], [day('a', 3_000_000, 1, 1_000_000), day('b', 1_000_000, 5, 5_000_000)]);
   saveAccount(db, d, now.toISOString());
   saveAccount(db, d, now.toISOString());
-  const { rows, total } = buildReport(db, { ...query, level: 'campaign' });
+  const { rows, totals } = buildReport(db, { ...query, level: 'campaign' });
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].spend, rows[0].revenue, rows[0].adCount], [4_000_000, 6_000_000, 2]);
-  assert.equal(Math.round(total!.cpqc!), 67);
+  assert.equal(totals.length, 1);
+  assert.equal(Math.round(totals[0].cpqc!), 67);
 });
