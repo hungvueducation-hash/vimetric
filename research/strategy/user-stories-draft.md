@@ -142,6 +142,19 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Mức cần:** nên có
 - **Giai đoạn:** sau US-07, US-08
 
+### US-22. Được báo khi quảng cáo đã tắt nên bật lại
+
+- **Vai trò:** người chạy quảng cáo
+- **Tôi muốn:** được báo khi một quảng cáo đã tắt có đơn đến muộn, làm nó đạt ngưỡng trở lại
+- **Để:** bật lại kịp, không tắt oan quảng cáo tốt
+- **Xong khi:** lúc tắt tiêu 2 triệu, doanh thu 3 triệu (%CPQC 67%); sau đó doanh thu lên 5 triệu (40%) thì hiện "Nên bật lại". Doanh thu không đổi thì không báo
+- **Khi nào dùng:** hàng ngày, trong 7 ngày sau khi tắt
+- **Hiện đang làm thế nào:** tắt rồi tự xem lại xem có ra đơn tiếp không, nếu có thì bật lại
+- **Ai nói cần:** U5, U6 (10 lần tắt thì 1–2 lần phải bật lại), U1, U3, U4 (đều xem lại sau khi tắt)
+- **Mức cần:** phải có (điểm khác biệt của đề tài)
+- **Giai đoạn:** 1
+- **Ghi chú:** thêm 21/12 vì đây là UC-03 trong PRD nhưng 21 story trước đó thiếu. Phải lưu số định kỳ từ 23/12 mới thấy được đơn đến muộn. Khác US-16 (xem lại kết quả quyết định đã ghi nhật ký)
+
 ## 4. Các story còn lại (đã chốt mức cần 21/12)
 
 > Hùng đã chốt bảng này ngày 21/12. Nguồn: Hùng, Claude đề xuất, và mã người phỏng vấn nếu có người nói (Claude đề xuất mà không có mã thì chưa ai được hỏi). Cột "Cũ" là mã trước khi đánh số lại.
