@@ -11,7 +11,7 @@ Hai thứ không có trên GitHub (đã gitignore), phải chép riêng từ má
 
 1. Clone repo, vào thư mục repo.
 2. Chép `.env` và `data/vimetric.db` vào đúng chỗ (tạo thư mục `data/` nếu chưa có). Không chép file `-wal`, `-shm`.
-3. Cần Node.js 24. Chạy `npm install`.
+3. Cần Node.js 22.18 trở lên (đã thử 22 và 24). Chạy `npm install`.
 4. `npm run build` (thư mục `web/dist/` không có trên GitHub).
 5. `npm start`, mở http://127.0.0.1:3132.
 

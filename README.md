@@ -12,7 +12,7 @@ Dashboard báo cáo kinh doanh cho người chạy quảng cáo Facebook: gom s�
 
 ## Chạy
 
-Cần Node.js 24. Chép `.env.example` thành `.env` rồi điền.
+Cần Node.js 22.18 trở lên (đã thử 22 và 24). Chép `.env.example` thành `.env` rồi điền.
 
 ```
 npm install

@@ -28,7 +28,7 @@ Gói Business Web Hosting, hạn đến 17/03/2027. Đã có vài app Node.js kh
 | Mục cần biết | Kết quả |
 |---|---|
 | Cron job | **Có.** Trang Cron Jobs của app Node có kiểu "Node.js" (lệnh dạng `node --env-file=<.env> <file>`), nên cron chạy được lệnh Node và đọc được `.env` |
-| Bản Node của cron và app | **Node 22.x.** Chưa thấy cách chọn Node 24 |
+| Bản Node của cron và app | **Node 22.x** (chưa biết bản nhỏ). Chưa thấy cách chọn Node 24; không cần, vì Vimetric đã thử chạy được trên Node 22 (xem bên dưới) |
 | Cron chạy mỗi giờ được không | Chưa biết (chưa xem hết danh sách chọn giờ) |
 | SSH | Có (đang bật) |
 | Cài better-sqlite3 | Chưa kiểm tra cho Vimetric. Một app khác trên cùng gói từng chạy `better-sqlite3` trên Node 22 |
@@ -40,7 +40,9 @@ Gói Business Web Hosting, hạn đến 17/03/2027. Đã có vài app Node.js kh
 
 **Hệ quả cho thiết kế (đề xuất):**
 
-- Hostinger chỉ có Node 22, không có Node 24. Phải kiểm tra Node 22 chạy được file `.ts` trực tiếp, hoặc biên dịch trước khi đưa lên, hoặc hạ yêu cầu trong `package.json`. Chưa chốt.
+- Hostinger chỉ có Node 22, không có Node 24. **Đã thử (21/12) trên Node 22.24.0:** chạy thẳng file `.ts` được, không cần biên dịch trước; `better-sqlite3` 12.11.1 có bản dựng sẵn cho Node 22 và mở được database; 17 trên 17 test đạt. Vì vậy hạ yêu cầu trong `package.json` từ `>=24` xuống `>=22.18` (từ 22.18 chạy file `.ts` là mặc định).
+- Bản Node 22 cụ thể trên Hostinger chưa biết. Nếu thấp hơn 22.18 (từ 22.6 đến 22.17) thì thêm cờ `--experimental-strip-types` vào lệnh chạy. Kiểm tra bằng `node -v` qua cron thử hoặc SSH.
+- Các cờ `--env-file` và `--env-file-if-exists` trong script đều có từ Node 22.9.
 - Theo dõi số tiến trình sau khi cron mỗi giờ chạy. Nếu gói chạm 120 lúc cron chạy thì lấy số có thể thất bại; lỗi này phải hiện ra theo US-25, không được lặng lẽ dùng số cũ.
 - Còn lại cần kiểm tra: mục "Chưa biết" và "Chưa kiểm tra" trong bảng trên.
 
