@@ -15,9 +15,10 @@
 | 20/12 | Repo `vimetric` là repo nộp, gồm code và nghiên cứu đã ẩn danh. Mỗi tài liệu chỉ có một bản, ở `research/`; phần riêng tư để ở repo khác |
 | 20/12 | **Trước mắt chỉ dữ liệu thô**, cảnh báo làm sau khi Hùng yêu cầu |
 | 21/12 | Mở rộng đề tài thành dashboard báo cáo kinh doanh; cảnh báo vẫn là điểm khác biệt. Thứ tự sau Facebook không đổi: Odoo, Pancake |
-| 21/12 | Đưa app lên Hostinger của Hùng; anh Đạo đồng ý Hùng tự triển khai. Chưa kiểm tra cron trên Hostinger |
+| 21/12 | Đưa app lên Hostinger của Hùng; anh Đạo đồng ý Hùng tự triển khai. Đã kiểm tra hPanel: có cron kiểu Node.js (Node 22), chọn được mỗi giờ; chưa chạy thử thành công; giới hạn chặt nhất là số tiến trình (đỉnh 120/120 trong 24 giờ, lúc kiểm tra 0/120) |
+| 21/12 | Hạ yêu cầu Node từ `>=24` xuống `>=22.18` vì Hostinger chỉ có Node 22. Đã thử Node 22.24.0: chạy thẳng file `.ts`, SQLite mở được, 17/17 test đạt |
 
-Chưa chốt: cách lấy số trên Hostinger nếu không có cron. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
+Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa, thư mục đặt database, HTTPS, triển khai lại có mất database không. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
 
 ## 20/12/2026: bản Ads Manager đầu tiên
 
