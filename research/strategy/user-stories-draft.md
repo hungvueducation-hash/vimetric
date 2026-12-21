@@ -1,4 +1,5 @@
 <!-- md-style -->
+
 # Bản điền user story
 
 > Mỗi việc một khối. Bắt buộc 4 dòng đầu, các dòng sau bỏ trống được. Viết theo lời thường.
@@ -22,168 +23,139 @@
 - **Ai nói cần:** tự nghĩ
 - **Mức cần:** phải có
 
-## 3. Phần điền
+## 3. Danh sách story (đã tách, gộp, đánh số lại ngày 21/12)
 
 `Ai nói cần`: mã người phỏng vấn (U1–U6, M1–M2) hoặc "tự nghĩ".
 `Mức cần`: phải có / nên có / để sau.
+Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Chỗ ghi "chưa biết" là cần Hùng điền.
 
-### 3.1.
-
-- **Vai trò:** marketer
-- **Tôi muốn:** xem tổng chi phí và doanh số và các chỉ số marketing khác của tôi theo tháng, ngày, tuần
-- **Để:** tôi ra quyết định xem có nên chạy tiếp không, chạy như thế nào
-- **Xong khi:**xem được chỉ số chi phí, doanh số, %CPQC, số mes, giá mess, trung bình đơn, số đơn, giá 1 đơn hàng
-- **Khi nào dùng:** hàng ngày, xem để tôi luôn luôn được định hướng đúng
-- **Hiện đang làm thế nào:**tự xem trên facebook ads
-- **Ai nói cần:** maketer
-- **Mức cần:** phải có
-
-### 3.2.
-
-- **Vai trò:**marketer
-- **Tôi muốn:** xem mục tiêu doanh số, tỷ lệ hoàn thành doanh số theo tháng, tuần, ngày do tôi hoặc quản lý của tôi đặt
-- **Để:** theo dỗi, nhắc nhở hàng ngày, cảnh báo khi bất thường
-- **Xong khi:** xem được trên giao diện  chi phí, doanh số và các chỉ số marketing khác theo tuần, tháng, ngày thực tế và kế hoạch
-- **Khi nào dùng:** hàng ngày
-- **Hiện đang làm thế nào:** tự lập google sheet và quản lý riêng, nhập thủ công lên đó
-- **Ai nói cần:** marketer
-- **Mức cần:** nên có, không bắt buộc
-
-### 3.3.
+### US-01. Xem tổng quan theo ngày, tuần, tháng
 
 - **Vai trò:** marketer
-- **Tôi muốn:** xem được toàn bộ chỉ số của các chiến dịch, TKQC, adset, ad, creative đang chạy trên 1 màn hình
-- **Để:** quản lý dễ, so sánh theo chiều ngang dễ dàng
-- **Xong khi:** hiển thị toàn bộ những data mà tôi quản lý về facebook trên 1 màn hình, có thể lọc, sort tùy ý, thêm cột bớt cột tùy ý tôi
-- **Khi nào dùng:** hàng ngày
-- **Hiện đang làm thế nào:** mở nhiều tab facebook ads manager, mỗi tab là 1 TKQC
-- **Ai nói cần:**marketer
+- **Tôi muốn:** xem các chỉ số marketing tổng theo ngày, tuần, tháng, có so với kỳ liền trước
+- **Để:** biết hôm nay nên chạy tiếp, giảm hay tắt gì
+- **Xong khi:** thấy chi phí, %CPQC, số mes, giá mess, và doanh số, số đơn, giá 1 đơn, trung bình đơn (giai đoạn 1: số ước tính từ Facebook, có nhãn "ước tính"). Chọn tuần này thì thấy kèm số của tuần trước
+- **Khi nào dùng:** hàng ngày, để luôn được định hướng đúng
+- **Hiện đang làm thế nào:** tự xem trên Facebook Ads
+- **Ai nói cần:** chưa biết (ghi mã người phỏng vấn hoặc "tự nghĩ")
 - **Mức cần:** phải có
+- **Giai đoạn:** giai đoạn 1 (Facebook), doanh số và đơn là số ước tính. Giai đoạn Odoo/Pancake thay bằng số chính xác
+- **Đã kiểm tra (21/12):** Facebook có cột giá trị mua hàng. Chưa đối chiếu độ chính xác với đơn thật
+- **Ghi chú:** gộp từ 3.1 và US-22 cũ. "Cùng kỳ" đề xuất là kỳ liền trước cùng độ dài
 
-### 3.4.
+### US-02. Xem nhiều TKQC trên một bảng
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** marketer
+- **Tôi muốn:** thấy chiến dịch, adset, ad, creative của nhiều TKQC trong một bảng
+- **Để:** so sánh ngang dễ, không phải mở nhiều tab
+- **Xong khi:** (đề xuất) chọn 10 TKQC thì thấy đủ 4 cấp trong một bảng, tải dưới 10 giây
+- **Khi nào dùng:** hàng ngày
+- **Hiện đang làm thế nào:** mở nhiều tab Facebook Ads Manager, mỗi tab một TKQC
+- **Ai nói cần:** chưa biết
+- **Mức cần:** phải có
+- **Giai đoạn:** 1
 
-### 3.5.
+### US-03. Tuỳ biến bảng
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** marketer
+- **Tôi muốn:** lọc, sắp xếp, thêm hoặc bớt cột trong bảng
+- **Để:** chỉ nhìn cái mình cần
+- **Xong khi:** (đề xuất) lọc "%CPQC trên 50%" ra đúng các dòng đó; ẩn một cột thì mở lại vẫn nhớ
+- **Khi nào dùng:** hàng ngày
+- **Hiện đang làm thế nào:** làm trong Facebook Ads Manager
+- **Ai nói cần:** chưa biết
+- **Mức cần:** nên có
+- **Giai đoạn:** 1
 
-### 3.6.
+### US-04. Biết quảng cáo nào đang lỗ, cần tắt
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** người chạy quảng cáo
+- **Tôi muốn:** thấy ngay quảng cáo nào đang lỗ hoặc cần tắt
+- **Để:** cắt lỗ sớm
+- **Xong khi:** (đề xuất) quảng cáo vượt ngưỡng %CPQC hiện nhãn "Cần tắt" ở đầu bảng
+- **Khi nào dùng:** hàng ngày
+- **Hiện đang làm thế nào:** chưa biết
+- **Ai nói cần:** chưa biết
+- **Mức cần:** phải có (đề xuất)
+- **Giai đoạn:** 1
+- **Ghi chú:** story cốt lõi, trước đây chưa có
 
-### 3.7.
+### US-05. Tự đổi ngưỡng %CPQC
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** người chạy quảng cáo
+- **Tôi muốn:** tự đổi ngưỡng %CPQC
+- **Để:** cảnh báo đúng với sản phẩm tôi bán
+- **Xong khi:** đổi 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"
+- **Khi nào dùng:** lúc mới dùng, và khi đổi sản phẩm
+- **Hiện đang làm thế nào:** tự nhớ ngưỡng trong đầu
+- **Ai nói cần:** tự nghĩ
+- **Mức cần:** phải có
+- **Giai đoạn:** 1
 
-### 3.8.
+### US-06. Biết nghẽn ở marketing hay ở sale
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** Cả 2 (nhân viên và quản lý)
+- **Tôi muốn:** biết kết quả kém là do quảng cáo hay do khâu chốt đơn
+- **Để:** sửa đúng chỗ
+- **Xong khi:** chưa biết
+- **Khi nào dùng:** chưa biết
+- **Hiện đang làm thế nào:** chưa biết
+- **Ai nói cần:** chưa biết
+- **Mức cần:** chưa biết
+- **Giai đoạn:** giai đoạn 1 chỉ làm được phần marketing và đơn ước tính; phần sale chính xác cần Odoo/Pancake
+- **Ghi chú:** đây là mục đích của cả sản phẩm. "Nghẽn" có nhiều loại, quá rộng để trả lời một câu. Tạm gác (21/12), sẽ hỏi đào sâu từng loại sau, có thể tách thành nhiều story
 
-### 3.9.
+### US-07. Đặt mục tiêu doanh số
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** marketer và quản lý
+- **Tôi muốn:** đặt mục tiêu doanh số theo tháng, tuần, ngày
+- **Để:** có mốc để theo dõi
+- **Xong khi:** (đề xuất) đặt 100 triệu cho tháng thì tuần và ngày tự chia ra
+- **Khi nào dùng:** đầu kỳ
+- **Hiện đang làm thế nào:** lập Google Sheet riêng, nhập tay
+- **Ai nói cần:** chưa biết
+- **Mức cần:** nên có
+- **Giai đoạn:** 1, so với doanh số ước tính (nhãn "ước tính"); chính xác hơn khi có Odoo
 
-### 3.10.
+### US-08. Xem tỷ lệ hoàn thành mục tiêu
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** marketer
+- **Tôi muốn:** xem đã đạt bao nhiêu % mục tiêu, so với kế hoạch
+- **Để:** biết đang nhanh hay chậm
+- **Xong khi:** (đề xuất) ngày 10 hiển thị đã đạt X% so với mốc 33% của kế hoạch
+- **Khi nào dùng:** hàng ngày
+- **Hiện đang làm thế nào:** Google Sheet nhập tay
+- **Ai nói cần:** chưa biết
+- **Mức cần:** nên có
+- **Giai đoạn:** 1 với doanh số ước tính; chính xác hơn khi có Odoo
 
-### 3.11.
+### US-09. Được nhắc và cảnh báo khi bất thường
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+- **Vai trò:** marketer
+- **Tôi muốn:** được nhắc hàng ngày và báo khi số liệu lệch bất thường
+- **Để:** không bỏ sót
+- **Xong khi:** chưa biết. Cần định nghĩa "bất thường" (ví dụ lệch trên 30% so với kế hoạch)
+- **Khi nào dùng:** hàng ngày
+- **Hiện đang làm thế nào:** tự nhớ
+- **Ai nói cần:** chưa biết
+- **Mức cần:** nên có
+- **Giai đoạn:** sau US-07, US-08
 
-### 3.12.
+## 4. Các story còn lại (cần chốt)
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
+> Nguồn: Hùng hoặc Claude đề xuất (chưa hỏi người dùng). Cột "Cũ" là mã trước khi đánh số lại.
 
-### 3.13.
+| Mã    | Cũ        | Tôi muốn                                                  | Để                                        | Lưu ý khi làm thật                                                          | Giai đoạn | Mức đề xuất | Nguồn  |
+| ----- | --------- | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------- | --------- | ----------- | ------ |
+| US-10 | US-13     | Bấm vào quảng cáo để xem bài viết                         | Biết nội dung nào đang chạy               | Cần thử xem trước bài quảng cáo ẩn qua API                                  | 1         | nên có      | Hùng   |
+| US-11 | US-14     | Kiểm tra bài viết có vi phạm chính sách không             | Tránh bị từ chối, khóa tài khoản          | Chỉ cảnh báo rủi ro. Phụ thuộc US-10                                        | 1         | để sau      | Hùng   |
+| US-12 | US-15     | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy   | Xử lý trước khi mất đơn                   | Cần thử API cấp được những trạng thái nào                                   | 1         | nên có      | Claude |
+| US-13 | US-16     | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp                              | Phải lấy thêm tiếp cận, tần suất                                            | 1         | để sau      | Claude |
+| US-14 | US-17     | Được gợi ý quảng cáo nên tăng ngân sách                   | Không bỏ lỡ quảng cáo tốt                 | PRD đang để "nếu còn giờ"                                                   | 1         | để sau      | Claude |
+| US-15 | US-18 (a) | Ghi lại việc đã tắt, bật và lý do                         | Nhớ vì sao mình quyết định                | Nếu app chỉ đọc thì người dùng tự bấm ghi. Cần hỏi người dùng               | 1         | để sau      | Claude |
+| US-16 | US-18 (b) | Xem kết quả sau mỗi quyết định                            | Biết quyết định có đúng không             | Phụ thuộc US-15                                                             | 1         | để sau      | Claude |
+| US-17 | US-12     | Hỏi trợ lý bằng câu tự do                                 | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt                         | sau       | để sau      | Hùng   |
+| US-18 | US-19     | Xem hội thoại tin nhắn của từng khách trên Pancake        | Biết khách từ quảng cáo nào nói gì        | Che số điện thoại, địa chỉ; cần được phép xem                               | Pancake   | để sau      | Hùng   |
+| US-19 | US-20     | Kiểm tra vi phạm của sale trong hội thoại                 | Chấn chỉnh kịp, giữ khách                 | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake   | để sau      | Hùng   |
 
-- **Vai trò:**
-- **Tôi muốn:**
-- **Để:**
-- **Xong khi:**
-- **Khi nào dùng:**
-- **Hiện đang làm thế nào:**
-- **Ai nói cần:**
-- **Mức cần:**
-
-## 4. Chờ Hùng chốt (đưa vào demo ngày 20/12)
-
-> US-12 đến US-14 là ý của Hùng. US-15 đến US-18 do Claude đề xuất, chưa hỏi người dùng.
-
-| Mã | Tôi muốn | Để | Lưu ý khi làm thật | Nguồn |
-|---|---|---|---|---|
-| US-12 | Hỏi trợ lý bằng câu tự do | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt | Hùng |
-| US-13 | Bấm vào quảng cáo để xem bài viết | Biết nội dung nào đang chạy | Cần thử xem trước bài quảng cáo ẩn qua API | Hùng |
-| US-14 | Kiểm tra bài viết có vi phạm chính sách không | Tránh bị từ chối, khóa tài khoản | Chỉ cảnh báo rủi ro, không đoán được chắc Meta duyệt hay không | Hùng |
-| US-15 | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | Xử lý trước khi mất đơn | Cần thử API cấp được những trạng thái nào | Claude đề xuất |
-| US-16 | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp | Phải lấy thêm tiếp cận, tần suất | Claude đề xuất |
-| US-17 | Được gợi ý quảng cáo nên tăng ngân sách | Không bỏ lỡ quảng cáo tốt | PRD đang để "nếu còn giờ" (dưới 40%) | Claude đề xuất |
-| US-18 | Xem lại nhật ký đã tắt, bật vì sao và kết quả sau đó | Biết quyết định có đúng không | Đây là giả định rủi ro nhất, cần hỏi người dùng | Claude đề xuất |
-| US-19 | Xem hội thoại tin nhắn của từng khách trên Pancake | Biết khách từ quảng cáo nào nói gì | Giai đoạn Pancake; che số điện thoại, địa chỉ; cần được phép xem | Hùng |
-| US-20 | Kiểm tra vi phạm của sale trong hội thoại | Chấn chỉnh kịp, giữ khách | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận | Hùng |
-| US-21 | Xem biểu đồ kinh doanh | Thấy xu hướng và chỗ nghẽn | Demo có luỹ kế doanh thu, %CPQC, phễu, chi phí theo chiến dịch | Hùng |
-| US-22 | So sánh với kỳ trước và cùng kỳ | Biết đang tốt lên hay xấu đi | "Cùng kỳ" đang hiểu là cùng ngày tháng trước; cần chốt | Hùng |
+Bỏ: US-21 cũ (xem biểu đồ) vì là cách làm, nhu cầu thật đã nằm trong US-01 và US-06. US-22 cũ (so kỳ trước) đã gộp vào US-01.
