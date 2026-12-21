@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS tracked_accounts (
 );
 -- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
 INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
+-- Người dùng. email luôn là chữ thường. Hai vai: manager (quản lý), marketer.
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('manager', 'marketer')), created_at TEXT NOT NULL
+);
+-- Phiên đăng nhập. Chỉ lưu bản băm của mã phiên, để lộ database cũng không lộ mã đang dùng được.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL, last_seen_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id);
 `;
 
 export type DayRow = Metrics & { adId: string; date: string };
