@@ -84,7 +84,11 @@ Mở trang, thấy một bảng gộp các tài khoản: tên, tài khoản, chi
 - Khớp Ads Manager ở cùng thời điểm, trên các ngày cũ hơn 3 ngày.
 - Thiếu doanh thu hiện "chưa có", không hiện 0.
 - Tiền VND, USD, baht không cộng chung (US-26). Trước 23/12: mỗi số ghi loại tiền, tổng chỉ cộng cùng loại. Từ 24–26/12: quy đổi về VND theo tỷ giá quản lý nhập tay cho từng loại tiền (kèm ngày nhập), ghi nhãn "quy đổi", xem được số gốc. %CPQC không bị ảnh hưởng vì tính trong cùng một TKQC.
-- Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo TKQC nào lỗi, từ lúc nào, không lặng lẽ dùng số cũ (US-25).
+- Luôn hiện giờ lấy số gần nhất; lấy lỗi thì báo TKQC nào lỗi, từ lúc nào, không lặng lẽ dùng số cũ (US-25). **Đã làm 21/12:**
+  - Giờ hiện ra là lần lấy cũ nhất trong các TKQC đang xem, tô màu cảnh báo khi có vấn đề.
+  - Lấy lỗi: báo tên TKQC, nội dung lỗi, lỗi từ lúc nào (tính từ lần lỗi đầu của chuỗi lỗi liên tiếp), và số đang hiện là của lúc nào.
+  - Không có lỗi ghi lại nhưng quá 3 giờ chưa lấy được số (bộ hẹn giờ không chạy, máy tắt), hoặc chưa lấy lần nào: báo "số chưa được cập nhật" (mốc 3 giờ là đề xuất, vì lấy số mỗi giờ).
+  - TKQC đã ngừng theo dõi thì không báo.
 - Mở ở cấp chiến dịch; bấm vào mới mở nhóm quảng cáo, quảng cáo, creative. Quy mô: marketer xem khoảng 5 TKQC, quản lý khoảng 20, mỗi TKQC vài trăm quảng cáo (Hùng, 21/12). Mốc tải (đề xuất): cấp chiến dịch dưới 5 giây.
 
 ### UC-04: Báo cáo theo kỳ và so kỳ trước
@@ -126,9 +130,16 @@ Mỗi người có tài khoản riêng, 2 vai: quản lý và marketer.
 - Giai đoạn 1: ai đăng nhập cũng thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền (US-21).
 - Chỉ quản lý thêm TKQC, gán người phụ trách và ngừng theo dõi (US-27). Ngừng theo dõi thì không lấy số nữa, số đã lưu vẫn giữ. Trước 23/12 mới có cột người phụ trách, thêm TKQC vẫn bằng lệnh; màn hình cho quản lý làm 24–26/12.
 - Quản lý đặt ngưỡng mặc định cho nhóm; marketer đổi lại cho riêng mình, không ảnh hưởng người khác.
-- Đăng nhập sai thì không xem được số liệu.
-- Quản lý đầu tiên là Hùng, tạo khi cài đặt. Quản lý tạo tài khoản (email, mật khẩu) cho marketer, không có tự đăng ký; quên mật khẩu thì quản lý đặt lại (US-20).
-- Marketer không vào được chức năng của quản lý (thêm TKQC, gán người phụ trách, đặt ngưỡng nhóm).
+- Đăng nhập sai thì không xem được số liệu. **Đã làm 21/12:**
+  - Chưa đăng nhập thì mọi đường dẫn dữ liệu (`/api`) bị chặn; chỉ trang đăng nhập tải được.
+  - Sai email hay sai mật khẩu đều cho cùng một thông báo, không lộ cái nào sai.
+  - Sai 10 lần cho cùng một email thì khoá 15 phút, kể cả khi sau đó nhập đúng.
+  - Phiên đăng nhập hết hạn sau 7 ngày không dùng; mỗi lần dùng thì gia hạn. Đăng xuất thì phiên huỷ ngay.
+  - Mật khẩu tối thiểu 8 ký tự, lưu dạng băm, không lưu mật khẩu thô.
+- Quản lý đầu tiên là Hùng, tạo khi cài đặt bằng lệnh `npm run user -- create-manager <email>` (**đã làm 21/12**). Không có tự đăng ký. Quên mật khẩu: quản lý đặt lại; quản lý duy nhất quên thì dùng lệnh `npm run user -- reset-password <email>`, và mọi phiên đăng nhập cũ của người đó bị huỷ (**đã làm 21/12**).
+- **Chưa làm:** màn hình để quản lý tạo tài khoản marketer và đặt lại mật khẩu cho họ (đi cùng US-27, 24–26/12). Hiện mọi tài khoản tạo bằng dòng lệnh.
+- Marketer không vào được chức năng của quản lý (thêm TKQC, gán người phụ trách, đặt ngưỡng nhóm). **Chưa kiểm tra được:** các chức năng đó chưa có trong app, nên khi làm chúng phải chặn theo vai và có test.
+- Chưa mở ra ngoài máy: server vẫn chỉ nghe localhost cho đến khi có HTTPS (xem `docs/architecture.md`, mục Đăng nhập).
 
 ### UC-06: Phễu và bước nghẽn
 
