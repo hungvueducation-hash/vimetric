@@ -91,3 +91,6 @@ export function resetPassword(db: Database.Database, userId: number, newPassword
 }
 
 export const listUsers = (db: Database.Database) => db.prepare('SELECT id, email, role, created_at AS createdAt FROM users ORDER BY id').all();
+
+export const userByEmail = (db: Database.Database, email: string) =>
+  db.prepare('SELECT id, email, role FROM users WHERE email = ?').get(normalizeEmail(email)) as User | undefined;
