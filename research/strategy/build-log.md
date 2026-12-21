@@ -21,6 +21,8 @@
 | 21/12 | Cảnh báo số cũ (US-25): mốc "quá cũ" là 3 giờ (đề xuất); "lỗi từ lúc nào" tính từ lần lỗi đầu của chuỗi lỗi liên tiếp |
 | 21/12 | Tiền tệ (US-26 phần 1): dòng tổng tách theo từng loại tiền, tính lại từ các dòng đang lọc. Quy đổi về VND để phần 2 |
 | 21/12 | Người phụ trách (US-27 phần 1): cột trong database, gán bằng dòng lệnh; màn hình quản lý để phần 2 |
+| 21/12 | Nhiều TKQC (US-02): ô chọn nhiều TKQC, để trống là tất cả; cấp creative chưa có vì chưa lấy dữ liệu |
+| 21/12 | Tổng quan (US-01a): tuần tính từ thứ Hai đến Chủ nhật (đề xuất); doanh số, đơn, giá/đơn, TB đơn ghi nhãn "ước tính" |
 
 Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa, thư mục đặt database, HTTPS, triển khai lại có mất database không. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
 
