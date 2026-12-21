@@ -142,23 +142,23 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Mức cần:** nên có
 - **Giai đoạn:** sau US-07, US-08
 
-## 4. Các story còn lại (cần chốt)
+## 4. Các story còn lại (đã chốt mức cần 21/12)
 
-> Nguồn: Hùng hoặc Claude đề xuất (chưa hỏi người dùng). Cột "Cũ" là mã trước khi đánh số lại.
+> Hùng đã chốt bảng này ngày 21/12. Nguồn: Hùng, Claude đề xuất, và mã người phỏng vấn nếu có người nói (Claude đề xuất mà không có mã thì chưa ai được hỏi). Cột "Cũ" là mã trước khi đánh số lại.
 
-| Mã    | Cũ        | Tôi muốn                                                  | Để                                        | Lưu ý khi làm thật                                                          | Giai đoạn | Mức đề xuất | Nguồn  |
+| Mã    | Cũ        | Tôi muốn                                                  | Để                                        | Lưu ý khi làm thật                                                          | Giai đoạn | Mức cần     | Nguồn  |
 | ----- | --------- | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------- | --------- | ----------- | ------ |
-| US-10 | US-13     | Bấm vào quảng cáo để xem bài viết                         | Biết nội dung nào đang chạy               | Cần thử xem trước bài quảng cáo ẩn qua API                                  | 1         | nên có      | Hùng   |
-| US-11 | US-14     | Kiểm tra bài viết có vi phạm chính sách không             | Tránh bị từ chối, khóa tài khoản          | Chỉ cảnh báo rủi ro. Phụ thuộc US-10                                        | 1         | để sau      | Hùng   |
-| US-12 | US-15     | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy   | Xử lý trước khi mất đơn                   | Cần thử API cấp được những trạng thái nào                                   | 1         | nên có      | Claude |
-| US-13 | US-16     | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp                              | Phải lấy thêm tiếp cận, tần suất                                            | 1         | để sau      | Claude |
-| US-14 | US-17     | Được gợi ý quảng cáo nên tăng ngân sách                   | Không bỏ lỡ quảng cáo tốt                 | PRD đang để "nếu còn giờ"                                                   | 1         | để sau      | Claude |
-| US-15 | US-18 (a) | Ghi lại việc đã tắt, bật và lý do                         | Nhớ vì sao mình quyết định                | Nếu app chỉ đọc thì người dùng tự bấm ghi. Cần hỏi người dùng               | 1         | để sau      | Claude |
-| US-16 | US-18 (b) | Xem kết quả sau mỗi quyết định                            | Biết quyết định có đúng không             | Phụ thuộc US-15                                                             | 1         | để sau      | Claude |
-| US-17 | US-12     | Hỏi trợ lý bằng câu tự do                                 | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt                         | sau       | để sau      | Hùng   |
-| US-18 | US-19     | Xem hội thoại tin nhắn của từng khách trên Pancake        | Biết khách từ quảng cáo nào nói gì        | Che số điện thoại, địa chỉ; cần được phép xem                               | Pancake   | để sau      | Hùng   |
-| US-19 | US-20     | Kiểm tra vi phạm của sale trong hội thoại                 | Chấn chỉnh kịp, giữ khách                 | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake   | để sau      | Hùng   |
-| US-20 | mới | Đăng nhập bằng tài khoản riêng, có 2 vai (quản lý, marketer) | Mỗi người có ngưỡng riêng; quản lý đặt mặc định cho nhóm | Giai đoạn 1: mọi người thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền. Chỉ quản lý thêm TKQC và gán người phụ trách (chốt 21/12) | 1 | phải có (đề xuất) | Claude |
+| US-10 | US-13 | Bấm vào quảng cáo để xem bài viết | Biết nội dung nào đang chạy | Cần thử xem trước bài quảng cáo ẩn qua API | 1 | nên có | Hùng; M1 |
+| US-11 | US-14 | Kiểm tra bài viết có vi phạm chính sách không | Tránh bị từ chối, khóa tài khoản | Chỉ cảnh báo rủi ro. Phụ thuộc US-10 | 1 | nên có | Hùng; M1 (gặp bài vi phạm) |
+| US-12 | US-15 | Được báo quảng cáo bị từ chối, tài khoản sắp ngừng chạy | Xử lý trước khi mất đơn | Cần thử API cấp được những trạng thái nào | 1 | nên có | Claude; M1 (gặp bài vi phạm) |
+| US-13 | US-16 | Được báo nội dung đang nhàm (tần suất cao, hiệu quả giảm) | Thay bài kịp | Phải lấy thêm tiếp cận, tần suất | 1 | để sau | Claude |
+| US-14 | US-17 | Được gợi ý quảng cáo nên tăng ngân sách | Không bỏ lỡ quảng cáo tốt | PRD đang để "nếu còn giờ" | 1 | nên có | Claude; M1, U5 (tự nhắc tăng ngân sách) |
+| US-15 | US-18 (a) | Ghi lại việc đã tắt, bật và lý do | Nhớ vì sao mình quyết định | Nếu app chỉ đọc thì người dùng tự bấm ghi. Cần hỏi người dùng | 1 | để sau | Claude |
+| US-16 | US-18 (b) | Xem kết quả sau mỗi quyết định | Biết quyết định có đúng không | Phụ thuộc US-15 | 1 | nên có | Claude; U1, U3, U4, U5, U6 (xem lại sau khi tắt) |
+| US-17 | US-12 | Hỏi trợ lý bằng câu tự do | Lấy đúng thông tin mà không phải lục bảng | Số lấy từ database, AI chỉ hiểu câu hỏi và diễn đạt | sau | để sau | Hùng |
+| US-18 | US-19 | Xem hội thoại tin nhắn của từng khách trên Pancake | Biết khách từ quảng cáo nào nói gì | Che số điện thoại, địa chỉ; cần được phép xem | Pancake | giai đoạn sau | Hùng; U2, M1 |
+| US-19 | US-20 | Kiểm tra vi phạm của sale trong hội thoại | Chấn chỉnh kịp, giữ khách | Cần danh sách lỗi cụ thể; người xem lại trước khi kết luận. Phụ thuộc US-18 | Pancake | giai đoạn sau | Hùng |
+| US-20 | mới | Đăng nhập bằng tài khoản riêng, có 2 vai (quản lý, marketer) | Mỗi người có ngưỡng riêng; quản lý đặt mặc định cho nhóm | Giai đoạn 1: mọi người thấy mọi TKQC (chốt 21/12). Mỗi TKQC có trường "người phụ trách" để sau này phân quyền. Chỉ quản lý thêm TKQC và gán người phụ trách (chốt 21/12) | 1 | phải có | Hùng chốt 21/12 |
 | US-21 | mới | Mỗi marketer chỉ thấy TKQC được giao | Giữ số liệu đúng người, đúng phần | Làm sau khi giai đoạn 1 chạy tốt (Hùng, 21/12) | sau | để sau | Hùng |
 
 Bỏ: US-21 cũ (xem biểu đồ) vì là cách làm, nhu cầu thật đã nằm trong US-01 và US-06. US-22 cũ (so kỳ trước) đã gộp vào US-01.
