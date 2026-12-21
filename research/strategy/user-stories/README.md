@@ -49,6 +49,15 @@ Mỗi story một file trong thư mục này. Việc cần sửa một story th�
 | [US-16](us-16.md) | Xem kết quả sau khi tắt hoặc bật lại quảng cáo | nên có | 1 |
 | [US-20](us-20.md) | Đăng nhập bằng tài khoản riêng, có 2 vai | phải có | 1 |
 | [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 |
+| [US-24](us-24.md) | Tra cứu định nghĩa chỉ số | nên có | 1 |
+| [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 |
+| [US-26](us-26.md) | Không cộng chung tiền tệ khác nhau | nên có (đề xuất) | 1 |
+| [US-27](us-27.md) | Quản lý thêm TKQC và gán người phụ trách | phải có | 1 |
+| [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 |
+| [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 |
+| [US-30](us-30.md) | Hiểu vì sao số khác Ads Manager | nên có (đề xuất) | 1 |
+| [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 |
+| [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 
