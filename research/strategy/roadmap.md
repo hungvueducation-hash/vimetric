@@ -46,3 +46,11 @@ Số phải được lưu định kỳ từ 23/12, muộn hơn thì không còn 
 Odoo (đơn thật, phễu mua lại), Pancake (hội thoại, kiểm tra sale), mục tiêu và nhắc việc, trợ lý hỏi đáp, kiểm tra chính sách bài viết, phân loại tin nhắn bằng AI, thông báo, bảo mật và triển khai.
 
 **Gợi ý kỹ thuật khi bắt đầu Odoo, Pancake (đề xuất, chưa chốt, có thể đổi):** hiện `sync.ts` gọi thẳng `FacebookClient`. Trước khi viết connector đầu tiên của nguồn mới, nên tách một giao diện chung (kiểu Adapter): mỗi nguồn là một connector trả về cùng dạng dữ liệu (`Metrics`, `AccountData`), phần còn lại của app không cần biết số đến từ đâu. Chưa làm bây giờ; xem lại khi tới giai đoạn này.
+
+**Gợi ý khi lấy số từ Shopee (giai đoạn sau, đề xuất, chưa chốt, có thể đổi):** Shopee có Open Platform (API v2) cho người bán và đơn vị làm phần mềm (đọc tài liệu chính thức ngày 21/12/2026). Điều kiện chính, cần kiểm lại trước khi làm vì Shopee có thể đổi:
+- Việt Nam chỉ cho người bán là Preferred Seller hoặc Mall Seller dùng. Shop thường chưa đủ. Chưa biết shop cần dùng có đạt không.
+- Người bán tự làm (Individual Seller hoặc Registered Business Seller, app loại Seller In-house System) chỉ lấy được dữ liệu của **shop mình**. Phục vụ nhiều shop khác phải là doanh nghiệp có đăng ký (Third-party Partner Platform), có sản phẩm chạy thật qua HTTPS, và với Việt Nam phải nộp báo cáo kiểm thử xâm nhập.
+- Quy trình: đăng ký tài khoản, tạo app (có khoá thử trong môi trường sandbox), nộp Go Live (duyệt khoảng 24 giờ), từng shop ủy quyền cho app, rồi gọi API ký bằng HMAC-SHA256.
+- Tên, số điện thoại, địa chỉ người mua bị che mặc định; chỉ cần số đơn và doanh thu thì có thể không phải xin quyền xem.
+- Việc làm mới khoá truy cập (access token) dùng POST; các lệnh lấy dữ liệu vẫn chỉ đọc. Cần ghi rõ ngoại lệ này khi làm.
+- Nếu shop không đạt điều kiện: phương án dự phòng là nhập tay hoặc xuất file đơn hàng từ Seller Centre.
