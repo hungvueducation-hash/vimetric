@@ -22,6 +22,8 @@ export const metricColumns: TableColumnType<ReportRow>[] = [
   column('revenue', 'Doanh thu', 'money', 'Doanh thu mua hàng Facebook ghi nhận', 130),
   column('orders', 'Đơn', 'count', 'Lượt mua hàng Facebook ghi nhận', 70),
   column('close_rate', '%Chốt', 'percent', 'Đơn ÷ Mess', 85),
+  column('cost_per_order', 'Giá/Đơn', 'money', 'Chi phí ÷ đơn Facebook ghi nhận'),
+  column('aov', 'TB đơn', 'money', 'Doanh thu ÷ đơn: giá trị trung bình một đơn, số ước tính từ Facebook'),
   column('mess', 'Mess', 'count', 'Lượt kết nối qua tin nhắn', 80),
   column('cost_per_mess', 'Giá/Mess', 'money'),
   column('mess_tt', 'Mess TT', 'count', 'Khách nhắn từ 2 tin', 90),

@@ -6,6 +6,7 @@ import { totalsByCurrency, type Level, type Report, type ReportRow } from '../..
 import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
+import { Overview } from './Overview.tsx';
 import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
@@ -100,6 +101,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           <Button onClick={onSignOut}>Đăng xuất</Button>
         </Flex>
       </Flex>
+      <Overview accountIds={accountIds} latest={latest} reload={reload} onExpired={onExpired} />
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
         {parent && <Tag closable onClose={() => setParent(null)}>Trong: {parent.name}</Tag>}
@@ -136,7 +138,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         loading={loading}
         dataSource={filtered}
         pagination={{ defaultPageSize: 50, showSizeChanger: true }}
-        scroll={{ x: 'max-content', y: `calc(100vh - ${260 + (notes.length ? 70 : 0) + (failed.length + stale.length ? 80 : 0)}px)` }}
+        scroll={{ x: 'max-content', y: `calc(100vh - ${440 + (notes.length ? 70 : 0) + (failed.length + stale.length ? 80 : 0)}px)` }}
         columns={[
           {
             key: 'name', title: 'Tên', dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,

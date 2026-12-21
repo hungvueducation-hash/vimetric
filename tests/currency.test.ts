@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AdInfo } from '../src/connectors/facebook.ts';
 import { openDb, saveAccount, type AccountData, type DayRow } from '../src/db.ts';
-import { emptyMetrics } from '../src/metrics.ts';
+import { emptyMetrics, ratios } from '../src/metrics.ts';
 import { buildReport, totalsByCurrency } from '../src/report.ts';
 
 const at = '2026-12-10T05:00:00Z';
@@ -51,6 +51,12 @@ test('xem một tài khoản thì chỉ có một dòng tổng; không có số 
   assert.equal(buildReport(db, { ...query, level: 'ad', accountIds: ['2'] }).totals.length, 1);
   assert.deepEqual(buildReport(db, { since: '2025-01-01', until: '2025-01-31', level: 'ad' }).totals, []);
   assert.deepEqual(totalsByCurrency([]), []);
+});
+
+test('giá một đơn và trung bình đơn tính từ chi phí, doanh thu, số đơn', () => {
+  const r = ratios({ ...emptyMetrics(), spend: 3_000_000, orders: 6, revenue: 6_000_000 });
+  assert.deepEqual([r.cost_per_order, r.aov], [500_000, 1_000_000]);
+  assert.deepEqual([ratios(emptyMetrics()).cost_per_order, ratios(emptyMetrics()).aov], [null, null], 'không có đơn thì để trống');
 });
 
 test('chọn nhiều tài khoản (US-02): chỉ thấy các tài khoản đã chọn, mỗi loại tiền một tổng', () => {

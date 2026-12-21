@@ -19,6 +19,8 @@ export function ratios(m: Metrics) {
     cost_per_mess_tt: div(m.spend, m.mess_tt),
     mess_tt_rate: div(m.mess_tt, m.mess, 100),
     close_rate: div(m.orders, m.mess, 100),
+    cost_per_order: div(m.spend, m.orders),
+    aov: div(m.revenue ?? 0, m.orders),
     ctr: div(m.clicks, m.impressions, 100),
     cpm: div(m.spend, m.impressions, 1000),
     hook_rate: div(m.video_3s, m.impressions, 100),
