@@ -28,11 +28,12 @@
 `Ai nói cần`: mã người phỏng vấn (U1–U6, M1–M2) hoặc "tự nghĩ".
 `Mức cần`: phải có / nên có / để sau.
 Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Chỗ ghi "chưa biết" là cần Hùng điền.
-Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-05 gồm US-05a và US-05b.
+Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-01 gồm US-01a, US-01b; US-05 gồm US-05a, US-05b.
 
 | Mã | Tên | Mức cần | Giai đoạn |
 | --- | --- | --- | --- |
-| [US-01](us-01.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 |
+| [US-01a](us-01a.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 |
+| [US-01b](us-01b.md) | So với kỳ liền trước | nên có | 1 |
 | [US-02](us-02.md) | Xem nhiều TKQC trên một bảng | phải có | 1 |
 | [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 |
 | [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 |
