@@ -72,25 +72,26 @@ Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Ch�
 - **Vai trò:** người chạy quảng cáo
 - **Tôi muốn:** thấy ngay quảng cáo nào đang lỗ hoặc cần tắt
 - **Để:** cắt lỗ sớm
-- **Xong khi:** (đề xuất) quảng cáo vượt ngưỡng %CPQC hiện nhãn "Cần tắt" ở đầu bảng
+- **Xong khi:** quảng cáo có %CPQC lớn hơn 50% hiện nhãn "Cần tắt" ở đầu bảng
 - **Khi nào dùng:** hàng ngày
-- **Hiện đang làm thế nào:** chưa biết
-- **Ai nói cần:** chưa biết
-- **Mức cần:** phải có (đề xuất)
+- **Hiện đang làm thế nào:** tự nhìn %CPQC trên Ads Manager để biết đang lỗ hay không
+- **Ai nói cần:** tự nghĩ
+- **Mức cần:** phải có
 - **Giai đoạn:** 1
-- **Ghi chú:** story cốt lõi, trước đây chưa có
+- **Ghi chú:** "lỗ" = %CPQC lớn hơn 50% (Hùng xác nhận 21/12). Ngưỡng 50% là mặc định, đổi được ở US-05
 
-### US-05. Tự đổi ngưỡng %CPQC
+### US-05. Tự đặt ngưỡng cho các chỉ số
 
-- **Vai trò:** người chạy quảng cáo
-- **Tôi muốn:** tự đổi ngưỡng %CPQC
-- **Để:** cảnh báo đúng với sản phẩm tôi bán
-- **Xong khi:** đổi 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"
+- **Vai trò:** marketer và quản lý
+- **Tôi muốn:** tự đặt ngưỡng cảnh báo cho chỉ số tôi quan tâm (trước hết %CPQC)
+- **Để:** cảnh báo đúng với sản phẩm và cách làm của tôi
+- **Xong khi:** đổi ngưỡng %CPQC từ 50% thành 40% thì quảng cáo 45% chuyển sang "Cần tắt"; đặt ngưỡng cho một chỉ số khác (ví dụ giá mess) thì cũng cảnh báo được
 - **Khi nào dùng:** lúc mới dùng, và khi đổi sản phẩm
 - **Hiện đang làm thế nào:** tự nhớ ngưỡng trong đầu
 - **Ai nói cần:** tự nghĩ
 - **Mức cần:** phải có
 - **Giai đoạn:** 1
+- **Ghi chú:** mở rộng từ "đổi ngưỡng %CPQC" sang mọi chỉ số, cho cả hai vai trò (Hùng, 21/12). Việc chọn chỉ số nào hiện trên bảng đã nằm ở US-03. Chưa chốt: ngưỡng của quản lý có áp cho cả nhóm, hay mỗi người một bộ riêng
 
 ### US-06. Biết nghẽn ở marketing hay ở sale
 
