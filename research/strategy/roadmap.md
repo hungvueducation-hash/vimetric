@@ -29,6 +29,8 @@ Số phải được lưu định kỳ từ 23/12, muộn hơn thì không còn 
 
 **Thứ tự cắt khi thiếu giờ** (cắt từ trên xuống, đề xuất): US-11, US-33, US-10b, US-06c, US-10a, US-03, US-32, US-31, US-29, US-01b, US-16, US-12, US-14, US-28, US-30, US-24; sau đó phần quy đổi tiền của US-26 (chỉ hiện theo loại tiền gốc); sau đó bước tô đỏ nghẽn (US-06b, giữ số tỷ lệ chuyển); sau đó ngưỡng cá nhân (US-05a, chỉ còn ngưỡng cho cả nhóm). Không cắt: số khớp Ads Manager, bảng nhiều TKQC, cần tắt, nên bật lại, đăng nhập, không cộng chéo các loại tiền, giờ lấy số gần nhất (US-25).
 
+**Lưu ý về US-16 (đề xuất, chưa chốt):** tiêu chí hoàn thành 31/12 có "ít nhất 1 đề xuất được làm theo và đo lại", mà "đo lại" chính là US-16 (kết quả sau khi tắt hoặc bật lại). Vì vậy US-16 nên được giữ lại khi thiếu giờ: chuyển nó xuống cuối danh sách cắt, cắt các việc "nên có" khác trước. Bản tối thiểu của US-16 chỉ cần ghi mốc "đã tắt" cùng số lúc đó và so với số hiện tại cho một quảng cáo, chưa cần theo dõi đủ 7 ngày. Thứ tự cắt ở trên chưa đổi; chờ Hùng quyết.
+
 **Cách làm:** Hùng làm cùng Claude, nên 6 giờ mỗi ngày là giả định, chưa có số đo tốc độ thật. Đo lại sau 23/12 và chỉnh phạm vi 24–29/12. Mốc 24–26/12 đang đầy (thêm phần 2 của US-26, US-27), nên đây là chỗ cắt trước nếu chậm.
 
 ## Làm và không làm
