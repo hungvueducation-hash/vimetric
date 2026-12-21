@@ -13,13 +13,13 @@ const PASSWORD = 'mat-khau-dai-du';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /** Dựng server thật trên cổng ngẫu nhiên, với đồng hồ giả để thử hết hạn. */
-async function start() {
+async function start(allowedHosts: string[] = []) {
   const clock = { now: new Date('2026-12-21T05:00:00Z') };
   const dist = mkdtempSync(join(tmpdir(), 'vimetric-test-'));
   writeFileSync(join(dist, 'index.html'), '<h1>Đăng nhập</h1>');
   const db = openDb(':memory:');
   createUser(db, { email: 'hung@example.com', password: PASSWORD, role: 'manager' }, clock.now);
-  const server: Server = createServer(createHandler(db, { dist, now: () => clock.now }));
+  const server: Server = createServer(createHandler(db, { dist, now: () => clock.now, allowedHosts }));
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const post = (path: string, body: unknown, headers: Record<string, string> = JSON_HEADERS) =>
@@ -169,6 +169,24 @@ test('Host lạ bị chặn, kể cả khi đã đăng nhập', async () => {
       req.on('error', fail).end();
     });
     assert.equal(status, 403);
+  } finally {
+    s.close();
+  }
+});
+
+test('Tên miền được cấu hình thì vào được, tên khác vẫn bị chặn', async () => {
+  const s = await start(['vimetric.example.com']);
+  try {
+    const port = new URL(s.base).port;
+    const statusFor = (host: string) =>
+      new Promise<number>((done, fail) => {
+        const req = request({ host: '127.0.0.1', port, path: '/api/me', headers: { Host: host } }, (res) => (res.resume(), done(res.statusCode!)));
+        req.on('error', fail).end();
+      });
+    assert.equal(await statusFor('vimetric.example.com'), 401, 'tên miền cho phép: tới được bước kiểm tra đăng nhập');
+    assert.equal(await statusFor('VIMETRIC.example.com:443'), 401, 'không phân biệt hoa thường, bỏ qua cổng');
+    assert.equal(await statusFor('evil.example.com'), 403);
+    assert.equal(await statusFor('vimetric.example.com.evil.com'), 403);
   } finally {
     s.close();
   }

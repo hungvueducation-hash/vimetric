@@ -14,7 +14,8 @@ const MAX_BODY = 10_000;
 export const MAX_FAILED_LOGINS = 10;
 export const LOCK_MINUTES = 15;
 
-export type AppOptions = { dist: string; now?: () => Date };
+/** allowedHosts: tên miền được phép gọi thêm ngoài localhost (chỉ đặt khi đã có HTTPS), không kèm cổng. */
+export type AppOptions = { dist: string; now?: () => Date; allowedHosts?: string[] };
 
 class FailedLogins {
   private byEmail = new Map<string, { count: number; since: number }>();
@@ -63,8 +64,9 @@ function readJson(req: IncomingMessage): Promise<Record<string, unknown> | null>
 }
 
 /** Bộ xử lý yêu cầu: mọi đường dẫn /api cần đăng nhập, trừ /api/login. Trang web tĩnh tải được không cần đăng nhập (để hiện trang đăng nhập). */
-export function createHandler(db: Database.Database, { dist, now = () => new Date() }: AppOptions) {
+export function createHandler(db: Database.Database, { dist, now = () => new Date(), allowedHosts = [] }: AppOptions) {
   const failed = new FailedLogins();
+  const hosts = new Set(['localhost', '127.0.0.1', ...allowedHosts.map((h) => h.trim().toLowerCase()).filter(Boolean)]);
   const root = resolve(dist);
 
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
@@ -79,7 +81,8 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
     };
 
     // Chặn trang web lạ trỏ tên miền về máy này để đọc số (DNS rebinding).
-    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return send(403, { error: 'Host không hợp lệ' });
+    const host = (req.headers.host ?? '').toLowerCase().replace(/:\d+$/, '');
+    if (!hosts.has(host)) return send(403, { error: 'Host không hợp lệ' });
 
     try {
       const token = cookieValue(req.headers.cookie, COOKIE);

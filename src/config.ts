@@ -20,3 +20,8 @@ export function loadConfig(accountArgs: string[] = []) {
     dbPath: dbPath(),
   };
 }
+
+/** Địa chỉ server nghe. Mặc định chỉ máy này; chỉ đổi khi đã có HTTPS và hosting yêu cầu. */
+export const listenHost = () => process.env.VIMETRIC_HOST?.trim() || '127.0.0.1';
+/** Tên miền được phép gọi thêm ngoài localhost, cách nhau bằng dấu phẩy. Mặc định rỗng. */
+export const allowedHosts = () => (process.env.VIMETRIC_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean);
