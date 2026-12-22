@@ -61,6 +61,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - TKQC, chiến dịch, nhóm, quảng cáo không chi tiêu trong kỳ thì không hiện (Hùng chốt).
 - Tên cấp và tên cột trên giao diện dùng tiếng Anh (Ad Account, Campaign, Ad Set, Ad, Spend, ...), gom ở `web/src/labels.ts`; dịch sang tiếng Việt sau (Hùng chốt 22/12).
 - Bảng kéo giãn được chiều cao (tay kéo góc dưới phải, `web/src/ResizableBox.tsx`); mặc định vừa phần màn hình còn lại, chiều cao đã kéo lưu trong trình duyệt (`localStorage`).
+- US-26 phần 2: từ hai loại tiền trở lên mà đủ tỷ giá thì thêm tổng quy đổi VND ở đầu (kèm tổng gốc); thiếu tỷ giá thì không đoán, chỉ cảnh báo. Xếp hạng theo chi phí quy đổi. Tỷ giá chưa có lịch sử (đổi tỷ giá thì số quá khứ đổi theo).
 - US-36: thiết lập ba lớp (hệ thống → nhóm → cá nhân) làm nền trước ngưỡng và tỷ giá; `PUT /api/settings` là đường ghi đầu tiên của app. Khoá mới chỉ cần khai báo trong `src/settings.ts`.
 - Tick dòng ở thẻ trên để lọc các thẻ dưới: US-35; sau này thêm thẻ Creative (nhiều–nhiều với Ad).
 - ô "So sánh" của bộ lọc tách thành US-34, chưa làm; ảnh mẫu Facebook lưu ở `user-stories/img/`.

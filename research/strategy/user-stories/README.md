@@ -51,7 +51,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 | chưa làm |
 | [US-24](us-24.md) | Tra cứu định nghĩa chỉ số | nên có | 1 | chưa làm |
 | [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 | xong |
-| [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 | một phần |
+| [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 | xong code |
 | [US-27](us-27.md) | Quản lý thêm TKQC và gán người phụ trách | phải có | 1 | một phần |
 | [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 | chưa làm |
 | [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 | chưa làm |
