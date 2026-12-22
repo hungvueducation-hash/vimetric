@@ -55,6 +55,12 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - ⬜ Khi nối CRM: cần kiểm tra đơn trong CRM có gắn được về đúng quảng cáo không.
 - ⬜ Khi làm cảnh báo mà chưa có CRM: quyết định xử lý tài khoản có doanh thu sai hoặc thiếu.
 
+## 22/12/2026: bộ lọc thời gian chung
+
+- cả ứng dụng dùng một bộ lọc thời gian chung kiểu Ads Manager (chọn nhanh, mặc định hôm nay); bỏ bộ chọn ngày/tuần/tháng riêng của thẻ tổng quan. "N ngày qua" tính đến hết hôm qua như Facebook. Tuần từ thứ Hai đến Chủ nhật (đề xuất).
+- TKQC, chiến dịch, nhóm, quảng cáo không chi tiêu trong kỳ thì không hiện (Hùng chốt).
+- ô "So sánh" của bộ lọc tách thành US-34, chưa làm; ảnh mẫu Facebook lưu ở `user-stories/img/`.
+
 ## Vấn đề, để giải quyết cùng nhau
 
 | # | Vấn đề | Chi tiết | Khi nào cần |

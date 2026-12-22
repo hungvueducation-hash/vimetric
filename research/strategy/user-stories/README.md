@@ -28,7 +28,7 @@
 `Ai nói cần`: mã người phỏng vấn (U1–U6, M1–M2) hoặc "tự nghĩ".
 `Mức cần`: phải có / nên có / để sau.
 Chỗ ghi "(đề xuất)" là Claude viết thay, chờ Hùng xác nhận. Chỗ ghi "chưa biết" là cần Hùng điền.
-Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong (hoặc xong một phần) một story phải cập nhật ngay, cùng buổi làm:** (1) dòng `Trạng thái` và `Mã nguồn` cuối file story; (2) cột `Trạng thái` ở bảng dưới; (3) một dòng ở `build-log.md` nếu có quyết định mới. Chi tiết trạng thái và file code nằm ở dòng `Trạng thái` và `Mã nguồn` cuối mỗi file story. Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-01 gồm US-01a, US-01b; US-05 gồm US-05a, US-05b.
+Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong (hoặc xong một phần) một story phải cập nhật ngay, cùng buổi làm:** (1) dòng `Trạng thái` và `Mã nguồn` cuối file story; (2) cột `Trạng thái` ở bảng dưới; (3) một dòng ở `build-log.md` nếu có quyết định mới. Chi tiết trạng thái và file code nằm ở dòng `Trạng thái` và `Mã nguồn` cuối mỗi file story. Mỗi story một file trong thư mục này. Việc cần sửa một story thì mở đúng file, không đọc cả thư mục. US-01 gồm US-01a, US-01b (US-34 là mở rộng của US-01b); US-05 gồm US-05a, US-05b.
 
 | Mã | Tên | Mức cần | Giai đoạn | Trạng thái |
 | --- | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 | chưa làm |
 | [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 | chưa làm |
 | [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 | chưa làm |
+| [US-34](us-34.md) | Chọn kỳ hiện tại và kỳ so sánh | nên có (đề xuất) | 1 | chưa làm |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 
