@@ -9,6 +9,7 @@ import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { buildCatalog } from './catalog.tsx';
 import { ColumnPicker } from './ColumnPicker.tsx';
+import type { FunnelRules } from '../../src/funnel.ts';
 import { Funnel } from './Funnel.tsx';
 import { Overview } from './Overview.tsx';
 import { ResizableBox } from './ResizableBox.tsx';
@@ -38,7 +39,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(() => {
     try { return JSON.parse(localStorage.getItem('vimetric.columns') ?? 'null'); } catch { return null; }
   });
-  const [report, setReport] = useState<Report>({ rows: [], totals: [], extraKeys: [] });
+  const [report, setReport] = useState<Report & { funnelRules?: FunnelRules }>({ rows: [], totals: [], extraKeys: [] });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
@@ -58,7 +59,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   useEffect(() => {
     let stale = false;
     setLoading(true);
-    getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
+    getJson<Report & { funnelRules?: FunnelRules }>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
       .then((r) => !stale && (setReport(r), setError('')))
       .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [], extraKeys: [] }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
@@ -149,7 +150,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
         <div style={{ marginLeft: 'auto' }}><ColumnPicker catalog={catalog} visible={visibleKeys} onChange={pickColumns} /></div>
       </Flex>
-      <Funnel rows={selected.length ? filtered.filter((r) => selected.includes(r.id)) : filtered} level={level} picked={selected.length > 0} />
+      <Funnel rules={report.funnelRules} rows={selected.length ? filtered.filter((r) => selected.includes(r.id)) : filtered} level={level} picked={selected.length > 0} />
       {notes.length > 0 && (
         <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
           Ngày theo múi giờ tài khoản quảng cáo. {notes.map((n) => <div key={n}>{n}.</div>)}

@@ -2,6 +2,7 @@
 // Giá trị đang dùng của một người là lớp cụ thể nhất đang có giá trị. Bảng `settings` chỉ lưu lớp nhóm và cá nhân.
 import type Database from 'better-sqlite3';
 import type { User } from './auth.ts';
+import { DEFAULT_MIN_RATES, MIN_RATE_KEYS, type CutPoint, type FunnelRules } from './funnel.ts';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './rules.ts';
 
 export type Layer = 'group' | 'user';
@@ -30,7 +31,9 @@ const BASE: Definition[] = [
   { key: 'threshold.minDays', kind: 'integer', min: 1, max: 60, unit: 'days', default: DEFAULT_THRESHOLDS.minDays, personal: true, used: true },
   { key: 'threshold.minSpend', kind: 'number', min: 0, max: 1_000_000_000_000, unit: 'VND', default: DEFAULT_THRESHOLDS.minSpend, personal: true, used: true },
   // Điểm cắt giữa marketing và sale (US-05b): 1 = bắt đầu nhắn tin, 2 = khách trả lời lần 2. Chỉ quản lý đặt cho cả nhóm.
-  { key: 'funnel.cutPoint', kind: 'integer', min: 1, max: 2, unit: '', default: 2, personal: false, used: false, choices: [1, 2] },
+  { key: 'funnel.cutPoint', kind: 'integer', min: 1, max: 2, unit: '', default: 2, personal: false, used: true, choices: [1, 2] },
+  // Ngưỡng tỷ lệ tối thiểu từng bước phễu (US-06b): bước thấp hơn thì tô đỏ. Ban đầu là phân vị 25 trên dữ liệu thật.
+  ...Object.values(MIN_RATE_KEYS).map((key): Definition => ({ key, kind: 'number', min: 0, max: 100, unit: '%', default: DEFAULT_MIN_RATES[key], personal: true, used: true })),
 ];
 
 export function definition(key: string): Definition | null {
@@ -133,9 +136,15 @@ export function thresholdsFor(db: Database.Database, userId: number): Thresholds
   };
 }
 
-export type CutPoint = 'first_message' | 'second_reply';
-
 /** Điểm cắt marketing/sale của cả nhóm, để nhãn ở phễu (US-06b) đổi theo. */
 export function cutPointFor(db: Database.Database, userId: number): CutPoint {
   return effective(db, 'funnel.cutPoint', userId).value === 1 ? 'first_message' : 'second_reply';
+}
+
+/** Điểm cắt và ngưỡng từng bước phễu đang dùng của một người, để tô đỏ và gắn nhãn marketing/sale ở phễu (US-06b). */
+export function funnelRulesFor(db: Database.Database, userId: number): FunnelRules {
+  return {
+    cutPoint: cutPointFor(db, userId),
+    minRates: Object.fromEntries(Object.values(MIN_RATE_KEYS).map((k) => [k, effective(db, k, userId).value ?? DEFAULT_MIN_RATES[k]])),
+  };
 }

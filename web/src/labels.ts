@@ -30,6 +30,11 @@ export const L = {
     fromPrevious: '% of previous step',
     fromTop: '% of impressions',
     costPer: (currency: string) => `Cost per step${currency ? ` (${currency})` : ''}`,
+    threshold: 'Red if below',
+    owner: 'Owner',
+    ownerName: { marketing: 'Marketing', sale: 'Sales' } as Record<string, string>,
+    lowVolume: 'Not enough volume at the previous step to judge this rate yet (thresholds are in Settings)',
+    weakSummary: (owners: string[]) => `Below threshold: ${[...new Set(owners)].join(', ')}.`,
     note: 'Facebook did not return a value for rows marked "No data" (not the same as 0). A step can be above 100% of the previous one: the real numbers are shown. Hover a % to see which step it is compared with.',
   },
   flag: 'Verdict',
@@ -65,7 +70,7 @@ export const L = {
     name: (key: string) =>
       key.startsWith('fx.')
         ? `Exchange rate ${key.slice(3)} → VND`
-        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.minSpend': 'Spend to finish testing', 'funnel.cutPoint': 'Marketing / sales cut point' } as Record<string, string>)[key] ?? key,
+        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.minSpend': 'Spend to finish testing', 'funnel.cutPoint': 'Marketing / sales cut point', 'funnel.minRate.link_click': 'Min % link_click / impressions', 'funnel.minRate.welcome_message_view': 'Min % welcome_message_view / link_click', 'funnel.minRate.total_messaging_connection': 'Min % total_messaging_connection / welcome_message_view', 'funnel.minRate.user_depth_2_message_send': 'Min % user_depth_2_message_send / total_messaging_connection' } as Record<string, string>)[key] ?? key,
   },
   // Tên cột theo đúng trường của Facebook Marketing API (Hùng yêu cầu 22/12, để đối chiếu và gỡ lỗi): trường gốc giữ nguyên tên
   // (`actions.<action_type>` là phần tử có action_type đó trong `actions`); cột tự tính ghi công thức bằng các trường đó.
