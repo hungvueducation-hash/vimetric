@@ -28,6 +28,22 @@ Mở khung nhỏ (popover) có tiêu đề là tên đầy đủ của chỉ s�
 - Khung có tiêu đề là tên chỉ số (vd. "Số tiền đã chi tiêu"), hai nút Hủy và Áp dụng.
 - Chưa biết: danh sách đầy đủ các toán tử khác.
 
+## Nghiên cứu lại ngày 22/12 (AdsPower `k1enadin`, tab Nhóm quảng cáo, chỉ xem)
+
+Mới bổ sung các mục TODO (1) đến (3), (4); mục (5) một phần. Mục (6), (7) **chưa kiểm tra** (xem cuối).
+
+1. **Toán tử của chỉ số** (đã mở thật): **lớn hơn, nhỏ hơn, trong khoảng, ngoài khoảng**. Không có "bằng". Khung chỉ số còn có ô cấp (Chiến dịch / Nhóm quảng cáo / Quảng cáo), ô đơn vị tiền "Đơn vị tiền tệ đã nhập" (₫ / VND) và dòng đếm "N nhóm quảng cáo kết quả".
+2. **Bộ lọc dạng danh mục** (thử với "Mục tiêu"): khung gồm **[tên] [toán tử: là | không phải là] [Chọn giá trị...]**, nút Hủy, Áp dụng, có mũi tên quay lại. Bấm ô giá trị thì hiện danh sách thả xuống cuộn được, ví dụ Mục tiêu: Doanh số, Doanh số theo danh mục, Khách hàng tiềm năng, Quảng cáo ứng dụng, Lượt chuyển đổi, Lượt ghé thăm cửa hàng, Lượt nhận ưu đãi, Lượt thích Trang, Lượt tương tác, Lượt tương tác trong ứng dụng di động, Lượt xem video, Lưu lượng truy cập, Mức độ nhận biết (chưa thử chọn nhiều giá trị).
+3. **Nhóm "Số liệu"** bấm vào thì danh sách đổi thành danh sách chỉ số của nhóm đó (có nút quay lại), cuộn được:
+   - **Hiệu quả** (20 chỉ số): Chi phí trên mỗi 1.000 Tài khoản Meta tiếp cận được, CPC (tất cả), CPM, CTR (tất cả), Giá trị chuyển đổi trung bình từ lượt mua, Giá trị của kết quả, Giá trị kết quả với quy tắc giá trị, Lượt click (tất cả), Lượt hiển thị tự động làm mới, Lượt xem, Người xem, ROAS kết quả, ROAS kết quả với quy tắc giá trị, Tần suất, Tổng số lượt hiển thị (gồm cả không hợp lệ), Tỷ lệ kết quả/lượt click vào liên kết, Tỷ lệ lượt mua/lượt click vào liên kết, Tỷ lệ lượt mua/lượt xem trang đích, Tỷ lệ lượt xem trang đích/lượt click vào liên kết.
+   - **Lượt tương tác**: khoảng 60 chỉ số (Bình luận về bài viết, các "Chi phí trên mỗi lượt ..." tin nhắn, thích, ThruPlay, click ra ngoài; tỷ lệ cải thiện khả năng nhớ; Yêu cầu tham gia nhóm...).
+   - **Lượt chuyển đổi**: rất nhiều (hàng trăm) chỉ số theo từng sự kiện chuyển đổi (Giá trị chuyển đổi từ lượt mua, thêm vào giỏ hàng, bắt đầu thanh toán, đăng ký hoàn tất... mỗi sự kiện chia tiếp theo kênh: trang web, ứng dụng, offline, Meta). Chưa đếm chính xác.
+4. **"Xem thêm"** mở thêm: Đã thay đổi mới đây, Vị trí chuyển đổi, Danh mục, Vị trí quảng cáo, Cài đặt ghi nhận, Trạng thái giai đoạn máy học, Hạng mục quảng cáo đặc biệt, Tên thử nghiệm, Thẻ chiến dịch. **"Đối tượng"** mở cấp con (có mũi tên quay lại) gồm đúng 4 mục: Độ tuổi đối tượng, Các thay đổi về việc phân phối cho đối tượng, Giới tính đối tượng, Vị trí đối tượng.
+5. **Chip** (thấy khi vô tình áp dụng một bộ lọc tên, đã gỡ ngay): chip dạng "Tên chiến dịch **chứa tất cả** <chữ>", nút "Xóa" bên phải; bảng rỗng thì hiện "Không tìm thấy nhóm quảng cáo" kèm nút "Xóa bộ lọc". Gõ chữ thì ngoài ba dòng gợi ý tên còn có nhóm "Bộ lọc" (số chỉ số khớp tên). Bấm nhầm dòng gợi ý là áp dụng ngay không qua khung xác nhận.
+6. **Nhớ sau khi tải lại: CÓ** (thử 22/12 với "Lượt hiển thị > 0" rồi "Mục tiêu là Doanh số", đã gỡ ngay, không lưu chế độ xem). Bộ lọc nằm **trong URL** (tham số `filter_set`, ví dụ `...OBJECTIVE-STRING_SET%1EIN%1E["OUTCOME_SALES"]`), nên tải lại hay gửi link đều giữ nguyên.
+7. **Đi theo khi đổi tab: CÓ.** Chuyển sang tab Quảng cáo (và Chiến dịch) thì chip vẫn còn, tham số lọc vẫn nằm trong URL; bảng tab mới bị lọc theo cùng điều kiện ("Không tìm thấy quảng cáo" khi không khớp).
+8. **Nhiều bộ lọc:** bấm thêm một bộ lọc thì chip mới thêm vào, nút "Xóa" gỡ tất cả. Chip danh mục hiển thị "Mục tiêu là **Doanh số**". Bộ lọc "Phổ biến" áp dụng ngay khi bấm, không qua khung xác nhận.
+
 ## Các điểm cần quyết khi làm lại
 
 - Bộ lọc áp dụng theo từng tab cấp (chiến dịch, nhóm, quảng cáo), gắn với US-35 (chọn hàng ở tab trên lọc tab dưới).
