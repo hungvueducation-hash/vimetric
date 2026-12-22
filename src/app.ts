@@ -5,6 +5,8 @@ import type Database from 'better-sqlite3';
 import { login, logout, normalizeEmail, SESSION_IDLE_DAYS, sessionUser, type User } from './auth.ts';
 import { listAccounts } from './db.ts';
 import { buildReport, LEVELS, type Level } from './report.ts';
+import { addDays, today } from './dates.ts';
+import { suggestMinRates } from './suggest.ts';
 import { listFx, loadFx, setFxRate } from './fx.ts';
 import { listSettings, setSetting, SettingError, thresholdsFor, funnelRulesFor, type Layer } from './settings.ts';
 
@@ -140,6 +142,11 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
         }
         if (req.method !== 'GET') return send(405, { error: 'Chỉ hỗ trợ GET' });
         if (url.pathname === '/api/settings') return send(200, { settings: listSettings(db, user) });
+        if (url.pathname === '/api/settings/suggestions') {
+          const until = today(now(), 'Asia/Ho_Chi_Minh');
+          const since = addDays(until, -29); // 30 ngày gần nhất
+          return send(200, { since, until, suggestions: suggestMinRates(db, since, until) });
+        }
         if (url.pathname === '/api/fx') return send(200, { fx: listFx(db), canEdit: user.role === 'manager' });
         if (url.pathname === '/api/me') return send(200, { user });
         if (url.pathname === '/api/accounts') return send(200, listAccounts(db));

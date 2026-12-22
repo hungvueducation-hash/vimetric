@@ -3,8 +3,10 @@ import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { FxEntry } from '../../src/fx.ts';
 import type { SettingRow } from '../../src/settings.ts';
+import type { Suggestion } from '../../src/suggest.ts';
 import { ApiError, getJson, putJson } from './api.ts';
 import { L } from './labels.ts';
+import { MIN_ADS_FOR_SUGGESTION as MIN_ADS } from '../../src/suggest.ts';
 
 type Layer = 'group' | 'user';
 type FxList = { currency: string; entries: FxEntry[] }[];
@@ -14,6 +16,7 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
   const [rows, setRows] = useState<SettingRow[] | null>(null);
   const [fx, setFx] = useState<FxList>([]);
   const [canEditFx, setCanEditFx] = useState(false);
+  const [suggest, setSuggest] = useState<{ since: string; until: string; suggestions: Record<string, Suggestion> } | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState('');
 
@@ -22,6 +25,7 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
   useEffect(() => {
     if (!open) return;
     getJson<{ settings: SettingRow[] }>('/api/settings').then((r) => (setRows(r.settings), setError(''))).catch(fail);
+    getJson<{ since: string; until: string; suggestions: Record<string, Suggestion> }>('/api/settings/suggestions').then(setSuggest).catch(fail);
     getJson<{ fx: FxList; canEdit: boolean }>('/api/fx').then((r) => (setFx(r.fx), setCanEditFx(r.canEdit))).catch(fail);
   }, [open]);
 
@@ -113,6 +117,20 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
               render: (_: unknown, r) => (
                 <>
                   <div>{L.settings.name(r.key)}</div>
+                  {suggest?.suggestions[r.key] && (() => {
+                    const g = suggest.suggestions[r.key];
+                    return g.value === null ? (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{L.settings.suggest.notEnough(g.ads, MIN_ADS)}</Typography.Text>
+                    ) : (
+                      <Flex gap={6} align="center" wrap style={{ fontSize: 12 }}>
+                        <Tooltip title={L.settings.suggest.how(dayjs(suggest.since).format('DD/MM'), dayjs(suggest.until).format('DD/MM'))}>
+                          <Typography.Text type="secondary">{L.settings.suggest.text(g.value, g.ads)}</Typography.Text>
+                        </Tooltip>
+                        <Button size="small" type="link" style={{ padding: 0, height: 'auto' }} disabled={saving !== ''} onClick={() => save(r, 'user', g.value)}>{L.settings.suggest.forMe}</Button>
+                        {r.canEditGroup && <Button size="small" type="link" style={{ padding: 0, height: 'auto' }} disabled={saving !== ''} onClick={() => save(r, 'group', g.value)}>{L.settings.suggest.forGroup}</Button>}
+                      </Flex>
+                    );
+                  })()}
                   {!r.used && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{L.settings.notApplied}</Typography.Text>}
                 </>
               ),

@@ -65,6 +65,13 @@ export const L = {
       none: 'No rate yet',
       managerOnly: 'Only a manager can change exchange rates',
     },
+    suggest: {
+      text: (value: number, ads: number) => `Suggested: ${value}% (from ${ads} ads)`,
+      how: (since: string, until: string) => `25th percentile of this rate across ads in the last 30 days (${since} – ${until}), counting only ads with enough volume at the previous step. 25% of ads fall below it.`,
+      notEnough: (ads: number, min: number) => `No suggestion yet: ${ads} ads with enough volume, need at least ${min}`,
+      forMe: 'Use for me',
+      forGroup: 'Use for group',
+    },
     choice: { 'funnel.cutPoint': { 1: 'First message', 2: 'Second customer reply' } } as Record<string, Record<number, string>>,
     updated: (when: string, by: string | null) => `Set ${when}${by ? ` by ${by}` : ''}`,
     name: (key: string) =>
