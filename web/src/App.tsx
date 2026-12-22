@@ -1,11 +1,12 @@
-import { Alert, Button, DatePicker, Flex, Input, Segmented, Select, Table, Tag, Typography } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
+import { Alert, Button, Flex, Input, Segmented, Select, Table, Tag, Typography } from 'antd';
+import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { User } from '../../src/auth.ts';
 import { totalsByCurrency, type Level, type Report, type ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
+import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { Overview } from './Overview.tsx';
 import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
@@ -29,7 +30,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   // Rỗng nghĩa là tất cả tài khoản (US-02: chọn được nhiều).
   const [accountIds, setAccountIds] = useState<string[]>([]);
   const [level, setLevel] = useState<Level>('campaign');
-  const [picked, setRange] = useState<[Dayjs, Dayjs] | null>(null);
+  const [picked, setRange] = useState<DateRange | null>(null);
   const [search, setSearch] = useState('');
   const [parent, setParent] = useState<Parent | null>(null);
   const [report, setReport] = useState<Report>({ rows: [], totals: [] });
@@ -39,7 +40,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   // Ngày theo múi giờ của tài khoản đang xem, không theo giờ máy người xem.
   const zones = [...new Set(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)).map((a) => a.timezone).filter((z) => z !== null))];
   const latest = dayjs(zones.map((z) => today(new Date(), z)).sort().at(-1));
-  const range: [Dayjs, Dayjs] = picked ?? [latest.startOf('month'), latest];
+  // Mặc định là hôm nay (US-01a: biết hôm nay nên chạy tiếp, giảm hay tắt gì).
+  const range: DateRange = picked ?? datePresets(latest)[0].range;
   const [since, until] = range.map((d) => d.format('YYYY-MM-DD'));
   const notes = zones.map((z) => vietnamDayNote(z)).filter(Boolean);
 
@@ -90,7 +92,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           onChange={(v) => { setAccountIds(v); setParent(null); }}
           options={accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))}
         />
-        <DatePicker.RangePicker value={range} allowClear={false} format="DD/MM/YYYY" onChange={(v) => v?.[0] && v[1] && setRange([v[0], v[1]])} />
+        <DateFilter value={range} today={latest} onChange={setRange} />
         <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
         <Button onClick={() => setReload((n) => n + 1)}>Tải lại</Button>
         <Typography.Text type={outdated ? 'warning' : 'secondary'}>
@@ -101,7 +103,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           <Button onClick={onSignOut}>Đăng xuất</Button>
         </Flex>
       </Flex>
-      <Overview accountIds={accountIds} latest={latest} reload={reload} onExpired={onExpired} />
+      <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
         {parent && <Tag closable onClose={() => setParent(null)}>Trong: {parent.name}</Tag>}
