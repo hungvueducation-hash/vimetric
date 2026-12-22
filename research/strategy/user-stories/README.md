@@ -60,6 +60,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 | chưa làm |
 | [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 | chưa làm |
 | [US-34](us-34.md) | Chọn kỳ hiện tại và kỳ so sánh | nên có (đề xuất) | 1 | chưa làm |
+| [US-35](us-35.md) | Chọn dòng ở thẻ trên để lọc các thẻ dưới (sau này thêm thẻ Creative) | phải có (đề xuất) | 1 | xong code |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 
