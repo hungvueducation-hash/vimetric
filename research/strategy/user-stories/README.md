@@ -39,7 +39,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 | một phần |
 | [US-05a](us-05a.md) | Marketer tự đặt ngưỡng cho các chỉ số | phải có | 1 | một phần |
 | [US-05b](us-05b.md) | Quản lý đặt ngưỡng mặc định cho nhóm | phải có | 1 | một phần |
-| [US-06](us-06.md) | Biết nghẽn ở marketing hay sale (06a phễu, 06b bước nghẽn, 06c video, 06d sale) | 06a, 06b phải có; 06c nên có; 06d để sau | 1 | một phần (06a xong phần chính, 22/12) |
+| [US-06](us-06.md) | Biết nghẽn ở marketing hay sale (06a phễu, 06b bước nghẽn, 06c video, 06d sale) | 06a, 06b phải có; 06c nên có; 06d để sau | 1 | một phần (06a xong phần chính; 06b có tô đỏ và nhãn marketing/sale ở phễu, 22/12) |
 | [US-07](us-07.md) | Đặt mục tiêu doanh số | nên có | 1 | chưa làm |
 | [US-08](us-08.md) | Xem tỷ lệ hoàn thành mục tiêu | nên có | 1 | chưa làm |
 | [US-09](us-09.md) | Được nhắc và cảnh báo khi bất thường | nên có | sau US-07, 08 | chưa làm |
@@ -63,6 +63,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-35](us-35.md) | Chọn dòng ở thẻ trên để lọc các thẻ dưới (sau này thêm thẻ Creative) | phải có (đề xuất) | 1 | xong code |
 | [US-36](us-36.md) | Màn hình thiết lập: nhập ngưỡng và các giá trị cấu hình (nền cho US-04, 05, 26) | phải có (đề xuất) | 1 | xong code nền |
 | [US-37](us-37.md) | Ô tìm kiếm và lọc giống Facebook Ads Manager (chip, toán tử, dùng chung khi đổi tab) | nên có (đề xuất) | 1 | chưa làm |
+| [US-38](us-38.md) | Hệ thống đề xuất ngưỡng từ dữ liệu của nhóm (nút "Dùng đề xuất" ở Settings) | phải có (đề xuất) | 1 | chưa làm |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 
