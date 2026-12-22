@@ -81,3 +81,17 @@ test('đọc lại bộ lọc cũ chưa có cấp vẫn được; cấp lạ b�
   assert.deepEqual(parseFilters('[{"type":"metric","key":"spend","level":"adset","op":"gt","a":0}]')[0], { type: 'metric', key: 'spend', level: 'adset', op: 'gt', a: 0 });
   assert.equal(parseFilters('[{"type":"metric","key":"spend","level":"xx","op":"gt","a":0}]').length, 0);
 });
+
+test('tên theo cấp: "Tên chiến dịch chứa ..." lọc nhóm và quảng cáo theo tên của chiến dịch cha; tên quảng cáo lọc ngược lên', () => {
+  const named = (list: ReportRow[], names: Record<string, string>) => list.map((r) => ({ ...r, name: names[r.id] ?? r.id }) as ReportRow);
+  const names = { c1: 'Thailand Sale', c2: 'Vietnam', a1: 'video 1', a2: 'anh 2', a3: 'video 3' };
+  const o = { campaign: named(campaigns, names), adset: named(adsets, names), ad: named(ads, names) };
+  const ids = (rowsHere: ReportRow[], level: 'campaign' | 'adset' | 'ad', f: Filter) => applyFilters(named(rowsHere, names), level, [f], getter, o).map((r) => r.id);
+  assert.deepEqual(ids(adsets, 'adset', { type: 'name', level: 'campaign', text: 'thai' }), ['s1', 's2']);
+  assert.deepEqual(ids(ads, 'ad', { type: 'name', level: 'campaign', text: 'vietnam' }), ['a3']);
+  assert.deepEqual(ids(campaigns, 'campaign', { type: 'name', level: 'ad', text: 'video' }), ['c1', 'c2'], 'c1 có a1, c2 có a3');
+  assert.deepEqual(ids(campaigns, 'campaign', { type: 'name', level: 'ad', text: 'anh' }), ['c1']);
+  assert.deepEqual(ids(adsets, 'adset', { type: 'name', text: 's1' }), ['s1'], 'không ghi cấp: tên của chính dòng');
+  assert.deepEqual(parseFilters('[{"type":"name","text":"x","level":"campaign"}]').length, 1);
+  assert.deepEqual(parseFilters('[{"type":"name","text":"x","level":"zz"}]').length, 0);
+});

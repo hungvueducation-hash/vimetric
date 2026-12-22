@@ -8,7 +8,8 @@ export const OPS = ['gt', 'lt', 'between', 'notBetween'] as const;
 export type Op = (typeof OPS)[number];
 
 export type Filter =
-  | { type: 'name'; text: string }
+  /** `level`: tên của cấp nào (như Facebook "Tên chiến dịch chứa tất cả ..."); thiếu thì là cấp của tab đang xem. */
+  | { type: 'name'; text: string; level?: Level }
   | { type: 'id'; text: string }
   /** `level`: số của cấp nào được đem ra so (như Facebook "Lượt hiển thị (Nhóm quảng cáo) > 0"), có thể khác tab đang xem. Thiếu thì là cấp của tab đang xem. */
   | { type: 'metric'; key: string; level?: Level; op: Op; a: number; b?: number }
@@ -47,12 +48,29 @@ const valueTest = (f: Extract<Filter, { type: 'metric' }>, get: (row: ReportRow)
 };
 
 /**
- * Hàm kiểm tra một bộ lọc cho các dòng của cấp `level`.
- * Bộ lọc chỉ số theo cấp khác: cấp cao hơn thì dòng khớp khi tổ tiên của nó khớp; cấp thấp hơn thì dòng khớp khi có ít nhất một dòng con khớp
- * (như Facebook). Chưa tải xong số của cấp đó thì tạm không lọc.
+ * Đem phép kiểm tra `check` (làm trên dòng của cấp `target`) áp cho các dòng của cấp `level`.
+ * Cùng cấp: kiểm tra chính dòng. Cấp cao hơn: dòng khớp khi tổ tiên khớp. Cấp thấp hơn: dòng khớp khi có ít nhất một dòng con khớp (như Facebook).
+ * Chưa tải xong số của cấp đó thì tạm không lọc.
  */
+function atLevel(check: (row: ReportRow) => boolean, target: Level, level: Level, others: OtherLevels): (row: ReportRow) => boolean {
+  if (target === level) return check;
+  const source = others[target];
+  if (!source) return () => true;
+  const deeper = rank(target) > rank(level);
+  const hit = new Set<string>();
+  for (const r of source) {
+    if (!check(r)) continue;
+    const id = deeper ? idAt(r, target, level) : r.id;
+    if (id) hit.add(id);
+  }
+  return deeper ? (r) => hit.has(r.id) : (r) => {
+    const id = idAt(r, level, target);
+    return id !== null && hit.has(id);
+  };
+}
+
 function test(f: Filter, level: Level, getter: MetricGetter, others: OtherLevels): (row: ReportRow) => boolean {
-  if (f.type === 'name') return (r) => containsAll(r.name, f.text);
+  if (f.type === 'name') return atLevel((r) => containsAll(r.name, f.text), f.level ?? level, level, others);
   if (f.type === 'id') return (r) => r.id.toLowerCase().includes(f.text.trim().toLowerCase());
   if (f.type === 'status' || f.type === 'flag') {
     return (r) => {
@@ -63,21 +81,7 @@ function test(f: Filter, level: Level, getter: MetricGetter, others: OtherLevels
   }
   const get = getter(f.key);
   if (!get) return () => false;
-  const target = f.level ?? level;
-  const check = valueTest(f, get);
-  if (target === level) return check;
-  const source = others[target];
-  if (!source) return () => true;
-  const hit = new Set<string>();
-  for (const r of source) {
-    if (!check(r)) continue;
-    const id = rank(target) > rank(level) ? idAt(r, target, level) : r.id;
-    if (id) hit.add(id);
-  }
-  return rank(target) > rank(level) ? (r) => hit.has(r.id) : (r) => {
-    const id = idAt(r, level, target);
-    return id !== null && hit.has(id);
-  };
+  return atLevel(valueTest(f, get), f.level ?? level, level, others);
 }
 
 export function applyFilters(rows: ReportRow[], level: Level, filters: Filter[], getter: MetricGetter, others: OtherLevels = {}) {
@@ -92,7 +96,7 @@ export const serializeFilters = (filters: Filter[]) => (filters.length ? JSON.st
 const isFilter = (f: unknown): f is Filter => {
   if (typeof f !== 'object' || f === null) return false;
   const o = f as Record<string, unknown>;
-  if (o.type === 'name' || o.type === 'id') return typeof o.text === 'string' && o.text.trim() !== '';
+  if (o.type === 'name' || o.type === 'id') return typeof o.text === 'string' && o.text.trim() !== '' && (o.type === 'id' || o.level === undefined || LEVELS.includes(o.level as Level));
   if (o.type === 'status' || o.type === 'flag') return typeof o.not === 'boolean' && Array.isArray(o.values) && o.values.every((v) => typeof v === 'string');
   if (o.type === 'metric') return typeof o.key === 'string' && (o.level === undefined || LEVELS.includes(o.level as Level)) && OPS.includes(o.op as Op) && Number.isFinite(o.a) && (o.b === undefined || Number.isFinite(o.b));
   return false;

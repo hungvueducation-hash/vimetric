@@ -10,7 +10,7 @@ const unit = (kind: CatalogColumn['kind']) => (kind === 'percent' ? '%' : kind =
 
 /** Một chip: chữ giống Facebook (`Chỉ số (Cấp) > giá trị`), giá trị in đậm. */
 export function describe(f: Filter, tabLevel: Level): React.ReactNode {
-  if (f.type === 'name') return <>{S.fields.name} {S.contains} <b>{f.text}</b></>;
+  if (f.type === 'name') return <>{S.fields.name} ({L.level[f.level ?? tabLevel]}) {S.contains} <b>{f.text}</b></>;
   if (f.type === 'id') return <>{S.fields.id} {S.containsId} <b>{f.text}</b></>;
   if (f.type === 'metric') {
     const head = `${f.key} (${L.level[f.level ?? tabLevel]})`;
@@ -27,7 +27,7 @@ type Step =
   | { kind: 'group'; group: string }
   | { kind: 'metric'; col: CatalogColumn; level: Level; op: Op; a: number | null; b: number | null; edit: number | null }
   | { kind: 'category'; type: 'status' | 'flag'; not: boolean; values: string[]; edit: number | null }
-  | { kind: 'text'; type: 'name' | 'id'; text: string; edit: number | null };
+  | { kind: 'text'; type: 'name' | 'id'; text: string; level: Level; edit: number | null };
 
 type Props = {
   filters: Filter[];
@@ -69,7 +69,7 @@ export function SearchFilter({ filters, onChange, catalog, level, countWith }: P
       const col = catalog.find((c) => c.key === f.key);
       if (!col) return;
       setStep({ kind: 'metric', col, level: f.level ?? level, op: f.op, a: f.a, b: f.b ?? null, edit: i });
-    } else if (f.type === 'name' || f.type === 'id') setStep({ kind: 'text', type: f.type, text: f.text, edit: i });
+    } else if (f.type === 'name' || f.type === 'id') setStep({ kind: 'text', type: f.type, text: f.text, level: f.type === 'name' ? f.level ?? level : level, edit: i });
     else setStep({ kind: 'category', type: f.type, not: f.not, values: f.values, edit: i });
     setText('');
     setOpen(true);
@@ -144,11 +144,14 @@ export function SearchFilter({ filters, onChange, catalog, level, countWith }: P
     }
     if (step.kind === 'text') {
       const { type, edit } = step;
-      const candidate: Filter | null = step.text.trim() ? { type, text: step.text.trim() } : null;
+      const candidate: Filter | null = step.text.trim() ? (type === 'name' ? { type, text: step.text.trim(), level: step.level } : { type, text: step.text.trim() }) : null;
       return (
         <div style={{ padding: 12, width: 440 }}>
           {head(`${S.fields[type]} ${type === 'name' ? S.contains : S.containsId}`, edit)}
-          <Input autoFocus value={step.text} onChange={(e) => setStep({ ...step, text: e.target.value })} onPressEnter={() => candidate && save(candidate, edit)} />
+          <Flex gap={8}>
+            {type === 'name' && <Select value={step.level} onChange={(v) => setStep({ ...step, level: v })} style={{ width: 130 }} options={LEVELS.map((l) => ({ value: l, label: L.level[l] }))} />}
+            <Input autoFocus value={step.text} onChange={(e) => setStep({ ...step, text: e.target.value })} onPressEnter={() => candidate && save(candidate, edit)} />
+          </Flex>
           {count(candidate, edit)}
           {buttons(candidate, edit)}
         </div>
@@ -158,11 +161,11 @@ export function SearchFilter({ filters, onChange, catalog, level, countWith }: P
       return (
         <>
           {heading(S.suggestions)}
-          {row(S.nameContains(typed), () => save({ type: 'name', text: typed }, null))}
+          {LEVELS.map((l) => row(S.nameContains(L.level[l], typed), () => save({ type: 'name', text: typed, level: l }, null), l))}
           {row(S.idContains(typed), () => save({ type: 'id', text: typed }, null))}
           {hits.length > 0 && heading(S.filterBy)}
           {hits.slice(0, 30).map((c) => row(c.key, () => openMetric(c), c.key))}
-          <div style={{ padding: '6px 12px', color: '#8c8c8c', fontSize: 12 }}>{S.foundN(2 + hits.length)}</div>
+          <div style={{ padding: '6px 12px', color: '#8c8c8c', fontSize: 12 }}>{S.foundN(LEVELS.length + 1 + hits.length)}</div>
         </>
       );
     }
@@ -207,7 +210,7 @@ export function SearchFilter({ filters, onChange, catalog, level, countWith }: P
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') close();
-            if (e.key === 'Enter' && text.trim()) save({ type: 'name', text: text.trim() }, null);
+            if (e.key === 'Enter' && text.trim()) save({ type: 'name', text: text.trim(), level }, null);
             if (e.key === 'Backspace' && !text && filters.length) onChange(filters.slice(0, -1));
           }}
           placeholder={filters.length ? '' : S.placeholder}

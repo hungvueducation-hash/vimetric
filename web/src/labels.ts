@@ -45,7 +45,7 @@ export const L = {
     editHint: 'Click to edit this filter',
     filterBy: 'Filter by',
     metrics: 'Metrics',
-    nameContains: (t: string) => `Name contains all "${t}"`,
+    nameContains: (level: string, t: string) => `${level} name contains all "${t}"`,
     idContains: (t: string) => `ID contains "${t}"`,
     noMatch: 'No match',
     foundN: (n: number) => `Found ${n} results`,
