@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createHandler } from '../src/app.ts';
 import { createUser, type User } from '../src/auth.ts';
 import { openDb } from '../src/db.ts';
-import { effective, listSettings, setSetting, SettingError } from '../src/settings.ts';
+import { cutPointFor, effective, listSettings, setSetting, SettingError, thresholdsFor } from '../src/settings.ts';
 
 const NOW = new Date('2026-12-22T03:00:00Z');
 const PASSWORD = 'mat-khau-dai-du';
@@ -135,4 +135,31 @@ test('API: giá trị sai bị 400, thiếu trường bị 400, không phải JS
   } finally {
     s.close();
   }
+});
+
+test('thresholdsFor: nhóm 45% thì marketer chưa đặt thấy 45%, người đã đặt 40% vẫn thấy 40% (US-05b)', () => {
+  const { db, manager, anna, binh } = setup();
+  assert.deepEqual(thresholdsFor(db, anna.id), { cpqcPercent: 50, minDays: 3, aovMultiple: 2 });
+  put(db, manager, 'threshold.cpqcPercent', 'group', 45);
+  put(db, anna, 'threshold.cpqcPercent', 'user', 40);
+  assert.equal(thresholdsFor(db, anna.id).cpqcPercent, 40);
+  assert.equal(thresholdsFor(db, binh.id).cpqcPercent, 45);
+});
+
+test('điểm cắt marketing/sale: mặc định khách trả lời lần 2; chỉ quản lý đổi, cho cả nhóm', () => {
+  const { db, manager, anna, binh } = setup();
+  assert.equal(cutPointFor(db, anna.id), 'second_reply');
+  rejects(() => put(db, anna, 'funnel.cutPoint', 'group', 1), 403);
+  rejects(() => put(db, anna, 'funnel.cutPoint', 'user', 1), 403);
+  rejects(() => put(db, manager, 'funnel.cutPoint', 'user', 1), 403);
+  rejects(() => put(db, manager, 'funnel.cutPoint', 'group', 3), 400);
+  rejects(() => put(db, manager, 'funnel.cutPoint', 'group', 1.5), 400);
+  put(db, manager, 'funnel.cutPoint', 'group', 1);
+  assert.equal(cutPointFor(db, anna.id), 'first_message');
+  assert.equal(cutPointFor(db, binh.id), 'first_message');
+  put(db, manager, 'funnel.cutPoint', 'group', null);
+  assert.equal(cutPointFor(db, anna.id), 'second_reply');
+  const row = listSettings(db, anna).find((r) => r.key === 'funnel.cutPoint')!;
+  assert.equal(row.personal, false);
+  assert.equal(row.canEditGroup, false);
 });

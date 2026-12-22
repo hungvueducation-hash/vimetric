@@ -46,11 +46,12 @@ export const L = {
       none: 'No rate yet',
       managerOnly: 'Only a manager can change exchange rates',
     },
+    choice: { 'funnel.cutPoint': { 1: 'First message', 2: 'Second customer reply' } } as Record<string, Record<number, string>>,
     updated: (when: string, by: string | null) => `Set ${when}${by ? ` by ${by}` : ''}`,
     name: (key: string) =>
       key.startsWith('fx.')
         ? `Exchange rate ${key.slice(3)} → VND`
-        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.aovMultiple': 'Min spend (× avg order)' } as Record<string, string>)[key] ?? key,
+        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.aovMultiple': 'Min spend (× avg order)', 'funnel.cutPoint': 'Marketing / sales cut point' } as Record<string, string>)[key] ?? key,
   },
   metric: {
     spend: 'Spend',

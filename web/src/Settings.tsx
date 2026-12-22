@@ -1,4 +1,4 @@
-import { Alert, Button, DatePicker, Drawer, Flex, InputNumber, Popconfirm, Spin, Table, Tag, Tooltip, Typography, message } from 'antd';
+import { Alert, Button, DatePicker, Drawer, Flex, InputNumber, Popconfirm, Select, Spin, Table, Tag, Tooltip, Typography, message } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { FxEntry } from '../../src/fx.ts';
@@ -55,10 +55,26 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
     }
   };
 
+  const shown = (row: SettingRow, v: number | null) => (v === null ? '—' : L.settings.choice[row.key]?.[v] ?? `${v} ${row.unit}`.trim());
+
   const input = (row: SettingRow, layer: Layer) => {
     const editable = layer === 'group' ? row.canEditGroup : row.canEditUser;
     const value = layer === 'group' ? row.groupValue : row.userValue;
-    if (!editable) return <Typography.Text type="secondary">{value ?? '—'}</Typography.Text>;
+    if (!editable) return <Typography.Text type="secondary">{value === null ? '—' : L.settings.choice[row.key]?.[value] ?? value}</Typography.Text>;
+    if (row.choices) {
+      return (
+        <Select
+          size="small"
+          style={{ width: 170 }}
+          allowClear
+          value={value ?? undefined}
+          placeholder={shown(row, row.default)}
+          disabled={saving === `${row.key}:${layer}`}
+          options={row.choices.map((c) => ({ value: c, label: L.settings.choice[row.key]?.[c] ?? c }))}
+          onChange={(v) => void save(row, layer, v ?? null)}
+        />
+      );
+    }
     return (
       <Flex gap={6} align="center">
         <InputNumber
@@ -101,7 +117,7 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
                 </>
               ),
             },
-            { title: <Tooltip title={L.settings.help.system}>{L.settings.system}</Tooltip>, key: 'system', width: 90, render: (_: unknown, r) => (r.default === null ? '—' : `${r.default} ${r.unit}`) },
+            { title: <Tooltip title={L.settings.help.system}>{L.settings.system}</Tooltip>, key: 'system', width: 90, render: (_: unknown, r) => shown(r, r.default) },
             {
               title: <Tooltip title={L.settings.help.group}>{L.settings.group}</Tooltip>, key: 'group', width: 190,
               render: (_: unknown, r) => (
@@ -114,7 +130,7 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
             { title: <Tooltip title={L.settings.help.mine}>{L.settings.mine}</Tooltip>, key: 'mine', width: 170, render: (_: unknown, r) => (r.personal ? input(r, 'user') : <Typography.Text type="secondary">—</Typography.Text>) },
             {
               title: <Tooltip title={L.settings.help.inUse}>{L.settings.inUse}</Tooltip>, key: 'inUse', width: 130,
-              render: (_: unknown, r) => (r.value === null ? '—' : <>{r.value} <Tag>{L.settings.source[r.source]}</Tag></>),
+              render: (_: unknown, r) => (r.value === null ? '—' : <>{L.settings.choice[r.key]?.[r.value] ?? r.value} <Tag>{L.settings.source[r.source]}</Tag></>),
             },
           ]}
         />
