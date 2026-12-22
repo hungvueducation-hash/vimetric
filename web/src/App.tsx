@@ -8,6 +8,7 @@ import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.
 import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { Overview } from './Overview.tsx';
+import { ResizableBox } from './ResizableBox.tsx';
 import { L } from './labels.ts';
 import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
@@ -152,48 +153,52 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         />
       )}
       {error && <Alert type="error" message={error} style={{ marginBottom: 12 }} />}
-      <Table<ReportRow>
-        size="small"
-        rowKey="id"
-        loading={loading}
-        rowSelection={selectable ? { fixed: true, selectedRowKeys: selected, onChange: (keys) => choose(keys as string[]) } : undefined}
-        dataSource={filtered}
-        pagination={{ defaultPageSize: 50, showSizeChanger: true }}
-        scroll={{ x: 'max-content', y: `calc(100vh - ${440 + (notes.length ? 70 : 0) + (failed.length + stale.length ? 80 : 0)}px)` }}
-        columns={[
-          {
-            key: 'name', title: L.name, dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,
-            sorter: (a, b) => a.name.localeCompare(b.name),
-            render: (name: string, row) => (level === 'ad' ? <span title={name}>{name}</span> : <a title={name} onClick={() => drill(row)}>{name}</a>),
-          },
-          ...(level === 'account'
-            ? [{ key: 'owner', title: L.owner, width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">{L.unassigned}</Typography.Text> }]
-            : [statusColumn]),
-          currencyColumn,
-          ...(level === 'ad' ? [] : [countColumn]),
-          ...metricColumns,
-        ]}
-        summary={() =>
-          totals.length > 0 && (
-            <Table.Summary fixed>
-              {totals.map((total) => (
-                <Table.Summary.Row key={total.id}>
-                  {[
-                    ...(selectable ? [null] : []),
-                    <b key="name">{L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
-                    null, // trạng thái hoặc người phụ trách
-                    <b key="currency">{total.currency}</b>,
-                    ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
-                    ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
-                  ].map((cell, i) => (
-                    <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+      <ResizableBox fit={`${notes.length}-${failed.length}-${stale.length}-${!!error}`}>
+        {(height) => (
+          <Table<ReportRow>
+            size="small"
+            rowKey="id"
+            loading={loading}
+            rowSelection={selectable ? { fixed: true, selectedRowKeys: selected, onChange: (keys) => choose(keys as string[]) } : undefined}
+            dataSource={filtered}
+            pagination={{ defaultPageSize: 50, showSizeChanger: true }}
+            scroll={{ x: 'max-content', y: Math.max(120, height - 135 - 50 * totals.length) }}
+            columns={[
+              {
+                key: 'name', title: L.name, dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,
+                sorter: (a, b) => a.name.localeCompare(b.name),
+                render: (name: string, row) => (level === 'ad' ? <span title={name}>{name}</span> : <a title={name} onClick={() => drill(row)}>{name}</a>),
+              },
+              ...(level === 'account'
+                ? [{ key: 'owner', title: L.owner, width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">{L.unassigned}</Typography.Text> }]
+                : [statusColumn]),
+              currencyColumn,
+              ...(level === 'ad' ? [] : [countColumn]),
+              ...metricColumns,
+            ]}
+            summary={() =>
+              totals.length > 0 && (
+                <Table.Summary fixed>
+                  {totals.map((total) => (
+                    <Table.Summary.Row key={total.id}>
+                      {[
+                        ...(selectable ? [null] : []),
+                        <b key="name">{L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
+                        null, // trạng thái hoặc người phụ trách
+                        <b key="currency">{total.currency}</b>,
+                        ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
+                        ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
+                      ].map((cell, i) => (
+                        <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+                      ))}
+                    </Table.Summary.Row>
                   ))}
-                </Table.Summary.Row>
-              ))}
-            </Table.Summary>
-          )
-        }
-      />
+                </Table.Summary>
+              )
+            }
+          />
+        )}
+      </ResizableBox>
     </div>
   );
 }
