@@ -83,7 +83,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 
 ## Giới hạn đã biết
 
-- Mới thử 1 tài khoản; chưa thử tài khoản USD.
+- Đã thử TKQC USD (3 tài khoản, 22/12); chưa có tỷ giá thật trong database thật.
 - Ngày tính theo múi giờ tài khoản (US/Arizona), lệch 14 giờ so với giờ Việt Nam.
 - Trạng thái chiến dịch ghi "Bật" kể cả khi mọi quảng cáo con đã tắt, vì đó là trạng thái riêng của chiến dịch.
 - Quảng cáo đã tắt và không chi tiêu trong 30 ngày trước lần lấy đầu thì không được theo dõi.
