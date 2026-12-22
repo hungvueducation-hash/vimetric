@@ -24,7 +24,7 @@ Sale và Resale chưa dùng Vimetric; có đăng nhập hay không, quyết khi 
 
 - **%CPQC** = chi phí quảng cáo / doanh thu Facebook ghi nhận, tính từ lúc quảng cáo bắt đầu chạy.
 - **Đơn trung bình** = tổng doanh thu / tổng đơn của tài khoản trong 30 ngày, chỉ tính quảng cáo có ghi doanh thu.
-- Ngưỡng mặc định: %CPQC 50%, 3 ngày, 2 lần đơn trung bình. Đặt được cho nhiều chỉ số, kể cả mốc "đủ dữ liệu" (US-05a). Ba lớp: hệ thống, rồi nhóm (quản lý đặt, US-05b), rồi cá nhân (marketer đổi lại cho riêng mình); lấy lớp cụ thể nhất đang có giá trị. Chỉ số ngoài %CPQC mặc định so với trung bình 30 ngày của chính tài khoản, chưa đủ dữ liệu thì không tô màu.
+- Ngưỡng mặc định: %CPQC 50%, 3 ngày, tiêu từ 1.000.000 VND (ngưỡng chi tiêu, người dùng tự đặt; quảng cáo tiền khác VND quy đổi theo tỷ giá, thiếu tỷ giá thì "Thiếu dữ liệu"). Đặt được cho nhiều chỉ số, kể cả mốc "đủ dữ liệu" (US-05a). Ba lớp: hệ thống, rồi nhóm (quản lý đặt, US-05b), rồi cá nhân (marketer đổi lại cho riêng mình); lấy lớp cụ thể nhất đang có giá trị. Chỉ số ngoài %CPQC mặc định so với trung bình 30 ngày của chính tài khoản, chưa đủ dữ liệu thì không tô màu.
 - Doanh thu, đơn là số ước tính từ Facebook, hiện nhãn "ước tính". 6 trên 8 người phỏng vấn nói số này không lệch nhiều so với đơn thật.
 
 Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
@@ -33,15 +33,15 @@ Xét theo thứ tự, gặp dòng đầu tiên đúng thì dừng:
 |---|---|
 | Có đơn nhưng không có doanh thu | Thiếu dữ liệu |
 | Có doanh thu và %CPQC dưới 50% | Đạt |
-| Đã chạy đủ 3 ngày và tiêu đủ 2 lần đơn trung bình | Cần tắt |
+| Đã chạy đủ 3 ngày và tiêu đủ ngưỡng chi tiêu (mặc định 1.000.000 VND) | Cần tắt |
 | Còn lại | Đang test |
 
-- Tài khoản không tính được đơn trung bình: quảng cáo chưa đạt ghi "Thiếu dữ liệu".
+- Quảng cáo tiền khác VND mà chưa có tỷ giá: chưa đạt thì ghi "Thiếu dữ liệu", không đoán. (Hùng đổi 22/12: bỏ "đơn trung bình" vì dễ hiểu sai; thay bằng ngưỡng chi tiêu do người dùng đặt, mặc định 1.000.000 VND, quyết định quảng cáo đã qua giai đoạn test chưa)
 - Quảng cáo mục tiêu tương tác hoặc tiếp cận: hiện số, không xét.
 - **Nên bật lại:** quảng cáo đã tắt, lúc tắt chưa đạt, nay %CPQC xuống dưới 50%.
 - **Nên tăng ngân sách (US-14):** %CPQC dưới 40%, đã đủ dữ liệu, có đơn. Chỉ báo, không gợi ý mức tăng.
 
-**?Chưa xác nhận:** kỳ tính đơn trung bình là mình đề xuất. %CPQC đúng bằng 50% được xếp vào chưa đạt.
+**?Chưa xác nhận:** %CPQC đúng bằng 50% được xếp vào chưa đạt.
 
 ## 4. Phạm vi
 
@@ -104,13 +104,13 @@ Chọn ngày, tuần hoặc tháng, thấy chi tiêu, đơn, doanh thu, %CPQC, m
 
 Lọc quảng cáo "Cần tắt", mỗi dòng có lý do bằng số. Người dùng tự tắt trên Facebook; app tự nhận ra quảng cáo đã tắt từ trạng thái Facebook (US-16), chưa có chỗ ghi lý do (US-15, để sau). Quảng cáo chưa đủ dữ liệu hiện "Đang test", không hiện "Cần tắt". Ngưỡng và mốc đủ dữ liệu đổi được (US-05a).
 
-Tình huống kiểm thử, đơn trung bình 1 triệu (số giả):
+Tình huống kiểm thử, ngưỡng chi tiêu 1 triệu (số giả):
 
 | Số ngày | Tiêu | Đơn | Doanh thu | Kết quả đúng |
 |---|---|---|---|---|
 | 5 | 2,5 triệu | 1 | 1 triệu | Cần tắt |
 | 2 | 2,5 triệu | 0 | 0 | Đang test |
-| 5 | 1,5 triệu | 0 | 0 | Đang test |
+| 5 | 0,8 triệu | 0 | 0 | Đang test |
 | 5 | 2,5 triệu | 6 | 6 triệu | Đạt |
 | 5 | 2,5 triệu | 3 | không có | Thiếu dữ liệu |
 
