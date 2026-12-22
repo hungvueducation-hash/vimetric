@@ -17,6 +17,7 @@ import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
 import { countColumn, currencyColumn, flagColumn, statusColumn } from './columns.tsx';
 
+type ReportResponse = Report & { funnelRules?: FunnelRules };
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
 
 const ROLE_LABELS = { manager: 'Quản lý', marketer: 'Marketer' };
@@ -39,7 +40,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [chosenColumns, setChosenColumns] = useState<string[] | null>(() => {
     try { return JSON.parse(localStorage.getItem('vimetric.columns') ?? 'null'); } catch { return null; }
   });
-  const [report, setReport] = useState<Report & { funnelRules?: FunnelRules }>({ rows: [], totals: [], extraKeys: [] });
+  const [report, setReport] = useState<ReportResponse>({ rows: [], totals: [], extraKeys: [] });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
@@ -59,7 +60,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   useEffect(() => {
     let stale = false;
     setLoading(true);
-    getJson<Report & { funnelRules?: FunnelRules }>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
+    getJson<ReportResponse>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
       .then((r) => !stale && (setReport(r), setError('')))
       .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [], extraKeys: [] }), setError(e.message))))
       .finally(() => !stale && setLoading(false));

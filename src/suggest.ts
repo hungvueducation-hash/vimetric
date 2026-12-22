@@ -6,7 +6,7 @@ import { FUNNEL_STEPS, MIN_RATE_KEYS, MIN_VOLUME } from './funnel.ts';
 /** Số quảng cáo tối thiểu để dám đề xuất; ít hơn thì trả null. */
 export const MIN_ADS_FOR_SUGGESTION = 30;
 /** Mức phân vị dùng làm đề xuất: 25% quảng cáo kém nhất nằm dưới ngưỡng. */
-export const SUGGESTION_PERCENTILE = 0.25;
+const SUGGESTION_PERCENTILE = 0.25;
 
 export type Suggestion = { value: number | null; ads: number };
 

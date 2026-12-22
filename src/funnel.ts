@@ -40,7 +40,7 @@ export const MIN_VOLUME: Record<string, number> = {
 };
 
 export type FunnelRules = { cutPoint: CutPoint; minRates: Record<string, number> };
-export const DEFAULT_RULES: FunnelRules = { cutPoint: 'second_reply', minRates: DEFAULT_MIN_RATES };
+const DEFAULT_RULES: FunnelRules = { cutPoint: 'second_reply', minRates: DEFAULT_MIN_RATES };
 
 export type FunnelStep = {
   field: string;

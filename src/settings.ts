@@ -36,7 +36,7 @@ const BASE: Definition[] = [
   ...Object.values(MIN_RATE_KEYS).map((key): Definition => ({ key, kind: 'number', min: 0, max: 100, unit: '%', default: DEFAULT_MIN_RATES[key], personal: true, used: true })),
 ];
 
-export function definition(key: string): Definition | null {
+function definition(key: string): Definition | null {
   const base = BASE.find((d) => d.key === key);
   if (base) return base;
   return null;

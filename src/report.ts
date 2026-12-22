@@ -53,7 +53,7 @@ function sumsByAd(db: Database.Database, since: string, until: string) {
 
 type Converted = { spendVnd: number | null; revenueVnd: number | null; moneyVnd?: Record<string, number> };
 
-export const isMoneyKey = (k: string) => k === 'social_spend' || k.startsWith('action_values.');
+const isMoneyKey = (k: string) => k === 'social_spend' || k.startsWith('action_values.');
 const parseExtra = (text: string | null): Record<string, number> => (text ? (JSON.parse(text) as Record<string, number>) : {});
 const addInto = (into: Record<string, number>, more: Record<string, number>, factor = 1) => {
   for (const [k, v] of Object.entries(more)) into[k] = (into[k] ?? 0) + v * factor;

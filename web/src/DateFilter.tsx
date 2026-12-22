@@ -30,7 +30,7 @@ export function datePresets(today: Dayjs): Preset[] {
 }
 
 /** Mục chọn nhanh đang khớp với khoảng ngày; không khớp mục nào thì là "Tuỳ chỉnh". */
-export function matchPreset(range: DateRange, today: Dayjs): Preset | null {
+function matchPreset(range: DateRange, today: Dayjs): Preset | null {
   return datePresets(today).find((p) => p.range[0].isSame(range[0], 'day') && p.range[1].isSame(range[1], 'day')) ?? null;
 }
 
