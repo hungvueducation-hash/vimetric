@@ -18,6 +18,21 @@ export const L = {
   total: (n: number, currency?: string) => `Total ${n} rows${currency ? ` (${currency})` : ''}`,
   overview: (currency: string) => `Overview (${currency})`,
   estimated: 'Estimated',
+  settings: {
+    title: 'Settings',
+    setting: 'Setting',
+    system: 'Default',
+    group: 'Group',
+    mine: 'Mine',
+    inUse: 'In use',
+    source: { system: 'Default', group: 'Group', user: 'Mine' },
+    notApplied: 'Not applied to reports yet',
+    updated: (when: string, by: string | null) => `Set ${when}${by ? ` by ${by}` : ''}`,
+    name: (key: string) =>
+      key.startsWith('fx.')
+        ? `Exchange rate ${key.slice(3)} → VND`
+        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.aovMultiple': 'Min spend (× avg order)' } as Record<string, string>)[key] ?? key,
+  },
   metric: {
     spend: 'Spend',
     cpqc: 'Ad Cost %',

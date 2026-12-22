@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS tracked_accounts (
   last_success_date TEXT, last_success_at TEXT, last_error TEXT, last_error_at TEXT,
   owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL
 );
+-- Thiết lập hai lớp (US-36). Lớp hệ thống là mặc định trong code nên không lưu ở đây.
+-- layer 'group': user_id = 0 (của cả nhóm, quản lý đặt); layer 'user': user_id là người đặt riêng cho mình.
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT NOT NULL, layer TEXT NOT NULL CHECK (layer IN ('group', 'user')), user_id INTEGER NOT NULL DEFAULT 0,
+  value REAL NOT NULL, updated_at TEXT NOT NULL, updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  PRIMARY KEY (key, layer, user_id)
+);
 -- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
 INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 `;

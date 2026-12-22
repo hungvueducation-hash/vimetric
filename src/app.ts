@@ -5,6 +5,7 @@ import type Database from 'better-sqlite3';
 import { login, logout, normalizeEmail, SESSION_IDLE_DAYS, sessionUser, type User } from './auth.ts';
 import { listAccounts } from './db.ts';
 import { buildReport, LEVELS, type Level } from './report.ts';
+import { listSettings, setSetting, SettingError, type Layer } from './settings.ts';
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -115,7 +116,19 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
       if (isApi) {
         const user: User | null = sessionUser(db, token, now());
         if (!user) return send(401, { error: 'Chưa đăng nhập' });
+        if (url.pathname === '/api/settings' && req.method === 'PUT') {
+          if (!req.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Cần gửi JSON' });
+          const body = await readJson(req);
+          const layer = body?.layer;
+          const value = body?.value;
+          if (!body || typeof body.key !== 'string' || (layer !== 'group' && layer !== 'user') || (value !== null && typeof value !== 'number')) {
+            return send(400, { error: 'Cần key, layer (group hoặc user) và value (số hoặc null)' });
+          }
+          setSetting(db, user, { key: body.key, layer: layer as Layer, value }, now());
+          return send(200, { settings: listSettings(db, user) });
+        }
         if (req.method !== 'GET') return send(405, { error: 'Chỉ hỗ trợ GET' });
+        if (url.pathname === '/api/settings') return send(200, { settings: listSettings(db, user) });
         if (url.pathname === '/api/me') return send(200, { user });
         if (url.pathname === '/api/accounts') return send(200, listAccounts(db));
         if (url.pathname === '/api/report') {
@@ -134,6 +147,7 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
       res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
       createReadStream(file).pipe(res);
     } catch (error) {
+      if (error instanceof SettingError) return send(error.status, { error: error.message });
       console.error(error);
       send(500, { error: 'Lỗi máy chủ' });
     }

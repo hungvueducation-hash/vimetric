@@ -9,6 +9,7 @@ import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { Overview } from './Overview.tsx';
 import { ResizableBox } from './ResizableBox.tsx';
+import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
 import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
@@ -34,6 +35,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   // Ngày theo múi giờ của tài khoản đang xem, không theo giờ máy người xem.
   const zones = [...new Set(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)).map((a) => a.timezone).filter((z) => z !== null))];
   const latest = dayjs(zones.map((z) => today(new Date(), z)).sort().at(-1));
@@ -120,9 +122,11 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         </Typography.Text>
         <Flex gap={8} align="center" style={{ marginLeft: 'auto' }}>
           <Typography.Text type="secondary">{user.email} ({ROLE_LABELS[user.role]})</Typography.Text>
+          <Button onClick={() => setSettingsOpen(true)}>{L.settings.title}</Button>
           <Button onClick={onSignOut}>Đăng xuất</Button>
         </Flex>
       </Flex>
+      <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} onExpired={onExpired} />
       <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
