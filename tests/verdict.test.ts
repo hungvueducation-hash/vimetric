@@ -73,3 +73,10 @@ test('chưa có doanh thu: có đơn mà không doanh thu thì thiếu dữ li�
   assert.equal(f.khong, 'Cần tắt');
   assert.equal(f.it, 'Đang test');
 });
+
+test('số từ lúc chạy đi kèm nhãn, không đổi theo khoảng ngày đang xem', () => {
+  const db = build(ADS);
+  const narrow = buildReport(db, { ...query, since: '2026-12-05', until: '2026-12-05' }).rows.find((r) => r.id === 'xau')!;
+  assert.deepEqual(narrow.life, { spend: 4_500_000, revenue: 5_000_000, cpqc: 90, days: 5 });
+  assert.equal(narrow.spend, 900_000, 'cột theo khoảng ngày vẫn là số của ngày đang xem');
+});

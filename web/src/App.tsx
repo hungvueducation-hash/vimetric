@@ -11,7 +11,7 @@ import { Overview } from './Overview.tsx';
 import { ResizableBox } from './ResizableBox.tsx';
 import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
-import { countColumn, currencyColumn, flagColumn, metricColumns, statusColumn } from './columns.tsx';
+import { countColumn, currencyColumn, flagColumn, lifetimeColumns, metricColumns, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
 
@@ -177,7 +177,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
               ...(level === 'account'
                 ? [{ key: 'owner', title: L.owner, width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">{L.unassigned}</Typography.Text> }]
                 : [statusColumn]),
-              ...(level === 'ad' ? [flagColumn] : []),
+              ...(level === 'ad' ? [flagColumn, ...lifetimeColumns] : []),
               currencyColumn,
               ...(level === 'ad' ? [] : [countColumn]),
               ...metricColumns,
@@ -193,12 +193,12 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                       ? <Tooltip title={L.ratesNote}>{L.total(filtered.length, total.currency, true)}</Tooltip>
                       : L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
                         null, // trạng thái hoặc người phụ trách
-                        ...(level === 'ad' ? [null] : []), // nhãn
+                        ...(level === 'ad' ? [null, null, null, null, null] : []), // nhãn và số từ lúc chạy
                         <b key="currency">{total.currency}</b>,
                         ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
                         ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
                       ].map((cell, i) => (
-                        <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) + (level === 'ad' ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+                        <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) + (level === 'ad' ? 5 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
                       ))}
                     </Table.Summary.Row>
                   ))}

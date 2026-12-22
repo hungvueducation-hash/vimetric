@@ -56,6 +56,14 @@ export const flagColumn: TableColumnType<ReportRow> = {
   render: (v: string | undefined, row) => (v ? <Tooltip title={row.reason}><Tag color={FLAG_COLOR[v]}>{L.flags[v] ?? v}</Tag></Tooltip> : null),
 };
 
+/** Số từ lúc quảng cáo bắt đầu chạy: đây là số nhãn dựa vào, khác các cột theo khoảng ngày đang xem. */
+export const lifetimeColumns: TableColumnType<ReportRow>[] = [
+  { key: 'lifeSpend', title: <Tooltip title={L.lifeHint}>{L.life.spend}</Tooltip>, width: 130, align: 'right', sorter: (a, b) => (a.life?.spend ?? -1) - (b.life?.spend ?? -1), render: (_: unknown, r) => (r.life ? money(r.life.spend, r.currency) : null) },
+  { key: 'lifeRevenue', title: <Tooltip title={L.lifeHint}>{L.life.revenue}</Tooltip>, width: 130, align: 'right', sorter: (a, b) => (a.life?.revenue ?? -1) - (b.life?.revenue ?? -1), render: (_: unknown, r) => (r.life ? money(r.life.revenue, r.currency) : null) },
+  { key: 'lifeCpqc', title: <Tooltip title={L.lifeHint}>{L.life.cpqc}</Tooltip>, width: 110, align: 'right', sorter: (a, b) => (a.life?.cpqc ?? -1) - (b.life?.cpqc ?? -1), render: (_: unknown, r) => (r.life ? (r.life.cpqc === null ? '—' : `${num(r.life.cpqc, 1)}%`) : null) },
+  { key: 'lifeDays', title: <Tooltip title={L.lifeHint}>{L.life.days}</Tooltip>, width: 90, align: 'right', sorter: (a, b) => (a.life?.days ?? -1) - (b.life?.days ?? -1), render: (_: unknown, r) => r.life?.days ?? null },
+];
+
 export const statusColumn: TableColumnType<ReportRow> = {
   key: 'status', title: L.status, width: 100, dataIndex: 'status',
   render: (v: string) => (v ? <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v === 'ACTIVE' ? L.statusOn : L.statusOff}</Tag> : null),
