@@ -60,6 +60,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - cả ứng dụng dùng một bộ lọc thời gian chung kiểu Ads Manager (chọn nhanh, mặc định hôm nay); bỏ bộ chọn ngày/tuần/tháng riêng của thẻ tổng quan. "N ngày qua" tính đến hết hôm qua như Facebook. Tuần từ thứ Hai đến Chủ nhật (đề xuất).
 - TKQC, chiến dịch, nhóm, quảng cáo không chi tiêu trong kỳ thì không hiện (Hùng chốt).
 - Tên cấp và tên cột trên giao diện dùng tiếng Anh (Ad Account, Campaign, Ad Set, Ad, Spend, ...), gom ở `web/src/labels.ts`; dịch sang tiếng Việt sau (Hùng chốt 22/12).
+- Bảng kéo giãn được chiều cao (tay kéo góc dưới phải, `web/src/ResizableBox.tsx`); mặc định vừa phần màn hình còn lại, chiều cao đã kéo lưu trong trình duyệt (`localStorage`).
 - Tick dòng ở thẻ trên để lọc các thẻ dưới: US-35; sau này thêm thẻ Creative (nhiều–nhiều với Ad).
 - ô "So sánh" của bộ lọc tách thành US-34, chưa làm; ảnh mẫu Facebook lưu ở `user-stories/img/`.
 
