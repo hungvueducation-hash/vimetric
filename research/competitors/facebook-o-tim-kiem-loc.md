@@ -18,10 +18,17 @@ Một ô nhập duy nhất, chữ mờ "Tìm kiếm để lọc theo: tên, ID h
 
 ## Khi chọn một chỉ số (vd. Lượt hiển thị)
 
-Mở khung nhỏ (popover) có tiêu đề là tên đầy đủ của chỉ số, một hàng ba ô: **[cấp + tên chỉ số ▾] [toán tử ▾ "lớn hơn"] [ô số, mặc định 0]**, dòng cảnh báo vàng "0 nhóm quảng cáo kết quả" (đếm trước số hàng khớp), nút **Hủy** và **Áp dụng** (xanh). Phím Esc đóng cả khung. Chưa mở được danh sách toán tử và trình chọn giá trị của bộ lọc dạng danh mục (vd. trạng thái phân phối) do thao tác tự động không ổn định ở khung này; cần xem tay hoặc chụp màn hình từ Hùng.
+Mở khung nhỏ (popover) có tiêu đề là tên đầy đủ của chỉ số, một hàng ba ô: **[cấp + tên chỉ số ▾] [toán tử ▾ "lớn hơn"] [ô số, mặc định 0]**, dòng cảnh báo vàng "0 nhóm quảng cáo kết quả" (đếm trước số hàng khớp), nút **Hủy** và **Áp dụng** (xanh). Phím Esc đóng cả khung. Chưa mở được trình chọn giá trị của bộ lọc dạng danh mục (vd. trạng thái phân phối) do thao tác tự động không ổn định ở khung này.
+
+## Bổ sung từ ảnh Hùng gửi (22/12)
+
+- **Chip:** mỗi bộ lọc đã áp dụng là một chip nằm **trong khung của ô tìm kiếm**, xếp từng dòng phía trên chữ mờ; mỗi chip có dấu X để gỡ riêng, và nút chữ **"Xóa"** ở bên phải để gỡ tất cả. Dạng chữ của chip: `<chỉ số> (<cấp>) <toán tử> <giá trị>`, giá trị in đậm, ví dụ "Lượt hiển thị (Nhóm quảng cáo) > **0**" và "Chi phí trên mỗi kết quả (Nhóm quảng cáo) trong khoảng **₫ 10000.00 - ₫ 200000.00**".
+- **Toán tử** của chỉ số có ít nhất "lớn hơn" và "trong khoảng" (khoảng thì hai ô giá trị từ-đến). Ô giá trị của chỉ số tiền có ký hiệu **₫** và hậu tố **VND**.
+- **Chọn cấp cho chỉ số:** ô đầu của khung là danh sách chọn một (nút tròn) ba cấp: "Chiến dịch <chỉ số>", "Nhóm quảng cáo <chỉ số>", "Quảng cáo <chỉ số>". Nghĩa là một bộ lọc số liệu có thể lọc theo số của cấp khác với tab đang xem.
+- Khung có tiêu đề là tên chỉ số (vd. "Số tiền đã chi tiêu"), hai nút Hủy và Áp dụng.
+- Chưa biết: danh sách đầy đủ các toán tử khác.
 
 ## Các điểm cần quyết khi làm lại
 
-- Mỗi bộ lọc đã áp dụng hiện thành "chip" dưới ô tìm kiếm (chưa quan sát vì không áp dụng).
 - Bộ lọc áp dụng theo từng tab cấp (chiến dịch, nhóm, quảng cáo), gắn với US-35 (chọn hàng ở tab trên lọc tab dưới).
 - Một phần bộ lọc của Facebook dựa trên trường Vimetric chưa lấy (vị trí quảng cáo, đối tượng, thẻ chiến dịch...).
