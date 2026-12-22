@@ -153,6 +153,16 @@ export function totalsConverted(rows: ReportRow[]): { totals: ReportRow[]; missi
   if (original.length < 2) return { totals: original, missing: [] };
   const missing = [...new Set(rows.filter((r) => r.spendVnd === null).map((r) => r.currency))].sort();
   if (missing.length) return { totals: original, missing };
+  const total = vndTotal(rows)!;
+  return { totals: [total, ...original], missing: [] };
+}
+
+/**
+ * Một dòng tổng duy nhất quy đổi VND, cho thẻ Overview (Hùng, 22/12: chỉ giữ một thẻ VND). Dùng được cả khi chỉ có một loại tiền (VND thì bằng số gốc).
+ * null khi không có dòng nào, hoặc còn dòng chưa quy đổi được (thiếu tỷ giá): không cộng một phần.
+ */
+export function vndTotal(rows: ReportRow[]): ReportRow | null {
+  if (rows.length === 0 || rows.some((r) => r.spendVnd === null)) return null;
   const total = rows.reduce(
     (t, r) => {
       addMetrics(t, { ...r, spend: r.spendVnd!, revenue: r.revenueVnd });
@@ -161,9 +171,11 @@ export function totalsConverted(rows: ReportRow[]): { totals: ReportRow[]; missi
     },
     { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, revenueVnd: null, converted: true } as ReportRow,
   );
-  Object.assign(total, ratios(total), { spendVnd: total.spend, revenueVnd: total.revenue });
-  return { totals: [total, ...original], missing: [] };
+  return Object.assign(total, ratios(total), { spendVnd: total.spend, revenueVnd: total.revenue });
 }
+
+/** Các loại tiền (khác VND) của những dòng chưa quy đổi được vì thiếu tỷ giá. */
+export const missingCurrencies = (rows: ReportRow[]) => [...new Set(rows.filter((r) => r.spendVnd === null).map((r) => r.currency))].sort();
 
 /** Mỗi loại tiền một dòng tổng (theo thứ tự chữ cái); các dòng khác loại tiền không bao giờ được cộng chung. Không có dòng nào thì không có tổng. */
 export function totalsByCurrency(rows: ReportRow[]): ReportRow[] {

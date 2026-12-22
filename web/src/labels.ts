@@ -20,6 +20,7 @@ export const L = {
   total: (n: number, currency?: string, converted?: boolean) => `Total ${n} rows${currency ? ` (${currency}${converted ? ', converted' : ''})` : ''}`,
   overview: (currency: string, converted?: boolean) => `Overview (${currency}${converted ? ', converted' : ''})`,
   missingRates: (currencies: string[]) => `No exchange rate for ${currencies.join(', ')}, so amounts are not converted to VND and each currency is totaled separately. A manager can add the rate in Settings.`,
+  overviewNeedsRates: (currencies: string[]) => `Overview needs an exchange rate for ${currencies.join(', ')} to show one total in VND. A manager can add it in Settings.`,
   ratesNote: 'Converted to VND day by day, using the exchange rate in effect on each day (see Settings → Exchange rates).',
   flag: 'Verdict',
   flagHint: 'Judged on all numbers since the ad started, not only the dates shown. Hover a label for the reason. Thresholds are in Settings.',

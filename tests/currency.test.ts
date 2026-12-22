@@ -4,7 +4,7 @@ import type { AdInfo } from '../src/connectors/facebook.ts';
 import { openDb, saveAccount, type AccountData, type DayRow } from '../src/db.ts';
 import { emptyMetrics, ratios } from '../src/metrics.ts';
 import type { FxHistory } from '../src/fx.ts';
-import { buildReport, totalsByCurrency, totalsConverted } from '../src/report.ts';
+import { buildReport, missingCurrencies, totalsByCurrency, totalsConverted, vndTotal } from '../src/report.ts';
 
 const at = '2026-12-10T05:00:00Z';
 const query = { since: '2026-12-01', until: '2026-12-10' } as const;
@@ -162,4 +162,20 @@ test('ngày sớm hơn tỷ giá đầu tiên dùng tỷ giá đầu tiên; thi�
   const { rows, totals } = buildReport(twoDays(), { ...WHOLE, fx: { THB: [{ validFrom: '2026-11-01', rate: 700 }] } });
   assert.equal(rows.find((r) => r.accountId === '9')!.spendVnd, null);
   assert.ok(!totals.some((t) => t.converted), 'USD chưa có tỷ giá nên không có tổng quy đổi');
+});
+
+test('Overview: một dòng tổng duy nhất quy đổi VND, kể cả khi chỉ có một loại tiền; thiếu tỷ giá thì không có, không cộng một phần', () => {
+  const db = setup();
+  const usdOnly = buildReport(db, { ...query, level: 'account', accountIds: ['2'], fx: FX }).rows;
+  assert.equal(vndTotal(usdOnly)?.spend, 2_500_000, '100 USD × 25.000');
+  const vndOnly = buildReport(db, { ...query, level: 'account', accountIds: ['1', '3'] }).rows;
+  assert.equal(vndTotal(vndOnly)?.spend, 3_000_000);
+  assert.equal(vndTotal(vndOnly)?.currency, 'VND');
+  const all = buildReport(db, { ...query, level: 'account', fx: FX }).rows;
+  assert.equal(vndTotal(all)?.spend, 5_500_000);
+  assert.equal(vndTotal(all)?.revenue, 5_000_000 + 250 * 25_000 + 1_500_000);
+  const noRate = buildReport(db, { ...query, level: 'account' }).rows;
+  assert.equal(vndTotal(noRate), null);
+  assert.deepEqual(missingCurrencies(noRate), ['USD']);
+  assert.equal(vndTotal([]), null);
 });
