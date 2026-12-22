@@ -5,7 +5,7 @@
 //       npm run sync -- --days=30             (lấy lại 30 ngày thay vì 7)
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.ts';
-import { FacebookClient, INSIGHT_FIELDS, toMetrics, type InsightRow } from './connectors/facebook.ts';
+import { FacebookClient, INSIGHT_FIELDS, toExtra, toMetrics, type InsightRow } from './connectors/facebook.ts';
 import { addDays, today, windows } from './dates.ts';
 import {
   disableAccount, enabledAccounts, knownAdIds, lastSuccessDate, markError, markSuccess, openDb, saveAccount, trackAccounts,
@@ -49,7 +49,7 @@ export async function fetchAccount(client: FacebookClient, accountId: string, kn
   const data: AccountData = {
     account,
     ads,
-    daily: rows.map((r) => ({ adId: r.ad_id!, date: r.date_start!, ...toMetrics(r) })),
+    daily: rows.map((r) => ({ adId: r.ad_id!, date: r.date_start!, ...toMetrics(r), extra: toExtra(r) })),
     since,
     until,
   };

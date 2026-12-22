@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS ads (
 );
 CREATE TABLE IF NOT EXISTS daily (
   ad_id TEXT NOT NULL REFERENCES ads(id), date TEXT NOT NULL,
-  ${SUM_KEYS.map((k) => `${k} REAL NOT NULL`).join(', ')}, revenue REAL,
+  ${SUM_KEYS.map((k) => `${k} REAL NOT NULL`).join(', ')}, revenue REAL, extra TEXT,
   PRIMARY KEY (ad_id, date)
 );
 CREATE TABLE IF NOT EXISTS runs (
@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS fx_rates (
 INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 `;
 
-export type DayRow = Metrics & { adId: string; date: string };
+/** `extra`: các số cộng được khác của Facebook (JSON trong database), xem `toExtra`. Không có thì là chưa lấy. */
+export type DayRow = Metrics & { adId: string; date: string; extra?: Record<string, number> };
 export type AccountData = { account: AccountInfo; ads: AdInfo[]; daily: DayRow[]; since: string; until: string };
 
 export function openDb(path: string) {
@@ -85,6 +86,8 @@ export function openDb(path: string) {
   db.exec(SCHEMA);
   // Database tạo trước khi có cột người phụ trách: thêm cột, giữ nguyên dữ liệu cũ.
   const columns = db.prepare("SELECT name FROM pragma_table_info('tracked_accounts')").pluck().all();
+  const dailyColumns = db.prepare("SELECT name FROM pragma_table_info('daily')").pluck().all();
+  if (!dailyColumns.includes('extra')) db.exec('ALTER TABLE daily ADD COLUMN extra TEXT');
   if (!columns.includes('owner_user_id')) db.exec('ALTER TABLE tracked_accounts ADD COLUMN owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
   return db;
 }
@@ -152,8 +155,8 @@ export function saveAccount(db: Database.Database, data: AccountData, fetchedAt:
     // Thay trọn khoảng ngày vừa lấy, để số Facebook đã điều chỉnh không còn sót.
     const remove = db.prepare('DELETE FROM daily WHERE ad_id = ? AND date BETWEEN ? AND ?');
     for (const a of data.ads) remove.run(a.id, data.since, data.until);
-    const day = db.prepare(`INSERT OR REPLACE INTO daily (ad_id, date, ${COLUMNS.join(', ')}) VALUES (@adId, @date, ${COLUMNS.map((c) => `@${c}`).join(', ')})`);
-    for (const d of data.daily) day.run(d);
+    const day = db.prepare(`INSERT OR REPLACE INTO daily (ad_id, date, ${COLUMNS.join(', ')}, extra) VALUES (@adId, @date, ${COLUMNS.map((c) => `@${c}`).join(', ')}, @extra)`);
+    for (const d of data.daily) day.run({ ...d, extra: d.extra ? JSON.stringify(d.extra) : null });
 
     const run = db.prepare('INSERT INTO runs (account_id, fetched_at) VALUES (?, ?)').run(account.account_id, fetchedAt).lastInsertRowid;
     // Chỉ thêm ảnh chụp khi trạng thái hoặc số khác lần trước; số tại một thời điểm là ảnh gần nhất trước đó.

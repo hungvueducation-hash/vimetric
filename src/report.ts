@@ -10,6 +10,13 @@ export type ReportRow = Metrics &
     id: string; name: string; currency: string; status: string;
     accountId: string; campaignId: string | null; adsetId: string | null;
     adCount: number;
+    /**
+     * Các số cộng được khác của Facebook, tên theo trường (`actions.link_click`, `video_p25_watched_actions`...), xem `toExtra`.
+     * Chỉ gồm các ngày đã lấy lại sau khi có cột này; ngày chưa lấy lại không có khoá (khác 0).
+     */
+    extra: Record<string, number>;
+    /** Phần tiền của `extra` (`social_spend`, `action_values.*`) đã quy đổi VND từng ngày; VND thì bằng số gốc. Không có khi thiếu tỷ giá. */
+    moneyVnd: Record<string, number>;
     /** Chỉ có ở dòng đã quy đổi để hiển thị (`toVnd`): loại tiền gốc của tài khoản. */
     originalCurrency?: string;
     /**
@@ -28,7 +35,7 @@ export type ReportRow = Metrics &
  * `totals`: mỗi loại tiền một dòng tổng, không bao giờ cộng chéo tiền khác loại (US-26).
  * Có từ hai loại tiền trở lên và đủ tỷ giá thì thêm một dòng tổng đã quy đổi về VND ở đầu.
  */
-export type Report = { rows: ReportRow[]; totals: ReportRow[] };
+export type Report = { rows: ReportRow[]; totals: ReportRow[]; /** Mọi khoá có trong `extra` của các dòng, để giao diện dựng cột. */ extraKeys: string[] };
 
 const SUMS = [...SUM_KEYS, 'revenue'].map((k) => `SUM(d.${k}) AS ${k}`).join(', ');
 
@@ -44,26 +51,41 @@ function sumsByAd(db: Database.Database, since: string, until: string) {
   return new Map((rows as (Metrics & { adId: string })[]).map(({ adId, ...m }) => [adId, m as Metrics]));
 }
 
-type Converted = { spendVnd: number | null; revenueVnd: number | null };
+type Converted = { spendVnd: number | null; revenueVnd: number | null; moneyVnd?: Record<string, number> };
+
+export const isMoneyKey = (k: string) => k === 'social_spend' || k.startsWith('action_values.');
+const parseExtra = (text: string | null): Record<string, number> => (text ? (JSON.parse(text) as Record<string, number>) : {});
+const addInto = (into: Record<string, number>, more: Record<string, number>, factor = 1) => {
+  for (const [k, v] of Object.entries(more)) into[k] = (into[k] ?? 0) + v * factor;
+};
+
+function extraByAd(db: Database.Database, since: string, until: string) {
+  const rows = db.prepare('SELECT ad_id AS adId, extra FROM daily WHERE date BETWEEN ? AND ? AND extra IS NOT NULL').all(since, until) as { adId: string; extra: string }[];
+  const byAd = new Map<string, Record<string, number>>();
+  for (const r of rows) addInto(byAd.get(r.adId) ?? byAd.set(r.adId, {}).get(r.adId)!, parseExtra(r.extra));
+  return byAd;
+}
 
 /** Quy đổi từng ngày của các quảng cáo khác VND. Thiếu tỷ giá ở bất kỳ ngày nào thì cả quảng cáo là null (không quy đổi một phần). */
 function convertedByAd(db: Database.Database, since: string, until: string, fx: FxHistory): Map<string, Converted> {
   const rows = db
     .prepare(
-      `SELECT d.ad_id AS adId, d.date, d.spend, d.revenue, a.currency
+      `SELECT d.ad_id AS adId, d.date, d.spend, d.revenue, d.extra, a.currency
        FROM daily d JOIN ads ON ads.id = d.ad_id JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id JOIN accounts a ON a.id = c.account_id
        WHERE d.date BETWEEN ? AND ? AND a.currency != 'VND'`,
     )
-    .all(since, until) as { adId: string; date: string; spend: number; revenue: number | null; currency: string }[];
+    .all(since, until) as { adId: string; date: string; spend: number; revenue: number | null; extra: string | null; currency: string }[];
   const byAd = new Map<string, Converted>();
   for (const r of rows) {
     const rate = rateOn(fx[r.currency], r.date);
-    const prev = byAd.get(r.adId) ?? { spendVnd: 0, revenueVnd: null };
+    const prev = byAd.get(r.adId) ?? { spendVnd: 0, revenueVnd: null, moneyVnd: {} };
     if (rate === null || prev.spendVnd === null) {
       byAd.set(r.adId, { spendVnd: null, revenueVnd: null });
       continue;
     }
-    byAd.set(r.adId, { spendVnd: prev.spendVnd + r.spend * rate, revenueVnd: r.revenue === null ? prev.revenueVnd : (prev.revenueVnd ?? 0) + r.revenue * rate });
+    const money = prev.moneyVnd ?? {};
+    addInto(money, Object.fromEntries(Object.entries(parseExtra(r.extra)).filter(([k]) => isMoneyKey(k))), rate);
+    byAd.set(r.adId, { spendVnd: prev.spendVnd + r.spend * rate, revenueVnd: r.revenue === null ? prev.revenueVnd : (prev.revenueVnd ?? 0) + r.revenue * rate, moneyVnd: money });
   }
   return byAd;
 }
@@ -104,6 +126,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
     .all(...chosen) as AdRow[];
   const inRange = sumsByAd(db, q.since, q.until);
   const converted = convertedByAd(db, q.since, q.until, q.fx ?? {});
+  const extras = extraByAd(db, q.since, q.until);
   const verdicts = q.level === 'ad' ? verdictsByAd(db, q.thresholds ?? DEFAULT_THRESHOLDS, q.fx ?? {}) : null;
   const unconverted = new Set<string>(); // dòng có quảng cáo chưa quy đổi được
   const groups = new Map<string, ReportRow>();
@@ -124,25 +147,28 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
         ...emptyMetrics(), ...ratios(emptyMetrics()), id, name, status, currency: ad.currency, accountId: ad.accountId,
         campaignId: q.level === 'account' ? null : ad.campaignId,
         adsetId: q.level === 'adset' || q.level === 'ad' ? ad.adsetId : null,
-        adCount: 0, spendVnd: 0, revenueVnd: null,
+        adCount: 0, spendVnd: 0, revenueVnd: null, extra: {}, moneyVnd: {},
         ...(verdicts ? (({ flag, reason }) => ({ flag, reason }))(verdicts.get(ad.id) ?? { flag: '' as Flag, reason: '' }) : {}),
       };
       groups.set(id, row);
     }
     addMetrics(row, shown);
     row.adCount++;
-    const vnd: Converted = ad.currency === 'VND' ? { spendVnd: shown.spend, revenueVnd: shown.revenue } : (converted.get(ad.id) ?? { spendVnd: null, revenueVnd: null });
+    const adExtra = extras.get(ad.id) ?? {};
+    addInto(row.extra, adExtra);
+    const vnd: Converted = ad.currency === 'VND' ? { spendVnd: shown.spend, revenueVnd: shown.revenue, moneyVnd: Object.fromEntries(Object.entries(adExtra).filter(([k]) => isMoneyKey(k))) } : (converted.get(ad.id) ?? { spendVnd: null, revenueVnd: null });
     if (vnd.spendVnd === null) unconverted.add(id);
     else {
       row.spendVnd = (row.spendVnd ?? 0) + vnd.spendVnd;
       if (vnd.revenueVnd !== null) row.revenueVnd = (row.revenueVnd ?? 0) + vnd.revenueVnd;
+      addInto(row.moneyVnd, vnd.moneyVnd ?? {});
     }
   }
 
   const rows = [...groups.values()]
-    .map((r) => Object.assign(r, ratios(r), unconverted.has(r.id) ? { spendVnd: null, revenueVnd: null } : {}))
+    .map((r) => Object.assign(r, ratios(r), unconverted.has(r.id) ? { spendVnd: null, revenueVnd: null, moneyVnd: {} } : {}))
     .sort((a, b) => FLAG_ORDER.indexOf(a.flag ?? '') - FLAG_ORDER.indexOf(b.flag ?? '') || (b.spendVnd ?? b.spend) - (a.spendVnd ?? a.spend));
-  return { rows, totals: totalsConverted(rows).totals };
+  return { rows, totals: totalsConverted(rows).totals, extraKeys: [...new Set(rows.flatMap((r) => Object.keys(r.extra)))].sort() };
 }
 
 /**
@@ -171,8 +197,9 @@ export function vndTotal(rows: ReportRow[]): ReportRow | null {
       t.adCount += r.adCount;
       return t;
     },
-    { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, revenueVnd: null, converted: true } as ReportRow,
+    { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, revenueVnd: null, extra: {}, moneyVnd: {}, converted: true } as ReportRow,
   );
+  for (const r of rows) addInto(total.extra, { ...r.extra, ...r.moneyVnd });
   return Object.assign(total, ratios(total), { spendVnd: total.spend, revenueVnd: total.revenue });
 }
 
@@ -183,7 +210,7 @@ export function vndTotal(rows: ReportRow[]): ReportRow | null {
 export function toVnd(row: ReportRow): ReportRow {
   if (row.currency === 'VND' || row.spendVnd === null) return row;
   const m = { ...row, spend: row.spendVnd, revenue: row.revenueVnd };
-  return { ...m, ...ratios(m), currency: 'VND', originalCurrency: row.currency };
+  return { ...m, ...ratios(m), extra: { ...row.extra, ...row.moneyVnd }, currency: 'VND', originalCurrency: row.currency };
 }
 
 /** Các loại tiền (khác VND) của những dòng chưa quy đổi được vì thiếu tỷ giá. */
@@ -199,7 +226,8 @@ export function totalsByCurrency(rows: ReportRow[]): ReportRow[] {
         addMetrics(t, r);
         t.adCount += r.adCount;
         return t;
-      }, { ...group[0], ...emptyMetrics(), currency, id: `total-${currency}`, name: 'Tổng', status: '', adCount: 0, spendVnd: null, revenueVnd: null } as ReportRow);
+      }, { ...group[0], ...emptyMetrics(), currency, id: `total-${currency}`, name: 'Tổng', status: '', adCount: 0, spendVnd: null, revenueVnd: null, extra: {}, moneyVnd: {} } as ReportRow);
+      for (const r of group) addInto(total.extra, r.extra);
       return Object.assign(total, ratios(total));
     });
 }

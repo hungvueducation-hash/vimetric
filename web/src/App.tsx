@@ -7,11 +7,13 @@ import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
+import { buildCatalog } from './catalog.tsx';
+import { ColumnPicker } from './ColumnPicker.tsx';
 import { Overview } from './Overview.tsx';
 import { ResizableBox } from './ResizableBox.tsx';
 import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
-import { countColumn, currencyColumn, flagColumn, metricColumns, statusColumn } from './columns.tsx';
+import { countColumn, currencyColumn, flagColumn, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
 
@@ -31,7 +33,11 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [selAccounts, setSelAccounts] = useState<string[]>([]);
   const [selCampaigns, setSelCampaigns] = useState<string[]>([]);
   const [selAdsets, setSelAdsets] = useState<string[]>([]);
-  const [report, setReport] = useState<Report>({ rows: [], totals: [] });
+  // Cột đang hiện: null là bộ mặc định; lựa chọn nhớ ở trình duyệt (US-03).
+  const [chosenColumns, setChosenColumns] = useState<string[] | null>(() => {
+    try { return JSON.parse(localStorage.getItem('vimetric.columns') ?? 'null'); } catch { return null; }
+  });
+  const [report, setReport] = useState<Report>({ rows: [], totals: [], extraKeys: [] });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
@@ -53,7 +59,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     setLoading(true);
     getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
       .then((r) => !stale && (setReport(r), setError('')))
-      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [] }), setError(e.message))))
+      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [], extraKeys: [] }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
     return () => { stale = true; };
   }, [level, since, until, accountIds, reload]);
@@ -76,6 +82,13 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const totals = grandTotal ? [grandTotal] : [];
   const missing = missingCurrencies(filtered);
   const hasOtherCurrency = filtered.some((r) => (r.originalCurrency ?? r.currency) !== 'VND');
+  const catalog = buildCatalog(report.extraKeys);
+  const visibleKeys = chosenColumns ?? catalog.filter((c) => c.default).map((c) => c.key);
+  const shownColumns = catalog.filter((c) => visibleKeys.includes(c.key)).map((c) => c.column);
+  const pickColumns = (keys: string[] | null) => {
+    setChosenColumns(keys);
+    if (keys) localStorage.setItem('vimetric.columns', JSON.stringify(keys)); else localStorage.removeItem('vimetric.columns');
+  };
   const owners = new Map(accounts.map((a) => [a.id, a.owner]));
   const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
@@ -133,6 +146,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
+        <div style={{ marginLeft: 'auto' }}><ColumnPicker catalog={catalog} visible={visibleKeys} onChange={pickColumns} /></div>
       </Flex>
       {notes.length > 0 && (
         <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
@@ -183,7 +197,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
               ...(level === 'ad' ? [flagColumn] : []),
               ...(level === 'account' ? [currencyColumn] : []), // loại tiền gốc chỉ ở tab Ad Account (Hùng, 22/12)
               ...(level === 'ad' ? [] : [countColumn]),
-              ...metricColumns,
+              ...shownColumns,
             ]}
             summary={() =>
               totals.length > 0 && (
@@ -199,7 +213,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                         ...(level === 'ad' ? [null] : []), // nhãn
                         ...(level === 'account' ? [<b key="currency">{total.currency}</b>] : []),
                         ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
-                        ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
+                        ...shownColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
                       ].map((cell, i) => (
                         <Table.Summary.Cell key={i} index={i} align={i >= (selectable ? 1 : 0) + 2 + (level === 'ad' ? 1 : 0) + (level === 'account' ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
                       ))}

@@ -3,7 +3,7 @@ import type { TableColumnType } from 'antd';
 import type { ReportRow } from '../../src/report.ts';
 import { L } from './labels.ts';
 
-const num = (v: number | null, digits = 0) => (v === null ? '—' : v.toLocaleString('vi-VN', { maximumFractionDigits: digits }));
+export const num = (v: number | null, digits = 0) => (v === null ? '—' : v.toLocaleString('vi-VN', { maximumFractionDigits: digits }));
 export const money = (v: number | null, currency: string) => num(v, currency === 'VND' ? 0 : 2);
 
 type Key = keyof ReportRow;
