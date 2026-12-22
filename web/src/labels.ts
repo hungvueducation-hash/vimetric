@@ -23,8 +23,6 @@ export const L = {
   ratesNote: 'Converted to VND day by day, using the exchange rate in effect on each day (see Settings → Exchange rates).',
   flag: 'Verdict',
   flagHint: 'Judged on all numbers since the ad started, not only the dates shown. Hover a label for the reason. Thresholds are in Settings.',
-  lifeHint: 'All numbers since the ad started: what the Verdict is based on. Other columns follow the dates you picked.',
-  life: { spend: 'Spend (all time)', revenue: 'Revenue (all time)', cpqc: 'Ad Cost % (all time)', days: 'Days run' },
   flags: { 'Cần tắt': 'Turn off', 'Đang test': 'Testing', 'Thiếu dữ liệu': 'Missing data', 'Đạt': 'OK', 'Nên bật lại': 'Turn back on' } as Record<string, string>,
   settings: {
     title: 'Settings',

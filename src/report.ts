@@ -19,8 +19,6 @@ export type ReportRow = Metrics &
     /** Chỉ có ở cấp quảng cáo (US-04, US-05a): nhãn và lý do, xét trên số từ lúc quảng cáo bắt đầu chạy, không theo khoảng ngày đang xem. */
     flag?: Flag;
     reason?: string;
-    /** Số từ lúc quảng cáo bắt đầu chạy, là số nhãn dựa vào (khác số theo khoảng ngày đang xem). */
-    life?: { spend: number; revenue: number | null; cpqc: number | null; days: number };
     /** Chỉ có ở dòng tổng: true là tổng đã quy đổi về VND. */
     converted?: boolean;
   };
@@ -85,10 +83,10 @@ function verdictsByAd(db: Database.Database, t: Thresholds) {
     .prepare(`SELECT ads.id AS adId, c.account_id AS accountId, s.optimization_goal AS goal FROM ads JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id`)
     .all() as { adId: string; accountId: string; goal: string | null }[];
   const meta = new Map(info.map((r) => [r.adId, r]));
-  const out = new Map<string, { flag: Flag; reason: string; life: NonNullable<ReportRow['life']> }>();
+  const out = new Map<string, { flag: Flag; reason: string }>();
   for (const { adId, days, ...m } of sums) {
     const i = meta.get(adId);
-    if (i) out.set(adId, { ...judge(m as Metrics, days, aov.get(i.accountId) ?? null, i.goal, t), life: { spend: m.spend, revenue: m.revenue, cpqc: m.revenue ? (m.spend / m.revenue) * 100 : null, days } });
+    if (i) out.set(adId, judge(m as Metrics, days, aov.get(i.accountId) ?? null, i.goal, t));
   }
   return out;
 }
@@ -131,7 +129,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
         campaignId: q.level === 'account' ? null : ad.campaignId,
         adsetId: q.level === 'adset' || q.level === 'ad' ? ad.adsetId : null,
         adCount: 0, spendVnd: 0, revenueVnd: null,
-        ...(verdicts ? verdicts.get(ad.id) ?? { flag: '' as Flag, reason: '' } : {}),
+        ...(verdicts ? (({ flag, reason }) => ({ flag, reason }))(verdicts.get(ad.id) ?? { flag: '' as Flag, reason: '' }) : {}),
       };
       groups.set(id, row);
     }
