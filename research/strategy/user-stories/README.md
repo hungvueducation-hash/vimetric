@@ -63,7 +63,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-35](us-35.md) | Chọn dòng ở thẻ trên để lọc các thẻ dưới (sau này thêm thẻ Creative) | phải có (đề xuất) | 1 | xong code |
 | [US-36](us-36.md) | Màn hình thiết lập: nhập ngưỡng và các giá trị cấu hình (nền cho US-04, 05, 26) | phải có (đề xuất) | 1 | xong code nền |
 | [US-37](us-37.md) | Ô tìm kiếm và lọc giống Facebook Ads Manager (chip, toán tử, dùng chung khi đổi tab) | nên có (đề xuất) | 1 | chưa làm |
-| [US-38](us-38.md) | Hệ thống đề xuất ngưỡng từ dữ liệu của nhóm (nút "Dùng đề xuất" ở Settings) | phải có (đề xuất) | 1 | chưa làm |
+| [US-38](us-38.md) | Hệ thống đề xuất ngưỡng từ dữ liệu của nhóm (nút "Dùng đề xuất" ở Settings) | phải có (đề xuất) | 1 | một phần |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
 
