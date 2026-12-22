@@ -53,16 +53,16 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 | xong |
 | [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 | xong code |
 | [US-27](us-27.md) | Quản lý thêm TKQC và gán người phụ trách | phải có | 1 | một phần |
-| [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 | chưa làm |
-| [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 | chưa làm |
-| [US-30](us-30.md) | Hiểu vì sao số khác Ads Manager | nên có (đề xuất) | 1 | chưa làm |
-| [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 | chưa làm |
-| [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 | chưa làm |
-| [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 | chưa làm |
-| [US-34](us-34.md) | Chọn kỳ hiện tại và kỳ so sánh | nên có (đề xuất) | 1 | chưa làm |
+| [US-28](us-28.md) | Xem phần của tôi | nên có (đề xuất) | 1 | một phần |
+| [US-29](us-29.md) | Quản lý xem số theo từng người phụ trách | nên có (đề xuất) | 1 | một phần |
+| [US-30](us-30.md) | Hiểu vì sao số khác Ads Manager | nên có (đề xuất) | 1 | một phần |
+| [US-31](us-31.md) | Xuất bảng ra file | nên có (đề xuất) | 1 | một phần |
+| [US-32](us-32.md) | Xem diễn biến theo ngày | nên có (đề xuất) | 1 | một phần |
+| [US-33](us-33.md) | Xem breakdown theo giờ, tuổi, giới tính, thiết bị | nên có (đề xuất) | 1 | một phần |
+| [US-34](us-34.md) | Chọn kỳ hiện tại và kỳ so sánh | nên có (đề xuất) | 1 | một phần |
 | [US-35](us-35.md) | Chọn dòng ở thẻ trên để lọc các thẻ dưới (sau này thêm thẻ Creative) | phải có (đề xuất) | 1 | xong code |
 | [US-36](us-36.md) | Màn hình thiết lập: nhập ngưỡng và các giá trị cấu hình (nền cho US-04, 05, 26) | phải có (đề xuất) | 1 | xong code nền |
-| [US-37](us-37.md) | Ô tìm kiếm và lọc giống Facebook Ads Manager (chip, toán tử, dùng chung khi đổi tab) | nên có (đề xuất) | 1 | chưa làm |
+| [US-37](us-37.md) | Ô tìm kiếm và lọc giống Facebook Ads Manager (chip, toán tử, dùng chung khi đổi tab) | nên có (đề xuất) | 1 | một phần |
 | [US-38](us-38.md) | Hệ thống đề xuất ngưỡng từ dữ liệu của nhóm (nút "Dùng đề xuất" ở Settings) | phải có (đề xuất) | 1 | một phần |
 
 ## 4. Các story còn lại (chưa tách file) (đã chốt mức cần 21/12)
