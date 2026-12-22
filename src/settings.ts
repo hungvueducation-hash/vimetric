@@ -26,9 +26,9 @@ export type Definition = {
 
 /** Mặc định lấy từ `rules.ts`, để có đúng một nơi giữ các con số này. */
 const BASE: Definition[] = [
-  { key: 'threshold.cpqcPercent', kind: 'number', min: 1, max: 1000, unit: '%', default: DEFAULT_THRESHOLDS.cpqcPercent, personal: true, used: false },
-  { key: 'threshold.minDays', kind: 'integer', min: 1, max: 60, unit: 'days', default: DEFAULT_THRESHOLDS.minDays, personal: true, used: false },
-  { key: 'threshold.aovMultiple', kind: 'number', min: 0.1, max: 100, unit: '× avg order', default: DEFAULT_THRESHOLDS.aovMultiple, personal: true, used: false },
+  { key: 'threshold.cpqcPercent', kind: 'number', min: 1, max: 1000, unit: '%', default: DEFAULT_THRESHOLDS.cpqcPercent, personal: true, used: true },
+  { key: 'threshold.minDays', kind: 'integer', min: 1, max: 60, unit: 'days', default: DEFAULT_THRESHOLDS.minDays, personal: true, used: true },
+  { key: 'threshold.aovMultiple', kind: 'number', min: 0.1, max: 100, unit: '× avg order', default: DEFAULT_THRESHOLDS.aovMultiple, personal: true, used: true },
   // Điểm cắt giữa marketing và sale (US-05b): 1 = bắt đầu nhắn tin, 2 = khách trả lời lần 2. Chỉ quản lý đặt cho cả nhóm.
   { key: 'funnel.cutPoint', kind: 'integer', min: 1, max: 2, unit: '', default: 2, personal: false, used: false, choices: [1, 2] },
 ];

@@ -48,6 +48,14 @@ export const countColumn: TableColumnType<ReportRow> = {
   key: 'adCount', title: L.adCount, width: 80, align: 'right', dataIndex: 'adCount', sorter: sortBy('adCount'),
 };
 
+const FLAG_COLOR: Record<string, string> = { 'Cần tắt': 'red', 'Đang test': 'blue', 'Thiếu dữ liệu': 'orange', 'Đạt': 'green', 'Nên bật lại': 'purple' };
+/** Nhãn cấp quảng cáo (US-04); lý do hiện khi rê chuột. */
+export const flagColumn: TableColumnType<ReportRow> = {
+  key: 'flag', title: <Tooltip title={L.flagHint}>{L.flag}</Tooltip>, width: 130, dataIndex: 'flag',
+  sorter: (a, b) => (a.flag ?? '').localeCompare(b.flag ?? ''),
+  render: (v: string | undefined, row) => (v ? <Tooltip title={row.reason}><Tag color={FLAG_COLOR[v]}>{L.flags[v] ?? v}</Tag></Tooltip> : null),
+};
+
 export const statusColumn: TableColumnType<ReportRow> = {
   key: 'status', title: L.status, width: 100, dataIndex: 'status',
   render: (v: string) => (v ? <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v === 'ACTIVE' ? L.statusOn : L.statusOff}</Tag> : null),

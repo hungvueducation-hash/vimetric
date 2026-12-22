@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3';
 import { rateOn, type FxHistory } from './fx.ts';
 import { addMetrics, emptyMetrics, ratios, SUM_KEYS, type Metrics } from './metrics.ts';
+import { DEFAULT_THRESHOLDS, judge, type Flag, type Thresholds } from './rules.ts';
 
 export const LEVELS = ['account', 'campaign', 'adset', 'ad'] as const;
 export type Level = (typeof LEVELS)[number];
@@ -15,6 +16,9 @@ export type ReportRow = Metrics &
      */
     spendVnd: number | null;
     revenueVnd: number | null;
+    /** Chỉ có ở cấp quảng cáo (US-04, US-05a): nhãn và lý do, xét trên số từ lúc quảng cáo bắt đầu chạy, không theo khoảng ngày đang xem. */
+    flag?: Flag;
+    reason?: string;
     /** Chỉ có ở dòng tổng: true là tổng đã quy đổi về VND. */
     converted?: boolean;
   };
@@ -62,8 +66,35 @@ function convertedByAd(db: Database.Database, since: string, until: string, fx: 
   return byAd;
 }
 
+/**
+ * Nhãn cho từng quảng cáo bằng ngưỡng truyền vào (của người đang xem). Xét trên toàn bộ số đã lấy (từ lúc bắt đầu chạy), không theo
+ * khoảng ngày đang xem; "đã chạy N ngày" là số ngày có chi tiêu; đơn trung bình lấy theo cả tài khoản.
+ */
+function verdictsByAd(db: Database.Database, t: Thresholds) {
+  const sums = db.prepare(`SELECT d.ad_id AS adId, ${SUMS}, SUM(d.spend > 0) AS days FROM daily d GROUP BY d.ad_id`).all() as (Metrics & { adId: string; days: number })[];
+  const accountRows = db
+    .prepare(
+      `SELECT c.account_id AS accountId, SUM(d.revenue) AS revenue, SUM(d.orders) AS orders
+       FROM daily d JOIN ads ON ads.id = d.ad_id JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id GROUP BY c.account_id`,
+    )
+    .all() as { accountId: string; revenue: number | null; orders: number }[];
+  const aov = new Map(accountRows.map((r) => [r.accountId, r.orders > 0 && r.revenue ? r.revenue / r.orders : null]));
+  const info = db
+    .prepare(`SELECT ads.id AS adId, c.account_id AS accountId, s.optimization_goal AS goal FROM ads JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id`)
+    .all() as { adId: string; accountId: string; goal: string | null }[];
+  const meta = new Map(info.map((r) => [r.adId, r]));
+  const out = new Map<string, { flag: Flag; reason: string }>();
+  for (const { adId, days, ...m } of sums) {
+    const i = meta.get(adId);
+    if (i) out.set(adId, judge(m as Metrics, days, aov.get(i.accountId) ?? null, i.goal, t));
+  }
+  return out;
+}
+
+const FLAG_ORDER: Flag[] = ['Cần tắt', 'Thiếu dữ liệu', 'Đang test', 'Đạt', 'Nên bật lại', ''];
+
 /** Chọn nhiều TKQC (US-02): `accountIds` rỗng hoặc không có nghĩa là tất cả. */
-export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; fx?: FxHistory }): Report {
+export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; fx?: FxHistory; thresholds?: Thresholds }): Report {
   const chosen = q.accountIds ?? [];
   const ads = db
     .prepare(
@@ -77,6 +108,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
     .all(...chosen) as AdRow[];
   const inRange = sumsByAd(db, q.since, q.until);
   const converted = convertedByAd(db, q.since, q.until, q.fx ?? {});
+  const verdicts = q.level === 'ad' ? verdictsByAd(db, q.thresholds ?? DEFAULT_THRESHOLDS) : null;
   const unconverted = new Set<string>(); // dòng có quảng cáo chưa quy đổi được
   const groups = new Map<string, ReportRow>();
 
@@ -97,6 +129,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
         campaignId: q.level === 'account' ? null : ad.campaignId,
         adsetId: q.level === 'adset' || q.level === 'ad' ? ad.adsetId : null,
         adCount: 0, spendVnd: 0, revenueVnd: null,
+        ...(verdicts ? (({ flag, reason }) => ({ flag, reason }))(verdicts.get(ad.id) ?? { flag: '' as Flag, reason: '' }) : {}),
       };
       groups.set(id, row);
     }
@@ -112,7 +145,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
 
   const rows = [...groups.values()]
     .map((r) => Object.assign(r, ratios(r), unconverted.has(r.id) ? { spendVnd: null, revenueVnd: null } : {}))
-    .sort((a, b) => (b.spendVnd ?? b.spend) - (a.spendVnd ?? a.spend));
+    .sort((a, b) => FLAG_ORDER.indexOf(a.flag ?? '') - FLAG_ORDER.indexOf(b.flag ?? '') || (b.spendVnd ?? b.spend) - (a.spendVnd ?? a.spend));
   return { rows, totals: totalsConverted(rows).totals };
 }
 
