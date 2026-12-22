@@ -181,7 +181,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                 ? [{ key: 'owner', title: L.owner, width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">{L.unassigned}</Typography.Text> }]
                 : [statusColumn]),
               ...(level === 'ad' ? [flagColumn] : []),
-              currencyColumn,
+              ...(level === 'account' ? [currencyColumn] : []), // loại tiền gốc chỉ ở tab Ad Account (Hùng, 22/12)
               ...(level === 'ad' ? [] : [countColumn]),
               ...metricColumns,
             ]}
@@ -197,11 +197,11 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                       : L.total(filtered.length, 'VND')}</b>,
                         null, // trạng thái hoặc người phụ trách
                         ...(level === 'ad' ? [null] : []), // nhãn
-                        <b key="currency">{total.currency}</b>,
+                        ...(level === 'account' ? [<b key="currency">{total.currency}</b>] : []),
                         ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
                         ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
                       ].map((cell, i) => (
-                        <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) + (level === 'ad' ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+                        <Table.Summary.Cell key={i} index={i} align={i >= (selectable ? 1 : 0) + 2 + (level === 'ad' ? 1 : 0) + (level === 'account' ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
                       ))}
                     </Table.Summary.Row>
                   ))}
