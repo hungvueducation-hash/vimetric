@@ -9,6 +9,7 @@ import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { buildCatalog } from './catalog.tsx';
 import { ColumnPicker } from './ColumnPicker.tsx';
+import { Funnel } from './Funnel.tsx';
 import { Overview } from './Overview.tsx';
 import { ResizableBox } from './ResizableBox.tsx';
 import { Settings } from './Settings.tsx';
@@ -148,6 +149,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
         <div style={{ marginLeft: 'auto' }}><ColumnPicker catalog={catalog} visible={visibleKeys} onChange={pickColumns} /></div>
       </Flex>
+      <Funnel rows={selected.length ? filtered.filter((r) => selected.includes(r.id)) : filtered} level={level} picked={selected.length > 0} />
       {notes.length > 0 && (
         <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
           Ngày theo múi giờ tài khoản quảng cáo. {notes.map((n) => <div key={n}>{n}.</div>)}
