@@ -66,6 +66,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - US-05b (22/12): thêm khoá `funnel.cutPoint` (chỉ nhóm, ô chọn) và `thresholdsFor`/`cutPointFor` để US-04, US-05a, US-06b dùng; chưa nối vào báo cáo.
 - US-05a và US-04 (22/12): nhãn cấp quảng cáo dùng ngưỡng của người xem; xét trên toàn bộ số đã lấy (không theo khoảng ngày), nên nhãn không đổi khi đổi bộ lọc ngày.
 - Tên cột (22/12, Hùng yêu cầu): tiêu đề cột theo đúng trường Facebook Marketing API (`spend`, `actions.omni_purchase`, `action_values.omni_purchase`, `cost_per_action_type.…`, `ctr`, `cpm`, `effective_status`, `account_currency`); cột tự tính ghi công thức bằng các trường đó; Verdict, Owner, Ads là cột riêng của Vimetric nên giữ tên. Cần dịch sang tiếng Việt sau thì chỉ nhãn hiển thị đổi, không đổi tên trường. Nguồn: `web/src/labels.ts` (`L.metric`).
+- Overview (22/12): một thẻ VND duy nhất, bỏ thẻ theo loại tiền; thiếu tỷ giá thì cảnh báo thay vì thẻ.
 - Tick dòng ở thẻ trên để lọc các thẻ dưới: US-35; sau này thêm thẻ Creative (nhiều–nhiều với Ad).
 - ô "So sánh" của bộ lọc tách thành US-34, chưa làm; ảnh mẫu Facebook lưu ở `user-stories/img/`.
 
