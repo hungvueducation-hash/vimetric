@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createHandler } from '../src/app.ts';
 import { createUser, type User } from '../src/auth.ts';
 import { openDb } from '../src/db.ts';
-import { effective, fxRates, listSettings, setSetting, SettingError } from '../src/settings.ts';
+import { effective, listSettings, setSetting, SettingError } from '../src/settings.ts';
 
 const NOW = new Date('2026-12-22T03:00:00Z');
 const PASSWORD = 'mat-khau-dai-du';
@@ -55,13 +55,15 @@ test('về mặc định: xoá lớp cá nhân thì quay về giá trị của n
   assert.deepEqual(effective(db, 'threshold.minDays', anna.id), { value: 3, source: 'system' });
 });
 
-test('phân quyền: marketer không đặt được lớp nhóm; tỷ giá không đặt riêng từng người', () => {
+test('phân quyền: marketer không đặt được lớp nhóm, nhưng đặt được lớp của mình; quản lý đặt được cả hai', () => {
   const { db, manager, anna } = setup();
   rejects(() => put(db, anna, 'threshold.cpqcPercent', 'group', 30), 403);
-  rejects(() => put(db, anna, 'fx.USD', 'group', 25000), 403);
-  rejects(() => put(db, manager, 'fx.USD', 'user', 25000), 403);
-  put(db, manager, 'fx.USD', 'group', 25000);
-  assert.deepEqual(effective(db, 'fx.USD', anna.id), { value: 25000, source: 'group' });
+  put(db, anna, 'threshold.cpqcPercent', 'user', 30);
+  put(db, manager, 'threshold.cpqcPercent', 'group', 45);
+  put(db, manager, 'threshold.cpqcPercent', 'user', 42);
+  assert.equal(effective(db, 'threshold.cpqcPercent', manager.id).value, 42);
+  const row = listSettings(db, anna).find((r) => r.key === 'threshold.cpqcPercent')!;
+  assert.deepEqual([row.canEditGroup, row.canEditUser], [false, true], 'marketer chỉ xem lớp nhóm');
 });
 
 test('kiểm tra giá trị: sai kiểu, ngoài khoảng, không nguyên, khoá lạ', () => {
@@ -70,30 +72,9 @@ test('kiểm tra giá trị: sai kiểu, ngoài khoảng, không nguyên, khoá 
   rejects(() => put(db, manager, 'threshold.cpqcPercent', 'group', 1001), 400);
   rejects(() => put(db, manager, 'threshold.cpqcPercent', 'group', Number.NaN), 400);
   rejects(() => put(db, manager, 'threshold.minDays', 'group', 2.5), 400);
-  rejects(() => put(db, manager, 'fx.USD', 'group', 0), 400);
   rejects(() => put(db, manager, 'khong.co', 'group', 1), 404);
-  rejects(() => put(db, manager, 'fx.usd', 'group', 1), 404);
+  rejects(() => put(db, manager, 'fx.USD', 'group', 25000), 404); // tỷ giá nằm riêng, có ngày hiệu lực (fx.ts)
   assert.equal(effective(db, 'threshold.cpqcPercent', manager.id).value, 50, 'giá trị sai không được lưu');
-});
-
-test('tỷ giá chưa nhập thì không có giá trị (không đoán), và có ghi ngày giờ cùng người nhập', () => {
-  const { db, manager, anna } = setup();
-  assert.deepEqual(effective(db, 'fx.THB', anna.id), { value: null, source: 'system' });
-  put(db, manager, 'fx.THB', 'group', 720.5);
-  const row = listSettings(db, anna).find((r) => r.key === 'fx.THB')!;
-  assert.equal(row.groupValue, 720.5);
-  assert.equal(row.groupUpdatedAt, NOW.toISOString());
-  assert.equal(row.groupUpdatedBy, 'quanly@example.com');
-  assert.equal(row.canEditGroup, false, 'marketer chỉ xem lớp nhóm');
-  assert.equal(row.canEditUser, false);
-});
-
-test('danh sách có tỷ giá USD, THB và loại tiền lạ của TKQC đang theo dõi, không có VND', () => {
-  const { db, manager } = setup();
-  db.prepare("INSERT INTO accounts (id, name, currency, timezone) VALUES ('1', 'A', 'VND', 'Asia/Ho_Chi_Minh'), ('2', 'B', 'EUR', 'Europe/Paris')").run();
-  const keys = listSettings(db, manager).map((r) => r.key);
-  assert.deepEqual(keys.filter((k) => k.startsWith('fx.')), ['fx.EUR', 'fx.THB', 'fx.USD']);
-  assert.ok(!keys.includes('fx.VND'));
 });
 
 async function start() {
@@ -151,32 +132,6 @@ test('API: giá trị sai bị 400, thiếu trường bị 400, không phải JS
     assert.equal((await s.putApi(manager, { key: 'threshold.cpqcPercent', layer: 'group', value: 40 }, { 'Content-Type': 'text/plain' })).status, 415);
     const cleared = await s.putApi(manager, { key: 'threshold.cpqcPercent', layer: 'group', value: null });
     assert.equal(cleared.status, 200, 'value null là xoá, đưa về mặc định');
-  } finally {
-    s.close();
-  }
-});
-
-test('fxRates: chỉ lấy tỷ giá lớp nhóm đã nhập, bỏ qua ngưỡng', () => {
-  const { db, manager } = setup();
-  assert.deepEqual(fxRates(db), {});
-  put(db, manager, 'fx.USD', 'group', 25_000);
-  put(db, manager, 'fx.THB', 'group', 720.5);
-  put(db, manager, 'threshold.minDays', 'group', 5);
-  assert.deepEqual(fxRates(db), { USD: 25_000, THB: 720.5 });
-  put(db, manager, 'fx.USD', 'group', null);
-  assert.deepEqual(fxRates(db), { THB: 720.5 });
-});
-
-test('API: quản lý nhập tỷ giá thì báo cáo trả tỷ giá về, và marketer cũng thấy tổng quy đổi (tỷ giá là của cả nhóm)', async () => {
-  const s = await start();
-  try {
-    const manager = await s.login('quanly@example.com');
-    const anna = await s.login('anna@example.com');
-    const url = s.base + '/api/report?level=account&since=2026-12-01&until=2026-12-10';
-    assert.deepEqual((await (await fetch(url, { headers: { Cookie: anna } })).json()).rates, {});
-    assert.equal((await s.putApi(anna, { key: 'fx.USD', layer: 'group', value: 25_000 })).status, 403, 'marketer không nhập được tỷ giá');
-    assert.equal((await s.putApi(manager, { key: 'fx.USD', layer: 'group', value: 25_000 })).status, 200);
-    assert.deepEqual((await (await fetch(url, { headers: { Cookie: anna } })).json()).rates, { USD: 25_000 });
   } finally {
     s.close();
   }

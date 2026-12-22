@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { rateOn, type FxHistory } from './fx.ts';
 import { addMetrics, emptyMetrics, ratios, SUM_KEYS, type Metrics } from './metrics.ts';
 
 export const LEVELS = ['account', 'campaign', 'adset', 'ad'] as const;
@@ -8,19 +9,20 @@ export type ReportRow = Metrics &
     id: string; name: string; currency: string; status: string;
     accountId: string; campaignId: string | null; adsetId: string | null;
     adCount: number;
-    /** Chi phí quy đổi về VND theo tỷ giá quản lý nhập; null khi chưa có tỷ giá của loại tiền này. Dùng để xếp hạng chéo các loại tiền. */
+    /**
+     * Chi phí và doanh thu quy đổi về VND, từng ngày theo tỷ giá có hiệu lực vào ngày đó (US-26). VND thì bằng số gốc.
+     * null khi loại tiền của dòng chưa có tỷ giá nào (không đoán). `revenueVnd` null còn khi Facebook không ghi doanh thu.
+     */
     spendVnd: number | null;
-    /** Chỉ có ở dòng tổng: true là tổng đã quy đổi về VND (US-26 phần 2). */
+    revenueVnd: number | null;
+    /** Chỉ có ở dòng tổng: true là tổng đã quy đổi về VND. */
     converted?: boolean;
   };
-/** Tỷ giá về VND theo loại tiền, ví dụ { USD: 25000 }. VND không cần tỷ giá. */
-export type Rates = Record<string, number>;
 /**
  * `totals`: mỗi loại tiền một dòng tổng, không bao giờ cộng chéo tiền khác loại (US-26).
  * Có từ hai loại tiền trở lên và đủ tỷ giá thì thêm một dòng tổng đã quy đổi về VND ở đầu.
- * `rates`: tỷ giá đã dùng, để nơi hiển thị tự tính lại tổng cho các dòng đang lọc.
  */
-export type Report = { rows: ReportRow[]; totals: ReportRow[]; rates: Rates };
+export type Report = { rows: ReportRow[]; totals: ReportRow[] };
 
 const SUMS = [...SUM_KEYS, 'revenue'].map((k) => `SUM(d.${k}) AS ${k}`).join(', ');
 
@@ -36,9 +38,32 @@ function sumsByAd(db: Database.Database, since: string, until: string) {
   return new Map((rows as (Metrics & { adId: string })[]).map(({ adId, ...m }) => [adId, m as Metrics]));
 }
 
+type Converted = { spendVnd: number | null; revenueVnd: number | null };
+
+/** Quy đổi từng ngày của các quảng cáo khác VND. Thiếu tỷ giá ở bất kỳ ngày nào thì cả quảng cáo là null (không quy đổi một phần). */
+function convertedByAd(db: Database.Database, since: string, until: string, fx: FxHistory): Map<string, Converted> {
+  const rows = db
+    .prepare(
+      `SELECT d.ad_id AS adId, d.date, d.spend, d.revenue, a.currency
+       FROM daily d JOIN ads ON ads.id = d.ad_id JOIN adsets s ON s.id = ads.adset_id JOIN campaigns c ON c.id = s.campaign_id JOIN accounts a ON a.id = c.account_id
+       WHERE d.date BETWEEN ? AND ? AND a.currency != 'VND'`,
+    )
+    .all(since, until) as { adId: string; date: string; spend: number; revenue: number | null; currency: string }[];
+  const byAd = new Map<string, Converted>();
+  for (const r of rows) {
+    const rate = rateOn(fx[r.currency], r.date);
+    const prev = byAd.get(r.adId) ?? { spendVnd: 0, revenueVnd: null };
+    if (rate === null || prev.spendVnd === null) {
+      byAd.set(r.adId, { spendVnd: null, revenueVnd: null });
+      continue;
+    }
+    byAd.set(r.adId, { spendVnd: prev.spendVnd + r.spend * rate, revenueVnd: r.revenue === null ? prev.revenueVnd : (prev.revenueVnd ?? 0) + r.revenue * rate });
+  }
+  return byAd;
+}
+
 /** Chọn nhiều TKQC (US-02): `accountIds` rỗng hoặc không có nghĩa là tất cả. */
-export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; rates?: Rates }): Report {
-  const rates = q.rates ?? {};
+export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; fx?: FxHistory }): Report {
   const chosen = q.accountIds ?? [];
   const ads = db
     .prepare(
@@ -51,6 +76,8 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
     )
     .all(...chosen) as AdRow[];
   const inRange = sumsByAd(db, q.since, q.until);
+  const converted = convertedByAd(db, q.since, q.until, q.fx ?? {});
+  const unconverted = new Set<string>(); // dòng có quảng cáo chưa quy đổi được
   const groups = new Map<string, ReportRow>();
 
   for (const ad of ads) {
@@ -69,42 +96,45 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
         ...emptyMetrics(), ...ratios(emptyMetrics()), id, name, status, currency: ad.currency, accountId: ad.accountId,
         campaignId: q.level === 'account' ? null : ad.campaignId,
         adsetId: q.level === 'adset' || q.level === 'ad' ? ad.adsetId : null,
-        adCount: 0, spendVnd: null,
+        adCount: 0, spendVnd: 0, revenueVnd: null,
       };
       groups.set(id, row);
     }
     addMetrics(row, shown);
     row.adCount++;
+    const vnd: Converted = ad.currency === 'VND' ? { spendVnd: shown.spend, revenueVnd: shown.revenue } : (converted.get(ad.id) ?? { spendVnd: null, revenueVnd: null });
+    if (vnd.spendVnd === null) unconverted.add(id);
+    else {
+      row.spendVnd = (row.spendVnd ?? 0) + vnd.spendVnd;
+      if (vnd.revenueVnd !== null) row.revenueVnd = (row.revenueVnd ?? 0) + vnd.revenueVnd;
+    }
   }
 
   const rows = [...groups.values()]
-    .map((r) => Object.assign(r, ratios(r), { spendVnd: toVnd(r.spend, r.currency, rates) }))
+    .map((r) => Object.assign(r, ratios(r), unconverted.has(r.id) ? { spendVnd: null, revenueVnd: null } : {}))
     .sort((a, b) => (b.spendVnd ?? b.spend) - (a.spendVnd ?? a.spend));
-  return { rows, totals: totalsWithRates(rows, rates).totals, rates };
+  return { rows, totals: totalsConverted(rows).totals };
 }
 
-const toVnd = (amount: number, currency: string, rates: Rates) =>
-  currency === 'VND' ? amount : rates[currency] > 0 ? amount * rates[currency] : null;
-
 /**
- * Tổng cho các dòng, có tính quy đổi. Một loại tiền thì chỉ có tổng loại đó. Từ hai loại tiền trở lên: đủ tỷ giá thì thêm
- * dòng tổng quy đổi VND ở đầu (kèm tổng gốc từng loại, để xem được số gốc); thiếu tỷ giá thì chỉ có tổng gốc và `missing` nêu loại tiền còn thiếu.
+ * Tổng cho các dòng, có tính quy đổi. Một loại tiền thì chỉ có tổng loại đó. Từ hai loại tiền trở lên: mọi dòng đã quy đổi được thì thêm
+ * dòng tổng quy đổi VND ở đầu (kèm tổng gốc từng loại, để xem được số gốc); còn dòng chưa quy đổi được thì chỉ có tổng gốc,
+ * và `missing` nêu các loại tiền chưa có tỷ giá.
  */
-export function totalsWithRates(rows: ReportRow[], rates: Rates): { totals: ReportRow[]; missing: string[] } {
+export function totalsConverted(rows: ReportRow[]): { totals: ReportRow[]; missing: string[] } {
   const original = totalsByCurrency(rows);
   if (original.length < 2) return { totals: original, missing: [] };
-  const missing = original.map((t) => t.currency).filter((c) => c !== 'VND' && !(rates[c] > 0));
+  const missing = [...new Set(rows.filter((r) => r.spendVnd === null).map((r) => r.currency))].sort();
   if (missing.length) return { totals: original, missing };
   const total = rows.reduce(
     (t, r) => {
-      const rate = r.currency === 'VND' ? 1 : rates[r.currency];
-      addMetrics(t, { ...r, spend: r.spend * rate, revenue: r.revenue === null ? null : r.revenue * rate });
+      addMetrics(t, { ...r, spend: r.spendVnd!, revenue: r.revenueVnd });
       t.adCount += r.adCount;
       return t;
     },
-    { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, converted: true } as ReportRow,
+    { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, revenueVnd: null, converted: true } as ReportRow,
   );
-  Object.assign(total, ratios(total), { spendVnd: total.spend });
+  Object.assign(total, ratios(total), { spendVnd: total.spend, revenueVnd: total.revenue });
   return { totals: [total, ...original], missing: [] };
 }
 
@@ -118,7 +148,7 @@ export function totalsByCurrency(rows: ReportRow[]): ReportRow[] {
         addMetrics(t, r);
         t.adCount += r.adCount;
         return t;
-      }, { ...group[0], ...emptyMetrics(), currency, id: `total-${currency}`, name: 'Tổng', status: '', adCount: 0, spendVnd: null } as ReportRow);
+      }, { ...group[0], ...emptyMetrics(), currency, id: `total-${currency}`, name: 'Tổng', status: '', adCount: 0, spendVnd: null, revenueVnd: null } as ReportRow);
       return Object.assign(total, ratios(total));
     });
 }

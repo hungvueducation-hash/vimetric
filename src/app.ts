@@ -5,7 +5,8 @@ import type Database from 'better-sqlite3';
 import { login, logout, normalizeEmail, SESSION_IDLE_DAYS, sessionUser, type User } from './auth.ts';
 import { listAccounts } from './db.ts';
 import { buildReport, LEVELS, type Level } from './report.ts';
-import { fxRates, listSettings, setSetting, SettingError, type Layer } from './settings.ts';
+import { listFx, loadFx, setFxRate } from './fx.ts';
+import { listSettings, setSetting, SettingError, type Layer } from './settings.ts';
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -127,8 +128,19 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
           setSetting(db, user, { key: body.key, layer: layer as Layer, value }, now());
           return send(200, { settings: listSettings(db, user) });
         }
+        if (url.pathname === '/api/fx' && req.method === 'PUT') {
+          if (!req.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Cần gửi JSON' });
+          const body = await readJson(req);
+          const rate = body?.rate;
+          if (!body || typeof body.currency !== 'string' || typeof body.validFrom !== 'string' || (rate !== null && typeof rate !== 'number')) {
+            return send(400, { error: 'Cần currency, validFrom (YYYY-MM-DD) và rate (số hoặc null)' });
+          }
+          setFxRate(db, user, { currency: body.currency, validFrom: body.validFrom, rate }, now());
+          return send(200, { fx: listFx(db), canEdit: user.role === 'manager' });
+        }
         if (req.method !== 'GET') return send(405, { error: 'Chỉ hỗ trợ GET' });
         if (url.pathname === '/api/settings') return send(200, { settings: listSettings(db, user) });
+        if (url.pathname === '/api/fx') return send(200, { fx: listFx(db), canEdit: user.role === 'manager' });
         if (url.pathname === '/api/me') return send(200, { user });
         if (url.pathname === '/api/accounts') return send(200, listAccounts(db));
         if (url.pathname === '/api/report') {
@@ -136,7 +148,7 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
           if (!LEVELS.includes(level as Level) || !DATE.test(since) || !DATE.test(until)) return send(400, { error: 'Tham số không hợp lệ' });
           const accountIds = (url.searchParams.get('account') ?? '').split(',').filter(Boolean);
           if (accountIds.length > MAX_ACCOUNTS || accountIds.some((id) => !/^\d+$/.test(id))) return send(400, { error: 'Tham số không hợp lệ' });
-          return send(200, buildReport(db, { level: level as Level, since, until, accountIds, rates: fxRates(db) }));
+          return send(200, buildReport(db, { level: level as Level, since, until, accountIds, fx: loadFx(db) }));
         }
         return send(404, { error: 'Không tìm thấy' });
       }

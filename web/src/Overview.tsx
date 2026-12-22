@@ -11,13 +11,12 @@ const count = (v: number | null) => (v === null ? '—' : v.toLocaleString('vi-V
 /** Tổng quan US-01a: 8 chỉ số của khoảng ngày đang chọn ở bộ lọc thời gian chung; mỗi loại tiền một thẻ, không cộng chéo. */
 export function Overview({ accountIds, since, until, reload, onExpired }: { accountIds: string[]; since: string; until: string; reload: number; onExpired: () => void }) {
   const [totals, setTotals] = useState<ReportRow[]>([]);
-  const [rates, setRates] = useState<Report['rates']>({});
   const [error, setError] = useState('');
 
   useEffect(() => {
     let stale = false;
     getJson<Report>(`/api/report?${new URLSearchParams({ level: 'account', since, until, account: accountIds.join(',') })}`)
-      .then((r) => !stale && (setTotals(r.totals), setRates(r.rates), setError('')))
+      .then((r) => !stale && (setTotals(r.totals), setError('')))
       .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setTotals([]), setError(e.message))));
     return () => { stale = true; };
   }, [since, until, accountIds, reload]);
@@ -27,7 +26,7 @@ export function Overview({ accountIds, since, until, reload, onExpired }: { acco
       {error && <Alert type="error" message={error} style={{ marginBottom: 8 }} />}
       {totals.length === 0 && !error && <Typography.Text type="secondary">Không có số trong kỳ này.</Typography.Text>}
       {totals.map((t) => (
-        <Card key={t.id} size="small" style={{ marginBottom: 8 }} title={t.converted ? <Tooltip title={L.ratesNote(Object.entries(rates))}>{L.overview(t.currency, true)}</Tooltip> : L.overview(t.currency)}>
+        <Card key={t.id} size="small" style={{ marginBottom: 8 }} title={t.converted ? <Tooltip title={L.ratesNote}>{L.overview(t.currency, true)}</Tooltip> : L.overview(t.currency)}>
           <Flex gap={32} wrap>
             <Statistic title={L.metric.spend} value={money(t.spend, t.currency)} />
             <Statistic title={L.metric.cpqc} value={pct(t.cpqc)} />

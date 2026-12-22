@@ -1,4 +1,4 @@
-// Thiết lập có ba lớp (US-36): hệ thống (mặc định trong code) → nhóm (quản lý đặt) → cá nhân (từng người đặt).
+// Thiết lập có ba lớp (US-36; tỷ giá có ngày hiệu lực nên nằm riêng ở fx.ts): hệ thống (mặc định trong code) → nhóm (quản lý đặt) → cá nhân (từng người đặt).
 // Giá trị đang dùng của một người là lớp cụ thể nhất đang có giá trị. Bảng `settings` chỉ lưu lớp nhóm và cá nhân.
 import type Database from 'better-sqlite3';
 import type { User } from './auth.ts';
@@ -14,9 +14,9 @@ export type Definition = {
   max: number;
   /** Đơn vị hiện cạnh ô nhập. */
   unit: string;
-  /** Giá trị lớp hệ thống; null là chưa có (ví dụ tỷ giá: quản lý phải nhập). */
+  /** Giá trị lớp hệ thống; null là chưa có (chưa có giá trị nào như vậy). */
   default: number | null;
-  /** Cho phép từng người đặt riêng. Tỷ giá là của cả nhóm nên không cho. */
+  /** Cho phép từng người đặt riêng. Hiện mọi giá trị đều cho; để false thì chỉ quản lý đặt cho cả nhóm. */
   personal: boolean;
   /** Đã có tính năng dùng giá trị này chưa. false thì màn hình thiết lập báo "chưa áp dụng". */
   used: boolean;
@@ -29,15 +29,9 @@ const BASE: Definition[] = [
   { key: 'threshold.aovMultiple', kind: 'number', min: 0.1, max: 100, unit: '× avg order', default: DEFAULT_THRESHOLDS.aovMultiple, personal: true, used: false },
 ];
 
-/** Tỷ giá quy đổi về VND cho một loại tiền (US-26 phần 2): chỉ quản lý đặt, chưa có mặc định. */
-export const FX_KEY = /^fx\.[A-Z]{3}$/;
-/** Hai loại tiền ngoài VND đã biết của nhóm (US-26); loại tiền khác tự hiện khi có TKQC dùng. */
-const KNOWN_CURRENCIES = ['USD', 'THB'];
-
 export function definition(key: string): Definition | null {
   const base = BASE.find((d) => d.key === key);
   if (base) return base;
-  if (FX_KEY.test(key)) return { key, kind: 'number', min: 0.000001, max: 1_000_000_000, unit: 'VND', default: null, personal: false, used: true };
   return null;
 }
 
@@ -88,10 +82,7 @@ export type SettingRow = Definition & {
 
 /** Mọi thiết lập nhìn từ một người dùng: ba lớp, giá trị đang dùng, và lớp nào người này được sửa. */
 export function listSettings(db: Database.Database, user: User): SettingRow[] {
-  const currencies = db.prepare("SELECT DISTINCT currency FROM accounts WHERE currency IS NOT NULL AND currency != 'VND'").pluck().all() as string[];
-  const savedFx = (db.prepare("SELECT DISTINCT key FROM settings WHERE key LIKE 'fx.%'").pluck().all() as string[]).map((k) => k.slice(3));
-  const fxKeys = [...new Set([...KNOWN_CURRENCIES, ...currencies, ...savedFx])].map((c) => `fx.${c}`).filter((k) => FX_KEY.test(k)).sort();
-  return [...BASE.map((d) => d.key), ...fxKeys].map((key) => {
+  return BASE.map((d) => d.key).map((key) => {
     const def = definition(key)!;
     const group = stored(db, key, 'group', user.id);
     const mine = def.personal ? stored(db, key, 'user', user.id) : null;
@@ -127,8 +118,3 @@ export function setSetting(db: Database.Database, user: User, input: { key: stri
   ).run(input.key, input.layer, userId, v, now.toISOString(), user.id);
 }
 
-/** Tỷ giá về VND của nhóm, cho báo cáo (US-26). Chỉ lớp nhóm vì tỷ giá không đặt riêng từng người. */
-export function fxRates(db: Database.Database): Record<string, number> {
-  const rows = db.prepare("SELECT key, value FROM settings WHERE layer = 'group' AND key LIKE 'fx.%'").all() as { key: string; value: number }[];
-  return Object.fromEntries(rows.filter((r) => FX_KEY.test(r.key)).map((r) => [r.key.slice(3), r.value]));
-}

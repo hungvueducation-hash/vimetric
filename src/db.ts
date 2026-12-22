@@ -63,6 +63,13 @@ CREATE TABLE IF NOT EXISTS settings (
   value REAL NOT NULL, updated_at TEXT NOT NULL, updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   PRIMARY KEY (key, layer, user_id)
 );
+-- Tỷ giá về VND có ngày hiệu lực (US-26): mỗi dòng áp dụng từ valid_from đến trước dòng kế tiếp của cùng loại tiền.
+-- Số liệu của một ngày được quy đổi theo tỷ giá có hiệu lực vào ngày đó; ngày sớm hơn dòng đầu tiên dùng tỷ giá của dòng đầu tiên.
+CREATE TABLE IF NOT EXISTS fx_rates (
+  currency TEXT NOT NULL, valid_from TEXT NOT NULL, rate REAL NOT NULL CHECK (rate > 0),
+  set_at TEXT NOT NULL, set_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  PRIMARY KEY (currency, valid_from)
+);
 -- Database tạo trước khi có bảng này: tài khoản đã lấy thì vẫn theo dõi.
 INSERT OR IGNORE INTO tracked_accounts (id) SELECT id FROM accounts;
 `;

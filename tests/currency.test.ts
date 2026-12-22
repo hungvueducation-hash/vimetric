@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import type { AdInfo } from '../src/connectors/facebook.ts';
 import { openDb, saveAccount, type AccountData, type DayRow } from '../src/db.ts';
 import { emptyMetrics, ratios } from '../src/metrics.ts';
-import { buildReport, totalsByCurrency, totalsWithRates } from '../src/report.ts';
+import type { FxHistory } from '../src/fx.ts';
+import { buildReport, totalsByCurrency, totalsConverted } from '../src/report.ts';
 
 const at = '2026-12-10T05:00:00Z';
 const query = { since: '2026-12-01', until: '2026-12-10' } as const;
@@ -74,10 +75,11 @@ test('tổng tính lại được từ các dòng đang lọc (không cộng ch�
   assert.equal(onlyVnd[0].spend, 3_000_000);
 });
 
-// ---- US-26 phần 2: quy đổi về VND theo tỷ giá quản lý nhập ----
+// ---- US-26 phần 2: quy đổi về VND theo tỷ giá có ngày hiệu lực ----
+const FX: FxHistory = { USD: [{ validFrom: '2026-01-01', rate: 25_000 }] };
 
 test('đủ tỷ giá: thêm dòng tổng quy đổi VND ở đầu, kèm tổng gốc từng loại; %CPQC tính trên số đã quy đổi', () => {
-  const { totals } = buildReport(setup(), { ...query, level: 'campaign', rates: { USD: 25_000 } });
+  const { totals } = buildReport(setup(), { ...query, level: 'campaign', fx: FX });
   assert.deepEqual(totals.map((t) => [t.currency, !!t.converted]), [['VND', true], ['USD', false], ['VND', false]]);
   const [conv, usd, vnd] = totals;
   assert.equal(conv.spend, 3_000_000 + 100 * 25_000, '3,0 triệu VND + 100 USD × 25.000');
@@ -88,37 +90,76 @@ test('đủ tỷ giá: thêm dòng tổng quy đổi VND ở đầu, kèm tổng
 });
 
 test('thiếu tỷ giá của một loại tiền: không quy đổi, không đoán; báo loại tiền còn thiếu', () => {
-  const { rows } = buildReport(setup(), { ...query, level: 'campaign' });
-  const none = totalsWithRates(rows, {});
-  assert.deepEqual(none.totals.map((t) => t.converted), [undefined, undefined]);
-  assert.deepEqual(none.missing, ['USD']);
-  assert.deepEqual(totalsWithRates(rows, { USD: 0 }).missing, ['USD'], 'tỷ giá 0 coi như chưa có');
-  assert.deepEqual(totalsWithRates(rows, { USD: 25_000 }).missing, []);
+  const { rows, totals } = buildReport(setup(), { ...query, level: 'campaign' });
+  assert.deepEqual(totals.map((t) => t.converted), [undefined, undefined]);
+  assert.equal(rows.find((r) => r.accountId === '2')!.spendVnd, null);
+  assert.equal(rows.find((r) => r.accountId === '1')!.spendVnd, 2_000_000, 'VND không cần tỷ giá');
+  assert.deepEqual(totalsConverted(rows).missing, ['USD']);
+  assert.deepEqual(totalsConverted(buildReport(setup(), { ...query, level: 'campaign', fx: FX }).rows).missing, []);
 });
 
 test('một loại tiền duy nhất thì không cần quy đổi, kể cả khi đã nhập tỷ giá', () => {
   const db = setup();
-  const usdOnly = buildReport(db, { ...query, level: 'campaign', accountIds: ['2'], rates: { USD: 25_000 } });
+  const usdOnly = buildReport(db, { ...query, level: 'campaign', accountIds: ['2'], fx: FX });
   assert.deepEqual(usdOnly.totals.map((t) => [t.currency, !!t.converted]), [['USD', false]]);
-  const vndOnly = buildReport(db, { ...query, level: 'campaign', accountIds: ['1', '3'], rates: { USD: 25_000 } });
+  const vndOnly = buildReport(db, { ...query, level: 'campaign', accountIds: ['1', '3'], fx: FX });
   assert.deepEqual(vndOnly.totals.map((t) => [t.currency, !!t.converted]), [['VND', false]]);
 });
 
 test('xếp hạng theo chi phí quy đổi: 100 USD (2,5 triệu VND) đứng trên 2 triệu VND; chưa có tỷ giá thì xếp theo số gốc', () => {
   const db = setup();
-  const ranked = buildReport(db, { ...query, level: 'campaign', rates: { USD: 25_000 } }).rows;
+  const ranked = buildReport(db, { ...query, level: 'campaign', fx: FX }).rows;
   assert.deepEqual(ranked.map((r) => r.accountId), ['2', '1', '3']);
   assert.equal(ranked[0].spendVnd, 2_500_000);
-  assert.equal(ranked[1].spendVnd, 2_000_000, 'VND giữ nguyên');
   const raw = buildReport(db, { ...query, level: 'campaign' }).rows;
   assert.deepEqual(raw.map((r) => r.accountId), ['1', '3', '2'], 'không tỷ giá: 100 USD chỉ là số 100 nên xuống cuối');
-  assert.equal(raw.find((r) => r.accountId === '2')!.spendVnd, null);
 });
 
 test('tổng quy đổi tính lại được từ các dòng đang lọc, và %CPQC của từng dòng không bị tỷ giá làm đổi', () => {
-  const { rows } = buildReport(setup(), { ...query, level: 'campaign', rates: { USD: 25_000 } });
+  const { rows } = buildReport(setup(), { ...query, level: 'campaign', fx: FX });
   assert.equal(rows.find((r) => r.accountId === '2')!.cpqc, 40, '100 ÷ 250 trong cùng một loại tiền');
-  const { totals } = totalsWithRates(rows.filter((r) => r.accountId !== '3'), { USD: 25_000 });
+  const { totals } = totalsConverted(rows.filter((r) => r.accountId !== '3'));
   assert.equal(totals[0].spend, 2_000_000 + 2_500_000);
   assert.equal(totals[0].adCount, 2);
+});
+
+/** Một tài khoản USD có số của hai ngày, để thử tỷ giá đổi theo tháng. */
+function twoDays() {
+  const db = openDb(':memory:');
+  const data = account('9', 'USD', 0, 0);
+  data.daily = [
+    { ...emptyMetrics(), spend: 100, orders: 1, revenue: 300, adId: 'ad9', date: '2026-11-30' },
+    { ...emptyMetrics(), spend: 100, orders: 1, revenue: 300, adId: 'ad9', date: '2026-12-05' },
+  ];
+  saveAccount(db, data, at);
+  saveAccount(db, account('1', 'VND', 1_000_000, 2_000_000), at);
+  return db;
+}
+const WHOLE = { since: '2026-11-01', until: '2026-12-31', level: 'account' } as const;
+const HISTORY: FxHistory = { USD: [{ validFrom: '2026-11-01', rate: 24_000 }, { validFrom: '2026-12-01', rate: 25_000 }] };
+
+test('tỷ giá đổi theo tháng: mỗi ngày quy đổi theo tỷ giá có hiệu lực vào ngày đó', () => {
+  const usd = (db: ReturnType<typeof twoDays>, q: { since: string; until: string }) =>
+    buildReport(db, { ...q, level: 'account', fx: HISTORY }).rows.find((r) => r.accountId === '9')!;
+  const whole = usd(twoDays(), WHOLE);
+  assert.equal(whole.spendVnd, 100 * 24_000 + 100 * 25_000, '30/11 theo tỷ giá tháng 11, 05/12 theo tỷ giá tháng 12');
+  assert.equal(whole.revenueVnd, 300 * 24_000 + 300 * 25_000);
+  assert.equal(usd(twoDays(), { since: '2026-12-01', until: '2026-12-31' }).spendVnd, 100 * 25_000, 'chỉ xem tháng 12');
+  assert.equal(usd(twoDays(), { since: '2026-11-01', until: '2026-11-30' }).spendVnd, 100 * 24_000, 'chỉ xem tháng 11');
+  assert.equal(whole.spend, 200, 'số gốc không đổi');
+});
+
+test('sửa tỷ giá của tháng 12 không làm đổi số tháng 11 (số quá khứ không bị tỷ giá mới đè)', () => {
+  const nov = { since: '2026-11-01', until: '2026-11-30', level: 'account' } as const;
+  const before = buildReport(twoDays(), { ...nov, fx: HISTORY }).rows.find((r) => r.accountId === '9')!.spendVnd;
+  const changed: FxHistory = { USD: [{ validFrom: '2026-11-01', rate: 24_000 }, { validFrom: '2026-12-01', rate: 99_999 }] };
+  assert.equal(buildReport(twoDays(), { ...nov, fx: changed }).rows.find((r) => r.accountId === '9')!.spendVnd, before);
+});
+
+test('ngày sớm hơn tỷ giá đầu tiên dùng tỷ giá đầu tiên; thiếu tỷ giá ở bất kỳ loại tiền nào thì không quy đổi một phần', () => {
+  const late: FxHistory = { USD: [{ validFrom: '2026-12-01', rate: 25_000 }] };
+  assert.equal(buildReport(twoDays(), { ...WHOLE, fx: late }).rows.find((r) => r.accountId === '9')!.spendVnd, 100 * 25_000 + 100 * 25_000);
+  const { rows, totals } = buildReport(twoDays(), { ...WHOLE, fx: { THB: [{ validFrom: '2026-11-01', rate: 700 }] } });
+  assert.equal(rows.find((r) => r.accountId === '9')!.spendVnd, null);
+  assert.ok(!totals.some((t) => t.converted), 'USD chưa có tỷ giá nên không có tổng quy đổi');
 });

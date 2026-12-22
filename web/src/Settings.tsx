@@ -1,15 +1,19 @@
-import { Alert, Drawer, Flex, InputNumber, Spin, Table, Tag, Typography, message } from 'antd';
+import { Alert, Button, DatePicker, Drawer, Flex, InputNumber, Popconfirm, Spin, Table, Tag, Tooltip, Typography, message } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
+import type { FxEntry } from '../../src/fx.ts';
 import type { SettingRow } from '../../src/settings.ts';
 import { ApiError, getJson, putJson } from './api.ts';
 import { L } from './labels.ts';
 
 type Layer = 'group' | 'user';
+type FxList = { currency: string; entries: FxEntry[] }[];
 
 /** Màn hình thiết lập (US-36): nhìn được ba lớp của từng giá trị, sửa được lớp mình có quyền. Để trống rồi rời ô là xoá, quay về lớp dưới. */
 export function Settings({ open, onClose, onExpired }: { open: boolean; onClose: () => void; onExpired: () => void }) {
   const [rows, setRows] = useState<SettingRow[] | null>(null);
+  const [fx, setFx] = useState<FxList>([]);
+  const [canEditFx, setCanEditFx] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState('');
 
@@ -18,6 +22,7 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
   useEffect(() => {
     if (!open) return;
     getJson<{ settings: SettingRow[] }>('/api/settings').then((r) => (setRows(r.settings), setError(''))).catch(fail);
+    getJson<{ fx: FxList; canEdit: boolean }>('/api/fx').then((r) => (setFx(r.fx), setCanEditFx(r.canEdit))).catch(fail);
   }, [open]);
 
   const save = async (row: SettingRow, layer: Layer, value: number | null) => {
@@ -29,6 +34,20 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
       setRows(r.settings);
       setError('');
       message.success(value === null ? 'Reset' : 'Saved');
+    } catch (e) {
+      fail(e);
+    } finally {
+      setSaving('');
+    }
+  };
+
+  const saveFx = async (currency: string, validFrom: string, rate: number | null) => {
+    setSaving(`fx:${currency}`);
+    try {
+      const r = await putJson<{ fx: FxList }>('/api/fx', { currency, validFrom, rate });
+      setFx(r.fx);
+      setError('');
+      message.success(rate === null ? 'Removed' : 'Saved');
     } catch (e) {
       fail(e);
     } finally {
@@ -82,9 +101,9 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
                 </>
               ),
             },
-            { title: L.settings.system, key: 'system', width: 90, render: (_: unknown, r) => (r.default === null ? '—' : `${r.default} ${r.unit}`) },
+            { title: <Tooltip title={L.settings.help.system}>{L.settings.system}</Tooltip>, key: 'system', width: 90, render: (_: unknown, r) => (r.default === null ? '—' : `${r.default} ${r.unit}`) },
             {
-              title: L.settings.group, key: 'group', width: 190,
+              title: <Tooltip title={L.settings.help.group}>{L.settings.group}</Tooltip>, key: 'group', width: 190,
               render: (_: unknown, r) => (
                 <>
                   {input(r, 'group')}
@@ -92,14 +111,64 @@ export function Settings({ open, onClose, onExpired }: { open: boolean; onClose:
                 </>
               ),
             },
-            { title: L.settings.mine, key: 'mine', width: 170, render: (_: unknown, r) => (r.personal ? input(r, 'user') : <Typography.Text type="secondary">—</Typography.Text>) },
+            { title: <Tooltip title={L.settings.help.mine}>{L.settings.mine}</Tooltip>, key: 'mine', width: 170, render: (_: unknown, r) => (r.personal ? input(r, 'user') : <Typography.Text type="secondary">—</Typography.Text>) },
             {
-              title: L.settings.inUse, key: 'inUse', width: 130,
+              title: <Tooltip title={L.settings.help.inUse}>{L.settings.inUse}</Tooltip>, key: 'inUse', width: 130,
               render: (_: unknown, r) => (r.value === null ? '—' : <>{r.value} <Tag>{L.settings.source[r.source]}</Tag></>),
             },
           ]}
         />
       )}
+      <Typography.Title level={5} style={{ marginTop: 24 }}>{L.settings.fx.title}</Typography.Title>
+      <Typography.Paragraph type="secondary">{L.settings.fx.note}</Typography.Paragraph>
+      {!canEditFx && <Typography.Paragraph type="secondary">{L.settings.fx.managerOnly}</Typography.Paragraph>}
+      {fx.map((c) => (
+        <FxCurrency key={c.currency} currency={c.currency} entries={c.entries} canEdit={canEditFx} busy={saving === `fx:${c.currency}`} onSave={saveFx} />
+      ))}
     </Drawer>
+  );
+}
+
+/** Lịch sử tỷ giá của một loại tiền; quản lý thêm tỷ giá mới từ một ngày, hoặc xoá một dòng. */
+function FxCurrency({ currency, entries, canEdit, busy, onSave }: {
+  currency: string; entries: FxEntry[]; canEdit: boolean; busy: boolean;
+  onSave: (currency: string, validFrom: string, rate: number | null) => Promise<void>;
+}) {
+  const [date, setDate] = useState<dayjs.Dayjs | null>(null);
+  const [rate, setRate] = useState<number | null>(null);
+  const add = async () => {
+    if (!date || rate === null) return;
+    await onSave(currency, date.format('YYYY-MM-DD'), rate);
+    setDate(null);
+    setRate(null);
+  };
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <Typography.Text strong>{currency} → VND</Typography.Text>
+      <Table<FxEntry>
+        size="small"
+        rowKey="validFrom"
+        pagination={false}
+        dataSource={entries}
+        locale={{ emptyText: L.settings.fx.none }}
+        columns={[
+          { title: L.settings.fx.from, dataIndex: 'validFrom', width: 130, render: (d: string) => dayjs(d).format('DD/MM/YYYY') },
+          { title: L.settings.fx.rate, dataIndex: 'rate', width: 120, align: 'right', render: (r: number) => r.toLocaleString('vi-VN', { maximumFractionDigits: 6 }) },
+          { title: L.settings.fx.setBy, key: 'by', render: (_: unknown, e) => <Typography.Text type="secondary" style={{ fontSize: 12 }}>{e.setBy ?? '—'}, {dayjs(e.setAt).format('DD/MM/YYYY HH:mm')}</Typography.Text> },
+          ...(canEdit ? [{ title: '', key: 'x', width: 60, render: (_: unknown, e: FxEntry) => (
+            <Popconfirm title={`Remove the ${currency} rate from ${dayjs(e.validFrom).format('DD/MM/YYYY')}?`} onConfirm={() => onSave(currency, e.validFrom, null)}>
+              <Button size="small" type="link" danger disabled={busy}>Remove</Button>
+            </Popconfirm>
+          ) }] : []),
+        ]}
+      />
+      {canEdit && (
+        <Flex gap={8} align="center" style={{ marginTop: 8 }}>
+          <DatePicker size="small" value={date} onChange={setDate} format="DD/MM/YYYY" placeholder={L.settings.fx.from} />
+          <InputNumber size="small" style={{ width: 140 }} min={0} value={rate} onChange={setRate} placeholder={L.settings.fx.rate} />
+          <Button size="small" type="primary" disabled={!date || rate === null || rate <= 0 || busy} onClick={() => void add()}>{L.settings.fx.add}</Button>
+        </Flex>
+      )}
+    </div>
   );
 }
