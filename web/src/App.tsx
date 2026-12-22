@@ -8,17 +8,10 @@ import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.
 import { ApiError, getJson } from './api.ts';
 import { DateFilter, datePresets, type DateRange } from './DateFilter.tsx';
 import { Overview } from './Overview.tsx';
+import { L } from './labels.ts';
 import { countColumn, currencyColumn, metricColumns, statusColumn } from './columns.tsx';
 
 type Account = { id: string; name: string; currency: string | null; timezone: string | null; enabled: number; fetchedAt: string | null; error: string | null; errorAt: string | null; owner: string | null };
-type Parent = { key: 'campaignId' | 'adsetId'; id: string; name: string };
-
-const LEVEL_OPTIONS = [
-  { value: 'account', label: 'Tài khoản' },
-  { value: 'campaign', label: 'Chiến dịch' },
-  { value: 'adset', label: 'Nhóm quảng cáo' },
-  { value: 'ad', label: 'Quảng cáo' },
-];
 
 const ROLE_LABELS = { manager: 'Quản lý', marketer: 'Marketer' };
 const at = (iso: string) => dayjs(iso).format('HH:mm DD/MM');
@@ -32,7 +25,10 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [level, setLevel] = useState<Level>('campaign');
   const [picked, setRange] = useState<DateRange | null>(null);
   const [search, setSearch] = useState('');
-  const [parent, setParent] = useState<Parent | null>(null);
+  // Chọn dòng cộng dồn qua các thẻ như Ads Manager: chọn chiến dịch thì thẻ Nhóm quảng cáo và Quảng cáo chỉ hiện phần của chúng.
+  const [selAccounts, setSelAccounts] = useState<string[]>([]);
+  const [selCampaigns, setSelCampaigns] = useState<string[]>([]);
+  const [selAdsets, setSelAdsets] = useState<string[]>([]);
   const [report, setReport] = useState<Report>({ rows: [], totals: [] });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -59,22 +55,45 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     return () => { stale = true; };
   }, [level, since, until, accountIds, reload]);
 
-  const filtered = report.rows.filter(
-    (r) =>
-      r.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (!parent || r[parent.key] === parent.id),
-  );
+  // Mỗi thẻ chỉ hiện phần của các dòng đã chọn ở thẻ trên; có nhiều cấp cùng được chọn thì cấp gần nhất thắng.
+  const scope = (r: ReportRow) => {
+    if (level === 'ad' && selAdsets.length) return selAdsets.includes(r.adsetId!);
+    if ((level === 'ad' || level === 'adset') && selCampaigns.length) return selCampaigns.includes(r.campaignId!);
+    if (level !== 'account' && selAccounts.length) return selAccounts.includes(r.accountId);
+    return true;
+  };
+  const filtered = report.rows.filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase()) && scope(r));
+  const selectable = level !== 'ad';
+  const chooseAccounts = (ids: string[]) => { setSelAccounts(ids); setSelCampaigns([]); setSelAdsets([]); };
+  const chooseCampaigns = (ids: string[]) => { setSelCampaigns(ids); setSelAdsets([]); };
+  const selected = { account: selAccounts, campaign: selCampaigns, adset: selAdsets, ad: [] as string[] }[level];
+  const choose = { account: chooseAccounts, campaign: chooseCampaigns, adset: setSelAdsets, ad: () => {} }[level];
   // Tổng tính lại từ các dòng đang hiện, mỗi loại tiền một dòng (không cộng chéo tiền khác loại).
   const totals = totalsByCurrency(filtered);
   const owners = new Map(accounts.map((a) => [a.id, a.owner]));
   const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
 
+  const chosen = (n: number, clear: () => void) => (
+    <Tag color="blue" closable onClose={(e) => { e.stopPropagation(); clear(); }} style={{ marginInlineStart: 8, marginInlineEnd: 0 }}>{L.selected(n)}</Tag>
+  );
+  // Nêu cấp gần nhất đang giới hạn thẻ này, ví dụ "Campaigns for 2 Ad Accounts".
+  const limit = (above: 'account' | 'campaign' | 'adset') =>
+    above === 'adset' && selAdsets.length ? L.scopeOf('adset', selAdsets.length)
+    : above !== 'account' && selCampaigns.length ? L.scopeOf('campaign', selCampaigns.length)
+    : selAccounts.length ? L.scopeOf('account', selAccounts.length)
+    : '';
+  const levelOptions = [
+    { value: 'account', label: <>{L.level.account}{selAccounts.length > 0 && chosen(selAccounts.length, () => chooseAccounts([]))}</> },
+    { value: 'campaign', label: <>{`${L.level.campaign}${limit('account')}`}{selCampaigns.length > 0 && chosen(selCampaigns.length, () => chooseCampaigns([]))}</> },
+    { value: 'adset', label: <>{`${L.level.adset}${limit('campaign')}`}{selAdsets.length > 0 && chosen(selAdsets.length, () => setSelAdsets([]))}</> },
+    { value: 'ad', label: `${L.level.ad}${limit('adset')}` },
+  ];
   const drill = (row: ReportRow) => {
     setSearch('');
-    if (level === 'account') { setAccountIds([row.id]); setLevel('campaign'); setParent(null); }
-    if (level === 'campaign') { setParent({ key: 'campaignId', id: row.id, name: row.name }); setLevel('adset'); }
-    if (level === 'adset') { setParent({ key: 'adsetId', id: row.id, name: row.name }); setLevel('ad'); }
+    if (level === 'account') { chooseAccounts([row.id]); setLevel('campaign'); }
+    if (level === 'campaign') { chooseCampaigns([row.id]); setLevel('adset'); }
+    if (level === 'adset') { setSelAdsets([row.id]); setLevel('ad'); }
   };
 
   return (
@@ -89,7 +108,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           placeholder={`Tất cả tài khoản (${accounts.length})`}
           optionFilterProp="label"
           value={accountIds}
-          onChange={(v) => { setAccountIds(v); setParent(null); }}
+          onChange={(v) => { setAccountIds(v); chooseAccounts([]); }}
           options={accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))}
         />
         <DateFilter value={range} today={latest} onChange={setRange} />
@@ -105,8 +124,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       </Flex>
       <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
-        <Segmented options={LEVEL_OPTIONS} value={level} onChange={(v) => { setLevel(v as Level); setParent(null); }} />
-        {parent && <Tag closable onClose={() => setParent(null)}>Trong: {parent.name}</Tag>}
+        <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
       </Flex>
       {notes.length > 0 && (
         <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
@@ -138,17 +156,18 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
         size="small"
         rowKey="id"
         loading={loading}
+        rowSelection={selectable ? { fixed: true, selectedRowKeys: selected, onChange: (keys) => choose(keys as string[]) } : undefined}
         dataSource={filtered}
         pagination={{ defaultPageSize: 50, showSizeChanger: true }}
         scroll={{ x: 'max-content', y: `calc(100vh - ${440 + (notes.length ? 70 : 0) + (failed.length + stale.length ? 80 : 0)}px)` }}
         columns={[
           {
-            key: 'name', title: 'Tên', dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,
+            key: 'name', title: L.name, dataIndex: 'name', fixed: 'left', width: 320, ellipsis: true,
             sorter: (a, b) => a.name.localeCompare(b.name),
             render: (name: string, row) => (level === 'ad' ? <span title={name}>{name}</span> : <a title={name} onClick={() => drill(row)}>{name}</a>),
           },
           ...(level === 'account'
-            ? [{ key: 'owner', title: 'Người phụ trách', width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">Chưa gán</Typography.Text> }]
+            ? [{ key: 'owner', title: L.owner, width: 170, ellipsis: true, render: (_: unknown, row: ReportRow) => owners.get(row.id) ?? <Typography.Text type="secondary">{L.unassigned}</Typography.Text> }]
             : [statusColumn]),
           currencyColumn,
           ...(level === 'ad' ? [] : [countColumn]),
@@ -160,13 +179,14 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
               {totals.map((total) => (
                 <Table.Summary.Row key={total.id}>
                   {[
-                    <b key="name">Tổng {filtered.filter((r) => r.currency === total.currency).length} dòng{totals.length > 1 ? ` (${total.currency})` : ''}</b>,
+                    ...(selectable ? [null] : []),
+                    <b key="name">{L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
                     null, // trạng thái hoặc người phụ trách
                     <b key="currency">{total.currency}</b>,
                     ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),
                     ...metricColumns.map((c) => <b key={c.key}>{c.render!(total[c.key as keyof ReportRow], total, 0) as React.ReactNode}</b>),
                   ].map((cell, i) => (
-                    <Table.Summary.Cell key={i} index={i} align={i > 2 ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
+                    <Table.Summary.Cell key={i} index={i} align={i > 2 + (selectable ? 1 : 0) ? 'right' : 'left'}>{cell}</Table.Summary.Cell>
                   ))}
                 </Table.Summary.Row>
               ))}

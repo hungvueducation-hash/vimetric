@@ -1,6 +1,7 @@
 import { Tag, Tooltip } from 'antd';
 import type { TableColumnType } from 'antd';
 import type { ReportRow } from '../../src/report.ts';
+import { L } from './labels.ts';
 
 const num = (v: number | null, digits = 0) => (v === null ? '—' : v.toLocaleString('vi-VN', { maximumFractionDigits: digits }));
 export const money = (v: number | null, currency: string) => num(v, currency === 'VND' ? 0 : 2);
@@ -17,36 +18,36 @@ function column(key: Key, title: string, kind: 'money' | 'count' | 'percent', hi
 }
 
 export const metricColumns: TableColumnType<ReportRow>[] = [
-  column('spend', 'Chi phí', 'money', undefined, 130),
-  column('cpqc', '%CPQC', 'percent', 'Chi phí ÷ doanh thu Facebook ghi nhận', 90),
-  column('revenue', 'Doanh thu', 'money', 'Doanh thu mua hàng Facebook ghi nhận', 130),
-  column('orders', 'Đơn', 'count', 'Lượt mua hàng Facebook ghi nhận', 70),
-  column('close_rate', '%Chốt', 'percent', 'Đơn ÷ Mess', 85),
-  column('cost_per_order', 'Giá/Đơn', 'money', 'Chi phí ÷ đơn Facebook ghi nhận'),
-  column('aov', 'TB đơn', 'money', 'Doanh thu ÷ đơn: giá trị trung bình một đơn, số ước tính từ Facebook'),
-  column('mess', 'Mess', 'count', 'Lượt kết nối qua tin nhắn', 80),
-  column('cost_per_mess', 'Giá/Mess', 'money'),
-  column('mess_tt', 'Mess TT', 'count', 'Khách nhắn từ 2 tin', 90),
-  column('cost_per_mess_tt', 'Giá Mess TT', 'money', undefined, 120),
-  column('mess_tt_rate', '%Mess TT', 'percent', 'Mess TT ÷ Mess', 100),
-  column('impressions', 'Hiển thị', 'count'),
-  column('clicks', 'Lượt bấm', 'count'),
-  column('ctr', 'CTR', 'percent', 'Lượt bấm ÷ hiển thị', 80),
-  column('cpm', 'CPM', 'money', 'Chi phí cho 1.000 lượt hiển thị'),
-  column('hook_rate', 'Hook', 'percent', 'Xem video 3 giây ÷ hiển thị', 80),
-  column('hold_rate', 'Hold', 'percent', 'Xem hết hoặc ít nhất 15 giây ÷ hiển thị', 80),
+  column('spend', L.metric.spend, 'money', undefined, 130),
+  column('cpqc', L.metric.cpqc, 'percent', 'Chi phí ÷ doanh thu Facebook ghi nhận', 110),
+  column('revenue', L.metric.revenue, 'money', 'Doanh thu mua hàng Facebook ghi nhận', 130),
+  column('orders', L.metric.orders, 'count', 'Lượt mua hàng Facebook ghi nhận', 70),
+  column('close_rate', L.metric.close_rate, 'percent', 'Đơn ÷ Mess', 85),
+  column('cost_per_order', L.metric.cost_per_order, 'money', 'Chi phí ÷ đơn Facebook ghi nhận'),
+  column('aov', L.metric.aov, 'money', 'Doanh thu ÷ đơn: giá trị trung bình một đơn, số ước tính từ Facebook'),
+  column('mess', L.metric.mess, 'count', 'Lượt kết nối qua tin nhắn', 80),
+  column('cost_per_mess', L.metric.cost_per_mess, 'money'),
+  column('mess_tt', L.metric.mess_tt, 'count', 'Khách nhắn từ 2 tin', 90),
+  column('cost_per_mess_tt', L.metric.cost_per_mess_tt, 'money', undefined, 120),
+  column('mess_tt_rate', L.metric.mess_tt_rate, 'percent', 'Mess TT ÷ Mess', 100),
+  column('impressions', L.metric.impressions, 'count'),
+  column('clicks', L.metric.clicks, 'count'),
+  column('ctr', L.metric.ctr, 'percent', 'Lượt bấm ÷ hiển thị', 80),
+  column('cpm', L.metric.cpm, 'money', 'Chi phí cho 1.000 lượt hiển thị'),
+  column('hook_rate', L.metric.hook_rate, 'percent', 'Xem video 3 giây ÷ hiển thị', 80),
+  column('hold_rate', L.metric.hold_rate, 'percent', 'Xem hết hoặc ít nhất 15 giây ÷ hiển thị', 80),
 ];
 
 export const currencyColumn: TableColumnType<ReportRow> = {
-  key: 'currency', title: <Tooltip title="Loại tiền của tài khoản quảng cáo. Số tiền khác loại không bao giờ được cộng chung.">Tiền</Tooltip>,
+  key: 'currency', title: <Tooltip title="Loại tiền của tài khoản quảng cáo. Số tiền khác loại không bao giờ được cộng chung.">{L.currency}</Tooltip>,
   width: 70, dataIndex: 'currency', sorter: (a, b) => a.currency.localeCompare(b.currency),
 };
 
 export const countColumn: TableColumnType<ReportRow> = {
-  key: 'adCount', title: 'Số QC', width: 80, align: 'right', dataIndex: 'adCount', sorter: sortBy('adCount'),
+  key: 'adCount', title: L.adCount, width: 80, align: 'right', dataIndex: 'adCount', sorter: sortBy('adCount'),
 };
 
 export const statusColumn: TableColumnType<ReportRow> = {
-  key: 'status', title: 'Trạng thái', width: 100, dataIndex: 'status',
-  render: (v: string) => (v ? <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v === 'ACTIVE' ? 'Bật' : 'Tắt'}</Tag> : null),
+  key: 'status', title: L.status, width: 100, dataIndex: 'status',
+  render: (v: string) => (v ? <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v === 'ACTIVE' ? L.statusOn : L.statusOff}</Tag> : null),
 };

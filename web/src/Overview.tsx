@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Report, ReportRow } from '../../src/report.ts';
 import { ApiError, getJson } from './api.ts';
 import { money } from './columns.tsx';
+import { L } from './labels.ts';
 
 const pct = (v: number | null) => (v === null ? '—' : `${v.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`);
 const count = (v: number | null) => (v === null ? '—' : v.toLocaleString('vi-VN'));
@@ -25,16 +26,16 @@ export function Overview({ accountIds, since, until, reload, onExpired }: { acco
       {error && <Alert type="error" message={error} style={{ marginBottom: 8 }} />}
       {totals.length === 0 && !error && <Typography.Text type="secondary">Không có số trong kỳ này.</Typography.Text>}
       {totals.map((t) => (
-        <Card key={t.currency} size="small" style={{ marginBottom: 8 }} title={`Tổng quan (${t.currency})`}>
+        <Card key={t.currency} size="small" style={{ marginBottom: 8 }} title={L.overview(t.currency)}>
           <Flex gap={32} wrap>
-            <Statistic title="Chi phí" value={money(t.spend, t.currency)} />
-            <Statistic title="%CPQC" value={pct(t.cpqc)} />
-            <Statistic title="Mess" value={count(t.mess)} />
-            <Statistic title="Giá/Mess" value={money(t.cost_per_mess, t.currency)} />
-            <Statistic title={<>Doanh số <Tag>ước tính</Tag></>} value={money(t.revenue, t.currency)} />
-            <Statistic title={<>Số đơn <Tag>ước tính</Tag></>} value={count(t.orders)} />
-            <Statistic title={<>Giá/Đơn <Tag>ước tính</Tag></>} value={money(t.cost_per_order, t.currency)} />
-            <Statistic title={<>TB đơn <Tag>ước tính</Tag></>} value={money(t.aov, t.currency)} />
+            <Statistic title={L.metric.spend} value={money(t.spend, t.currency)} />
+            <Statistic title={L.metric.cpqc} value={pct(t.cpqc)} />
+            <Statistic title={L.metric.mess} value={count(t.mess)} />
+            <Statistic title={L.metric.cost_per_mess} value={money(t.cost_per_mess, t.currency)} />
+            <Statistic title={<>{L.metric.revenue} <Tag>{L.estimated}</Tag></>} value={money(t.revenue, t.currency)} />
+            <Statistic title={<>{L.metric.orders} <Tag>{L.estimated}</Tag></>} value={count(t.orders)} />
+            <Statistic title={<>{L.metric.cost_per_order} <Tag>{L.estimated}</Tag></>} value={money(t.cost_per_order, t.currency)} />
+            <Statistic title={<>{L.metric.aov} <Tag>{L.estimated}</Tag></>} value={money(t.aov, t.currency)} />
           </Flex>
         </Card>
       ))}
