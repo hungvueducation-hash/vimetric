@@ -2,7 +2,7 @@
 
 Dashboard báo cáo kinh doanh cho người chạy quảng cáo Facebook: gom số liệu của nhiều tài khoản về một màn hình, xem theo ngày, tuần, tháng và so với kỳ trước. App báo quảng cáo **cần tắt** theo ngưỡng của từng người, rồi theo dõi tiếp để báo **nên bật lại** khi đơn về muộn. Người dùng tự quyết định tắt hay bật; app chỉ đọc dữ liệu.
 
-**Trạng thái (21/12):** đang dựng bản đầu. Hiện có bảng số liệu theo 4 cấp và đăng nhập (nhánh `feat/login`); chưa có cảnh báo. Chạy trên máy cá nhân, sẽ đưa lên Hostinger. Bản đầu chỉ dùng dữ liệu Facebook và luật cố định; Odoo, Pancake và AI làm sau.
+**Trạng thái (22/12):** đang dựng bản đầu. Đã có đăng nhập 2 vai, bảng số liệu 4 cấp quy đổi VND, nhãn Verdict, phễu có ngưỡng và đề xuất ngưỡng, Settings (ngưỡng, tỷ giá). Chưa có cảnh báo chủ động. Chạy trên máy cá nhân, sẽ đưa lên Hostinger. Bản đầu chỉ dùng dữ liệu Facebook; Odoo, Pancake và AI làm sau.
 
 ## Tài liệu
 

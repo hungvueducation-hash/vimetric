@@ -9,7 +9,7 @@ Dashboard báo cáo kinh doanh cho quảng cáo Facebook (chỉ số theo kỳ, 
 - Báo quảng cáo **cần tắt**.
 - Theo dõi tiếp quảng cáo đã tắt và báo **nên bật lại** khi đơn về muộn.
 
-**Giai đoạn hiện tại (20/12):** chỉ hiện dữ liệu, chưa cảnh báo hay gợi ý gì. Cảnh báo làm sau, dùng quy tắc (rule), chưa dùng AI. Người dùng tự quyết định tắt hay bật.
+**Giai đoạn hiện tại (22/12):** hiện số liệu, nhãn Verdict theo quy tắc (rule, `rules.ts`) và phễu có ngưỡng; chưa có cảnh báo chủ động, chưa dùng AI. Người dùng tự quyết định tắt hay bật.
 
 ## Tech stack (bộ công nghệ)
 
@@ -29,7 +29,7 @@ Gói Business Web Hosting, hạn đến 17/03/2027. Đã có vài app Node.js kh
 |---|---|
 | Cron job | **Có.** Trang Cron Jobs của app Node có kiểu "Node.js" (lệnh dạng `node --env-file=<.env> <file>`), nên cron chạy được lệnh Node và đọc được `.env` |
 | Bản Node của cron và app | **Node 22.x** (chưa biết bản nhỏ). Chưa thấy cách chọn Node 24; không cần, vì Vimetric đã thử chạy được trên Node 22 (xem bên dưới) |
-| Cron chạy mỗi giờ được không | Chưa biết (chưa xem hết danh sách chọn giờ) |
+| Cron chạy mỗi giờ được không | Có (chọn được mỗi giờ, 21/12); chưa chạy thử thành công |
 | SSH | Có (đang bật) |
 | Cài better-sqlite3 | Chưa kiểm tra cho Vimetric. Một app khác trên cùng gói từng chạy `better-sqlite3` trên Node 22 |
 | Thư mục ghi được ngoài app để đặt DB | Chưa kiểm tra |
@@ -67,7 +67,7 @@ flowchart LR
     WEB <-->|/api| API
 ```
 
-Trang web chỉ đọc database, nên người xem không làm tốn hạn ngạch Facebook. `rules.ts` (quy tắc cảnh báo) đã viết nhưng chưa được gọi.
+Trang web chỉ đọc database, nên người xem không làm tốn hạn ngạch Facebook. `rules.ts` gán nhãn Verdict cho quảng cáo theo ngưỡng của người xem; `funnel.ts` tính phễu; `suggest.ts` đề xuất ngưỡng.
 
 ## Luồng một lần lấy số
 
@@ -107,7 +107,7 @@ Khoảng ngày lấy: 7 ngày tính lùi từ lần thành công gần nhất (m
 - Chỉ lấy các tài khoản đã cấu hình.
 - Ghim phiên bản Graph API và tự giảm tốc theo mức hạn ngạch đã dùng.
 
-## Đăng nhập (US-20, nhánh `feat/login`)
+## Đăng nhập (US-20)
 
 - **Hai vai:** quản lý (`manager`) và marketer. Không có tự đăng ký; quản lý đầu tiên tạo bằng lệnh `npm run user -- create-manager <email>` (mật khẩu nhập trong terminal, không hiện ra, không nhận qua tham số dòng lệnh). Quên mật khẩu thì quản lý đặt lại; quản lý duy nhất quên thì dùng `npm run user -- reset-password <email>`.
 - **Mật khẩu:** băm bằng scrypt có sẵn trong Node (không thêm thư viện), tối thiểu 8 ký tự. Sai email và sai mật khẩu cho cùng một thông báo.

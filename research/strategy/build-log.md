@@ -1,7 +1,7 @@
 <!-- md-style -->
 # Nhật ký xây dựng và vấn đề còn mở
 
-> Hiện tại chỉ hiện dữ liệu thô: **chưa cảnh báo, chưa gợi ý, không can thiệp quảng cáo**.
+> Hiện có bảng số liệu, nhãn Verdict, phễu và Settings. **Không can thiệp quảng cáo**; chưa có cảnh báo chủ động (US-09, US-22).
 
 ## Đã chốt
 
@@ -28,7 +28,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 
 ## 20/12/2026: bản Ads Manager đầu tiên
 
-Đã có: lấy số theo ngày, 4 cấp xem, cột gợi ý (đã gỡ cùng ngày theo yêu cầu), chạy ở `http://localhost:3132`. Quy tắc nằm ở `src/rules.ts`, chưa được gọi ở đâu.
+Đã có: lấy số theo ngày, 4 cấp xem, chạy ở `http://localhost:3132`.
 
 Đã đo trên 1 tài khoản (VND):
 
@@ -61,9 +61,9 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - TKQC, chiến dịch, nhóm, quảng cáo không chi tiêu trong kỳ thì không hiện (Hùng chốt).
 - Tên cấp và tên cột trên giao diện dùng tiếng Anh (Ad Account, Campaign, Ad Set, Ad, Spend, ...), gom ở `web/src/labels.ts`; dịch sang tiếng Việt sau (Hùng chốt 22/12).
 - Bảng kéo giãn được chiều cao (tay kéo góc dưới phải, `web/src/ResizableBox.tsx`); mặc định vừa phần màn hình còn lại, chiều cao đã kéo lưu trong trình duyệt (`localStorage`).
-- US-26 phần 2: từ hai loại tiền trở lên mà đủ tỷ giá thì thêm tổng quy đổi VND ở đầu (kèm tổng gốc); thiếu tỷ giá thì không đoán, chỉ cảnh báo. Xếp hạng theo chi phí quy đổi. Tỷ giá chưa có lịch sử (đổi tỷ giá thì số quá khứ đổi theo).
+- US-26 phần 2: từ hai loại tiền trở lên mà đủ tỷ giá thì thêm tổng quy đổi VND ở đầu (kèm tổng gốc); thiếu tỷ giá thì không đoán, chỉ cảnh báo. Xếp hạng theo chi phí quy đổi.
 - US-36: thiết lập ba lớp (hệ thống → nhóm → cá nhân) làm nền trước ngưỡng và tỷ giá; `PUT /api/settings` là đường ghi đầu tiên của app. Khoá mới chỉ cần khai báo trong `src/settings.ts`.
-- US-05b (22/12): thêm khoá `funnel.cutPoint` (chỉ nhóm, ô chọn) và `thresholdsFor`/`cutPointFor` để US-04, US-05a, US-06b dùng; chưa nối vào báo cáo.
+- US-05b (22/12): thêm khoá `funnel.cutPoint` (chỉ nhóm, ô chọn) và `thresholdsFor`/`cutPointFor` để US-04, US-05a, US-06b dùng.
 - US-05a và US-04 (22/12): nhãn cấp quảng cáo dùng ngưỡng của người xem; xét trên toàn bộ số đã lấy (không theo khoảng ngày), nên nhãn không đổi khi đổi bộ lọc ngày.
 - Tên cột (22/12, Hùng yêu cầu): tiêu đề cột theo đúng trường Facebook Marketing API (`spend`, `actions.omni_purchase`, `action_values.omni_purchase`, `cost_per_action_type.…`, `ctr`, `cpm`, `effective_status`, `account_currency`); cột tự tính ghi công thức bằng các trường đó; Verdict, Owner, Ads là cột riêng của Vimetric nên giữ tên. Cần dịch sang tiếng Việt sau thì chỉ nhãn hiển thị đổi, không đổi tên trường. Nguồn: `web/src/labels.ts` (`L.metric`).
 - Overview (22/12): một thẻ VND duy nhất, bỏ thẻ theo loại tiền; thiếu tỷ giá thì cảnh báo thay vì thẻ.
@@ -79,14 +79,14 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 
 | # | Vấn đề | Chi tiết | Khi nào cần |
 |---|---|---|---|
-| 1 | Quy tắc cảnh báo xét theo khoảng nào | Thử ngày 20/12: cả 7/7 quảng cáo đang bật vượt 50% nếu tính từ lúc chạy, dù có cái đạt 47% trong tháng 12 | Khi làm cảnh báo |
-| 2 | Chưa có đăng nhập. Server chỉ nghe ở 127.0.0.1 và chặn mọi Host khác, nên chưa chạy được trên Hostinger | App chỉ mở được trên máy Hùng | Trước khi đưa người khác dùng |
+| 1 | Nhãn Verdict xét theo toàn bộ số từ lúc chạy, không theo khoảng ngày đang lọc | Thử ngày 20/12: cả 7/7 quảng cáo đang bật vượt 50% nếu tính từ lúc chạy, dù có cái đạt 47% trong tháng 12 | Khi làm cảnh báo (US-09) |
+| 2 | Server chỉ nghe ở 127.0.0.1 và chặn mọi Host khác, nên chưa chạy được trên Hostinger (chờ HTTPS) | App chỉ mở được trên máy Hùng | Trước khi đưa người khác dùng |
 
 ## Còn thiếu
 
 - ✅ Lấy số định kỳ trên máy cá nhân (20/12): Task Scheduler, mỗi giờ 7 ngày và 02:30 lấy 30 ngày, nhật ký ở `data/sync.log`. Chỉ chạy khi máy bật và đã đăng nhập. Cron trên hosting chưa làm.
 - ✅ Đối chiếu tay với Ads Manager (Hùng, 20/12): tài khoản mẫu, số chính xác. Lỗi quy đổi tiền tệ ở một số tài khoản khác vẫn còn.
-- ⬜ Đăng nhập, ngưỡng riêng từng người, ghi "đã tắt hay bỏ qua".
+- ⬜ Ghi "đã tắt hay bỏ qua" cho từng quảng cáo.
 - ⬜ Ảnh quảng cáo, tần suất, tiếp cận.
 - ⬜ Triển khai thử và kiểm tra file database không bị mất.
 

@@ -15,6 +15,8 @@ erDiagram
     ads ||--o{ snapshots : "ảnh chụp"
     users ||--o{ sessions : "phiên đăng nhập"
     users ||--o{ tracked_accounts : "phụ trách"
+    users ||--o{ settings : "đặt"
+    users ||--o{ fx_rates : "đặt"
 
     tracked_accounts { text id PK
                        integer enabled
@@ -53,7 +55,8 @@ erDiagram
             real orders
             real video_3s
             real thruplay
-            real revenue }
+            real revenue
+            text extra }
     runs { integer id PK
            text account_id FK
            text fetched_at }
@@ -68,6 +71,15 @@ erDiagram
             text password_hash
             text role
             text created_at }
+    settings { text key PK
+               text layer PK
+               integer user_id PK
+               real value
+               integer updated_by FK }
+    fx_rates { text currency PK
+               text valid_from PK
+               real rate
+               integer set_by FK }
     sessions { text token_hash PK
                integer user_id FK
                text created_at
@@ -80,6 +92,8 @@ erDiagram
 - `daily` là nguồn số chính. Lấy lại một khoảng ngày thì thay số cũ của khoảng đó.
 - `snapshots` là số cộng dồn, không ghi đè. Chỉ thêm dòng khi số hoặc trạng thái khác lần trước; số ở một thời điểm là dòng gần nhất trước thời điểm đó.
 - `tracked_accounts` là danh sách tài khoản cần lấy. Khoảng ngày cần lấy tính lùi từ lần thành công gần nhất, nên gián đoạn không để lại lỗ hổng.
+- `daily.extra`: JSON các số cộng được khác của Facebook, khoá theo đúng tên trường Facebook (`actions.<loại>`, `action_values.<loại>`, `outbound_clicks`, `video_*`...). Thiếu khoá nghĩa là Facebook không trả trường đó (khác 0). Không lưu số không cộng được (reach, frequency, unique_*, xếp hạng).
+- `settings`: ngưỡng và cấu hình theo ba lớp (hệ thống trong code, nhóm với `user_id` 0, cá nhân). Chỉ lưu lớp nhóm và cá nhân. `fx_rates`: tỷ giá về VND có ngày hiệu lực, mỗi ngày quy đổi theo tỷ giá đang hiệu lực hôm đó.
 - `revenue` để trống (NULL) khi Facebook không ghi doanh thu, khác với 0.
 - Ngày tính theo múi giờ của tài khoản quảng cáo.
 - `users`: email lưu chữ thường, không trùng. `role` chỉ là `manager` (quản lý) hoặc `marketer`. Mật khẩu lưu dạng băm scrypt (`scrypt:N:r:p:muối:băm`), không bao giờ lưu mật khẩu thô.
