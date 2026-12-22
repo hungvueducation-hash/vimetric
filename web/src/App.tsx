@@ -2,7 +2,7 @@ import { Alert, Button, Flex, Input, Segmented, Select, Table, Tag, Tooltip, Typ
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { User } from '../../src/auth.ts';
-import { totalsConverted, type Level, type Report, type ReportRow } from '../../src/report.ts';
+import { missingCurrencies, toVnd, vndTotal, type Level, type Report, type ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
@@ -65,14 +65,17 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     if (level !== 'account' && selAccounts.length) return selAccounts.includes(r.accountId);
     return true;
   };
-  const filtered = report.rows.filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase()) && scope(r));
+  const filtered = report.rows.map(toVnd).filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase()) && scope(r));
   const selectable = level !== 'ad';
   const chooseAccounts = (ids: string[]) => { setSelAccounts(ids); setSelCampaigns([]); setSelAdsets([]); };
   const chooseCampaigns = (ids: string[]) => { setSelCampaigns(ids); setSelAdsets([]); };
   const selected = { account: selAccounts, campaign: selCampaigns, adset: selAdsets, ad: [] as string[] }[level];
   const choose = { account: chooseAccounts, campaign: chooseCampaigns, adset: setSelAdsets, ad: () => {} }[level];
-  // Tổng tính lại từ các dòng đang hiện, mỗi loại tiền một dòng (không cộng chéo tiền khác loại).
-  const { totals, missing } = totalsConverted(filtered);
+  // Tổng tính lại từ các dòng đang hiện: một dòng duy nhất quy đổi VND (Hùng, 22/12). Thiếu tỷ giá thì không có dòng tổng, chỉ cảnh báo.
+  const grandTotal = vndTotal(filtered);
+  const totals = grandTotal ? [grandTotal] : [];
+  const missing = missingCurrencies(filtered);
+  const hasOtherCurrency = filtered.some((r) => (r.originalCurrency ?? r.currency) !== 'VND');
   const owners = new Map(accounts.map((a) => [a.id, a.owner]));
   const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
@@ -189,9 +192,9 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                     <Table.Summary.Row key={total.id}>
                       {[
                         ...(selectable ? [null] : []),
-                        <b key="name">{total.converted
-                      ? <Tooltip title={L.ratesNote}>{L.total(filtered.length, total.currency, true)}</Tooltip>
-                      : L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
+                        <b key="name">{hasOtherCurrency
+                      ? <Tooltip title={L.ratesNote}>{L.total(filtered.length, 'VND', true)}</Tooltip>
+                      : L.total(filtered.length, 'VND')}</b>,
                         null, // trạng thái hoặc người phụ trách
                         ...(level === 'ad' ? [null] : []), // nhãn
                         <b key="currency">{total.currency}</b>,

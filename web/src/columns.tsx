@@ -40,8 +40,9 @@ export const metricColumns: TableColumnType<ReportRow>[] = [
 ];
 
 export const currencyColumn: TableColumnType<ReportRow> = {
-  key: 'currency', title: <Tooltip title="Loại tiền của tài khoản quảng cáo. Số tiền khác loại không bao giờ được cộng chung.">{L.currency}</Tooltip>,
-  width: 70, dataIndex: 'currency', sorter: (a, b) => a.currency.localeCompare(b.currency),
+  key: 'currency', title: <Tooltip title="Loại tiền gốc của tài khoản quảng cáo. Các cột tiền trong bảng đã quy đổi VND theo tỷ giá (xem Settings); chưa có tỷ giá thì giữ số gốc.">{L.currency}</Tooltip>,
+  width: 70, dataIndex: 'currency', render: (_: unknown, r: ReportRow) => r.originalCurrency ?? r.currency,
+  sorter: (a, b) => (a.originalCurrency ?? a.currency).localeCompare(b.originalCurrency ?? b.currency),
 };
 
 export const countColumn: TableColumnType<ReportRow> = {

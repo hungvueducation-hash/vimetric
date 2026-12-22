@@ -10,6 +10,8 @@ export type ReportRow = Metrics &
     id: string; name: string; currency: string; status: string;
     accountId: string; campaignId: string | null; adsetId: string | null;
     adCount: number;
+    /** Chỉ có ở dòng đã quy đổi để hiển thị (`toVnd`): loại tiền gốc của tài khoản. */
+    originalCurrency?: string;
     /**
      * Chi phí và doanh thu quy đổi về VND, từng ngày theo tỷ giá có hiệu lực vào ngày đó (US-26). VND thì bằng số gốc.
      * null khi loại tiền của dòng chưa có tỷ giá nào (không đoán). `revenueVnd` null còn khi Facebook không ghi doanh thu.
@@ -172,6 +174,16 @@ export function vndTotal(rows: ReportRow[]): ReportRow | null {
     { ...rows[0], ...emptyMetrics(), currency: 'VND', id: 'total-VND-converted', name: 'Total', status: '', adCount: 0, spendVnd: null, revenueVnd: null, converted: true } as ReportRow,
   );
   return Object.assign(total, ratios(total), { spendVnd: total.spend, revenueVnd: total.revenue });
+}
+
+/**
+ * Dòng hiển thị mặc định quy đổi VND (Hùng, 22/12): chi phí, doanh thu và mọi chỉ số tiền suy ra từ chúng (chi phí mỗi đơn, mỗi tin nhắn, CPM...)
+ * tính lại bằng VND. Chưa quy đổi được (thiếu tỷ giá) thì giữ nguyên số gốc và loại tiền gốc, không đoán.
+ */
+export function toVnd(row: ReportRow): ReportRow {
+  if (row.currency === 'VND' || row.spendVnd === null) return row;
+  const m = { ...row, spend: row.spendVnd, revenue: row.revenueVnd };
+  return { ...m, ...ratios(m), currency: 'VND', originalCurrency: row.currency };
 }
 
 /** Các loại tiền (khác VND) của những dòng chưa quy đổi được vì thiếu tỷ giá. */

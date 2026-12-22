@@ -4,7 +4,7 @@ import type { AdInfo } from '../src/connectors/facebook.ts';
 import { openDb, saveAccount, type AccountData, type DayRow } from '../src/db.ts';
 import { emptyMetrics, ratios } from '../src/metrics.ts';
 import type { FxHistory } from '../src/fx.ts';
-import { buildReport, missingCurrencies, totalsByCurrency, totalsConverted, vndTotal } from '../src/report.ts';
+import { buildReport, missingCurrencies, totalsByCurrency, toVnd, totalsConverted, vndTotal } from '../src/report.ts';
 
 const at = '2026-12-10T05:00:00Z';
 const query = { since: '2026-12-01', until: '2026-12-10' } as const;
@@ -178,4 +178,19 @@ test('Overview: một dòng tổng duy nhất quy đổi VND, kể cả khi ch�
   assert.equal(vndTotal(noRate), null);
   assert.deepEqual(missingCurrencies(noRate), ['USD']);
   assert.equal(vndTotal([]), null);
+});
+
+test('toVnd: dòng hiển thị quy đổi VND, tính lại chỉ số tiền; thiếu tỷ giá thì giữ số gốc', () => {
+  const db = setup();
+  const usd = buildReport(db, { ...query, level: 'account', accountIds: ['2'], fx: FX }).rows[0];
+  const v = toVnd(usd);
+  assert.deepEqual([v.currency, v.originalCurrency, v.spend, v.revenue], ['VND', 'USD', 2_500_000, 6_250_000]);
+  assert.equal(v.cpqc, usd.cpqc, '%CPQC không đổi khi đổi đơn vị');
+  assert.equal(v.cost_per_order, 2_500_000, '1 đơn');
+  assert.equal(v.aov, 6_250_000);
+  const vnd = buildReport(db, { ...query, level: 'account', accountIds: ['1'] }).rows[0];
+  assert.equal(toVnd(vnd), vnd, 'VND giữ nguyên');
+  const noRate = buildReport(db, { ...query, level: 'account', accountIds: ['2'] }).rows[0];
+  assert.deepEqual([toVnd(noRate).currency, toVnd(noRate).spend], ['USD', 100]);
+  assert.equal(vndTotal([toVnd(usd)])?.spend, 2_500_000, 'tổng dựa trên dòng đã quy đổi vẫn đúng');
 });
