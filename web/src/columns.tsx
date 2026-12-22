@@ -18,7 +18,8 @@ function column(key: Key, title: string, kind: 'money' | 'count' | 'percent', hi
 }
 
 export const metricColumns: TableColumnType<ReportRow>[] = [
-  column('spend', L.metric.spend, 'money', undefined, 130),
+  // Chi phí xếp theo số đã quy đổi VND (nếu có tỷ giá), để các loại tiền xếp hạng chung được.
+  { ...column('spend', L.metric.spend, 'money', undefined, 130), sorter: (a, b) => (a.spendVnd ?? a.spend) - (b.spendVnd ?? b.spend) },
   column('cpqc', L.metric.cpqc, 'percent', 'Chi phí ÷ doanh thu Facebook ghi nhận', 110),
   column('revenue', L.metric.revenue, 'money', 'Doanh thu mua hàng Facebook ghi nhận', 130),
   column('orders', L.metric.orders, 'count', 'Lượt mua hàng Facebook ghi nhận', 70),

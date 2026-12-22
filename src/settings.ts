@@ -37,7 +37,7 @@ const KNOWN_CURRENCIES = ['USD', 'THB'];
 export function definition(key: string): Definition | null {
   const base = BASE.find((d) => d.key === key);
   if (base) return base;
-  if (FX_KEY.test(key)) return { key, kind: 'number', min: 0.000001, max: 1_000_000_000, unit: 'VND', default: null, personal: false, used: false };
+  if (FX_KEY.test(key)) return { key, kind: 'number', min: 0.000001, max: 1_000_000_000, unit: 'VND', default: null, personal: false, used: true };
   return null;
 }
 
@@ -125,4 +125,10 @@ export function setSetting(db: Database.Database, user: User, input: { key: stri
     `INSERT INTO settings (key, layer, user_id, value, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT (key, layer, user_id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
   ).run(input.key, input.layer, userId, v, now.toISOString(), user.id);
+}
+
+/** Tỷ giá về VND của nhóm, cho báo cáo (US-26). Chỉ lớp nhóm vì tỷ giá không đặt riêng từng người. */
+export function fxRates(db: Database.Database): Record<string, number> {
+  const rows = db.prepare("SELECT key, value FROM settings WHERE layer = 'group' AND key LIKE 'fx.%'").all() as { key: string; value: number }[];
+  return Object.fromEntries(rows.filter((r) => FX_KEY.test(r.key)).map((r) => [r.key.slice(3), r.value]));
 }

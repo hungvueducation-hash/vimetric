@@ -15,8 +15,12 @@ export const L = {
   unassigned: 'Unassigned',
   currency: 'Currency',
   adCount: 'Ads',
-  total: (n: number, currency?: string) => `Total ${n} rows${currency ? ` (${currency})` : ''}`,
-  overview: (currency: string) => `Overview (${currency})`,
+  converted: 'Converted',
+  total: (n: number, currency?: string, converted?: boolean) => `Total ${n} rows${currency ? ` (${currency}${converted ? ', converted' : ''})` : ''}`,
+  overview: (currency: string, converted?: boolean) => `Overview (${currency}${converted ? ', converted' : ''})`,
+  missingRates: (currencies: string[]) => `No exchange rate for ${currencies.join(', ')}, so amounts are not converted to VND and each currency is totaled separately. A manager can set the rate in Settings.`,
+  /** Chú thích tỷ giá đã dùng, ví dụ "Converted to VND at USD 25,000". */
+  ratesNote: (rates: [string, number][]) => `Converted to VND at ${rates.map(([c, r]) => `${c} ${r.toLocaleString('vi-VN')}`).join(', ')}`,
   estimated: 'Estimated',
   settings: {
     title: 'Settings',

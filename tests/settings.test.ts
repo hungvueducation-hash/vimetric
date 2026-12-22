@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createHandler } from '../src/app.ts';
 import { createUser, type User } from '../src/auth.ts';
 import { openDb } from '../src/db.ts';
-import { effective, listSettings, setSetting, SettingError } from '../src/settings.ts';
+import { effective, fxRates, listSettings, setSetting, SettingError } from '../src/settings.ts';
 
 const NOW = new Date('2026-12-22T03:00:00Z');
 const PASSWORD = 'mat-khau-dai-du';
@@ -151,6 +151,32 @@ test('API: giá trị sai bị 400, thiếu trường bị 400, không phải JS
     assert.equal((await s.putApi(manager, { key: 'threshold.cpqcPercent', layer: 'group', value: 40 }, { 'Content-Type': 'text/plain' })).status, 415);
     const cleared = await s.putApi(manager, { key: 'threshold.cpqcPercent', layer: 'group', value: null });
     assert.equal(cleared.status, 200, 'value null là xoá, đưa về mặc định');
+  } finally {
+    s.close();
+  }
+});
+
+test('fxRates: chỉ lấy tỷ giá lớp nhóm đã nhập, bỏ qua ngưỡng', () => {
+  const { db, manager } = setup();
+  assert.deepEqual(fxRates(db), {});
+  put(db, manager, 'fx.USD', 'group', 25_000);
+  put(db, manager, 'fx.THB', 'group', 720.5);
+  put(db, manager, 'threshold.minDays', 'group', 5);
+  assert.deepEqual(fxRates(db), { USD: 25_000, THB: 720.5 });
+  put(db, manager, 'fx.USD', 'group', null);
+  assert.deepEqual(fxRates(db), { THB: 720.5 });
+});
+
+test('API: quản lý nhập tỷ giá thì báo cáo trả tỷ giá về, và marketer cũng thấy tổng quy đổi (tỷ giá là của cả nhóm)', async () => {
+  const s = await start();
+  try {
+    const manager = await s.login('quanly@example.com');
+    const anna = await s.login('anna@example.com');
+    const url = s.base + '/api/report?level=account&since=2026-12-01&until=2026-12-10';
+    assert.deepEqual((await (await fetch(url, { headers: { Cookie: anna } })).json()).rates, {});
+    assert.equal((await s.putApi(anna, { key: 'fx.USD', layer: 'group', value: 25_000 })).status, 403, 'marketer không nhập được tỷ giá');
+    assert.equal((await s.putApi(manager, { key: 'fx.USD', layer: 'group', value: 25_000 })).status, 200);
+    assert.deepEqual((await (await fetch(url, { headers: { Cookie: anna } })).json()).rates, { USD: 25_000 });
   } finally {
     s.close();
   }

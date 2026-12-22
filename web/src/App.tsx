@@ -1,8 +1,8 @@
-import { Alert, Button, Flex, Input, Segmented, Select, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Flex, Input, Segmented, Select, Table, Tag, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import type { User } from '../../src/auth.ts';
-import { totalsByCurrency, type Level, type Report, type ReportRow } from '../../src/report.ts';
+import { totalsWithRates, type Level, type Report, type ReportRow } from '../../src/report.ts';
 import { today, vietnamDayNote } from '../../src/dates.ts';
 import { freshness, STALE_AFTER_HOURS, type Problem } from '../../src/freshness.ts';
 import { ApiError, getJson } from './api.ts';
@@ -31,7 +31,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [selAccounts, setSelAccounts] = useState<string[]>([]);
   const [selCampaigns, setSelCampaigns] = useState<string[]>([]);
   const [selAdsets, setSelAdsets] = useState<string[]>([]);
-  const [report, setReport] = useState<Report>({ rows: [], totals: [] });
+  const [report, setReport] = useState<Report>({ rows: [], totals: [], rates: {} });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
@@ -53,7 +53,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     setLoading(true);
     getJson<Report>(`/api/report?${new URLSearchParams({ level, since, until, account: accountIds.join(',') })}`)
       .then((r) => !stale && (setReport(r), setError('')))
-      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [] }), setError(e.message))))
+      .catch((e) => !stale && (e instanceof ApiError && e.status === 401 ? onExpired() : (setReport({ rows: [], totals: [], rates: {} }), setError(e.message))))
       .finally(() => !stale && setLoading(false));
     return () => { stale = true; };
   }, [level, since, until, accountIds, reload]);
@@ -72,7 +72,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const selected = { account: selAccounts, campaign: selCampaigns, adset: selAdsets, ad: [] as string[] }[level];
   const choose = { account: chooseAccounts, campaign: chooseCampaigns, adset: setSelAdsets, ad: () => {} }[level];
   // Tổng tính lại từ các dòng đang hiện, mỗi loại tiền một dòng (không cộng chéo tiền khác loại).
-  const totals = totalsByCurrency(filtered);
+  const { totals, missing } = totalsWithRates(filtered, report.rates);
+  const usedRates = Object.entries(report.rates).filter(([c]) => filtered.some((r) => r.currency === c));
   const owners = new Map(accounts.map((a) => [a.id, a.owner]));
   const { fetchedAt: fetched, failed, stale } = freshness(accounts.filter((a) => !accountIds.length || accountIds.includes(a.id)), new Date());
   const outdated = failed.length > 0 || stale.length > 0;
@@ -156,6 +157,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           description={stale.slice(0, 5).map((p) => <div key={p.id}>{p.name}: {lastSuccess(p)}</div>)}
         />
       )}
+      {missing.length > 0 && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={L.missingRates(missing)} />}
       {error && <Alert type="error" message={error} style={{ marginBottom: 12 }} />}
       <ResizableBox fit={`${notes.length}-${failed.length}-${stale.length}-${!!error}`}>
         {(height) => (
@@ -187,7 +189,9 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
                     <Table.Summary.Row key={total.id}>
                       {[
                         ...(selectable ? [null] : []),
-                        <b key="name">{L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
+                        <b key="name">{total.converted
+                      ? <Tooltip title={L.ratesNote(usedRates)}>{L.total(filtered.length, total.currency, true)}</Tooltip>
+                      : L.total(filtered.filter((r) => r.currency === total.currency).length, totals.length > 1 ? total.currency : undefined)}</b>,
                         null, // trạng thái hoặc người phụ trách
                         <b key="currency">{total.currency}</b>,
                         ...(level === 'ad' ? [] : [<b key="count">{total.adCount}</b>]),

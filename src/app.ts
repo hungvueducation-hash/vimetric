@@ -5,7 +5,7 @@ import type Database from 'better-sqlite3';
 import { login, logout, normalizeEmail, SESSION_IDLE_DAYS, sessionUser, type User } from './auth.ts';
 import { listAccounts } from './db.ts';
 import { buildReport, LEVELS, type Level } from './report.ts';
-import { listSettings, setSetting, SettingError, type Layer } from './settings.ts';
+import { fxRates, listSettings, setSetting, SettingError, type Layer } from './settings.ts';
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -136,7 +136,7 @@ export function createHandler(db: Database.Database, { dist, now = () => new Dat
           if (!LEVELS.includes(level as Level) || !DATE.test(since) || !DATE.test(until)) return send(400, { error: 'Tham số không hợp lệ' });
           const accountIds = (url.searchParams.get('account') ?? '').split(',').filter(Boolean);
           if (accountIds.length > MAX_ACCOUNTS || accountIds.some((id) => !/^\d+$/.test(id))) return send(400, { error: 'Tham số không hợp lệ' });
-          return send(200, buildReport(db, { level: level as Level, since, until, accountIds }));
+          return send(200, buildReport(db, { level: level as Level, since, until, accountIds, rates: fxRates(db) }));
         }
         return send(404, { error: 'Không tìm thấy' });
       }
