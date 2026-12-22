@@ -13,4 +13,5 @@
 - **Ai nói cần:** M1 (cả đội theo một quy trình chung); Hùng chốt 21/12
 - **Mức cần:** phải có
 - **Giai đoạn:** 1, phụ thuộc US-20 (đăng nhập hai vai)
+- **Nền chung:** nơi lưu và màn hình nhập giá trị là [US-36](us-36.md) (xong code nền 22/12); story này chỉ còn phần dùng các giá trị đó
 - **Ghi chú:** ba lớp ngưỡng: hệ thống → nhóm → cá nhân, lấy lớp cụ thể nhất đang có giá trị (xem US-05a). Điểm cắt mặc định là "khách trả lời lần 2"

@@ -10,6 +10,8 @@
 >
 > Cập nhật 21/12 (thêm US-24 đến US-33, Hùng duyệt phương án chia nhỏ US-26, US-27): US-25 làm trước 23/12; US-26 và US-27 chia hai phần, phần nhỏ trước 23/12, phần còn lại 24–26/12; xếp lại thứ tự làm và thứ tự cắt.
 
+> Cập nhật 22/12: thêm US-36 (màn hình thiết lập, nền cho ngưỡng và tỷ giá), làm trước US-26 phần 2, US-05b, US-05a và US-04, để các story đó chỉ còn phần dùng giá trị (Hùng đề xuất).
+
 **Giả định:** một người làm, có AI hỗ trợ code, làm cả cuối tuần, khoảng 6 giờ mỗi ngày. Ít giờ hơn thì cắt tiếp phạm vi.
 
 ## Các mốc
