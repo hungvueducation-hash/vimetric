@@ -35,7 +35,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-01a](us-01a.md) | Xem tổng quan theo ngày, tuần, tháng | phải có | 1 | xong |
 | [US-01b](us-01b.md) | So với kỳ liền trước | nên có | 1 | chưa làm |
 | [US-02](us-02.md) | Xem nhiều TKQC trên một bảng | phải có | 1 | một phần |
-| [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 | chưa làm |
+| [US-03](us-03.md) | Tuỳ biến bảng | nên có | 1 | một phần |
 | [US-04](us-04.md) | Biết quảng cáo nào đang lỗ, cần tắt | phải có | 1 | một phần |
 | [US-05a](us-05a.md) | Marketer tự đặt ngưỡng cho các chỉ số | phải có | 1 | một phần |
 | [US-05b](us-05b.md) | Quản lý đặt ngưỡng mặc định cho nhóm | phải có | 1 | một phần |
