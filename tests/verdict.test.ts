@@ -10,7 +10,7 @@ const at = '2026-12-10T05:00:00Z';
 const query = { since: '2026-12-01', until: '2026-12-10', level: 'ad' as const };
 
 /** Một tài khoản; mỗi quảng cáo là [chi mỗi ngày, doanh thu mỗi ngày, số ngày chạy]; mỗi ngày 1 đơn nếu có doanh thu. */
-function build(ads: Record<string, [number, number, number]>) {
+function build(ads: Record<string, [number, number, number]>, currency = 'VND') {
   const infos: AdInfo[] = [];
   const daily: DayRow[] = [];
   for (const [id, [spend, revenue, days]] of Object.entries(ads)) {
@@ -21,22 +21,40 @@ function build(ads: Record<string, [number, number, number]>) {
     for (let d = 1; d <= days; d++) daily.push({ ...emptyMetrics(), spend, orders: revenue ? 1 : 0, revenue: revenue || null, adId: id, date: `2026-12-0${d}` });
   }
   const db = openDb(':memory:');
-  saveAccount(db, { account: { account_id: '1', name: 'TK', currency: 'VND', timezone_name: 'Asia/Ho_Chi_Minh' }, ads: infos, daily, since: '2026-12-01', until: '2026-12-10' } satisfies AccountData, at);
+  saveAccount(db, { account: { account_id: '1', name: 'TK', currency, timezone_name: 'Asia/Ho_Chi_Minh' }, ads: infos, daily, since: '2026-12-01', until: '2026-12-10' } satisfies AccountData, at);
   return db;
 }
 const flags = (db: ReturnType<typeof openDb>, thresholds = DEFAULT_THRESHOLDS, extra = {}) =>
   Object.fromEntries(buildReport(db, { ...query, thresholds, ...extra }).rows.map((r) => [r.id, r.flag]));
 
-// Đơn trung bình của tài khoản ~ 1.000.000 (tổng doanh thu / tổng đơn), nên mốc chi tiêu tối thiểu là 2.000.000 với bội số 2.
-const ADS = { tot: [400_000, 1_000_000, 5], xau: [900_000, 1_000_000, 5], tam: [450_000, 1_000_000, 5], moi: [600_000, 1_000_000, 4], ruot: [700_000, 1_000_000, 2] } as Record<string, [number, number, number]>;
+// Ngưỡng mặc định: %CPQC 50%, 3 ngày, chi tiêu 1.000.000 VND.
+const ADS = { tot: [400_000, 1_000_000, 5], xau: [900_000, 1_000_000, 5], tam: [450_000, 1_000_000, 5], moi: [600_000, 1_000_000, 4], ruot: [700_000, 1_000_000, 2], re: [100_000, 0, 5] } as Record<string, [number, number, number]>;
 
-test('ngưỡng mặc định: %CPQC 50%, 3 ngày, 2 lần đơn trung bình', () => {
+test('ngưỡng mặc định: %CPQC 50%, 3 ngày, chi tiêu 1.000.000 VND', () => {
   const f = flags(build(ADS));
   assert.equal(f.tot, 'Đạt'); // 40%
   assert.equal(f.xau, 'Cần tắt'); // 90%, 5 ngày, tiêu 4,5 triệu
   assert.equal(f.tam, 'Đạt'); // 45%
   assert.equal(f.moi, 'Cần tắt'); // 60%, 4 ngày, tiêu 2,4 triệu
   assert.equal(f.ruot, 'Đang test'); // 70% nhưng mới chạy 2 ngày
+  assert.equal(f.re, 'Đang test'); // chưa có doanh thu, đủ ngày nhưng mới tiêu 500.000
+});
+
+test('ngưỡng chi tiêu quyết định hết giai đoạn test: nâng lên 3 triệu thì quảng cáo đã tiêu 2,4 triệu vẫn "Đang test"', () => {
+  const db = build(ADS);
+  assert.equal(flags(db).moi, 'Cần tắt');
+  const f = flags(db, { ...DEFAULT_THRESHOLDS, minSpend: 3_000_000 });
+  assert.equal(f.moi, 'Đang test');
+  assert.equal(f.xau, 'Cần tắt', 'đã tiêu 4,5 triệu nên vẫn quá ngưỡng');
+  assert.equal(flags(db, { ...DEFAULT_THRESHOLDS, minSpend: 400_000 }).re, 'Cần tắt', 'hạ xuống 400.000 thì quảng cáo tiêu 500.000, chưa doanh thu, hết giai đoạn test');
+});
+
+test('quảng cáo tiền khác VND: chi tiêu quy đổi VND để so với ngưỡng; thiếu tỷ giá thì "Thiếu dữ liệu", không đoán', () => {
+  const db = build({ usd: [50, 60, 4] }, 'USD'); // 200 USD, %CPQC 83%
+  assert.equal(flags(db).usd, 'Thiếu dữ liệu');
+  const fx = { fx: { USD: [{ validFrom: '2026-01-01', rate: 25_000 }] } };
+  assert.equal(flags(db, DEFAULT_THRESHOLDS, fx).usd, 'Cần tắt'); // 5.000.000 VND
+  assert.equal(flags(db, { ...DEFAULT_THRESHOLDS, minSpend: 6_000_000 }, fx).usd, 'Đang test');
 });
 
 test('US-05a: đổi ngưỡng %CPQC từ 50% xuống 40% thì quảng cáo 45% thành "Cần tắt"', () => {
@@ -67,9 +85,8 @@ test('"Cần tắt" nằm đầu bảng ở cấp quảng cáo; cấp khác khô
   assert.equal(buildReport(db, { ...query, level: 'campaign' }).rows[0].flag, undefined);
 });
 
-test('chưa có doanh thu: có đơn mà không doanh thu thì thiếu dữ liệu, không có đơn thì theo mốc đủ dữ liệu', () => {
-  const db = build({ ...ADS, khong: [900_000, 0, 5], it: [100_000, 0, 1] });
-  const f = flags(db);
-  assert.equal(f.khong, 'Cần tắt');
-  assert.equal(f.it, 'Đang test');
+test('có đơn mà Facebook không ghi doanh thu: "Thiếu dữ liệu"', () => {
+  const db = build({ x: [900_000, 1_000_000, 5] });
+  db.prepare('UPDATE daily SET revenue = NULL').run();
+  assert.equal(flags(db).x, 'Thiếu dữ liệu');
 });

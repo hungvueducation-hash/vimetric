@@ -54,7 +54,7 @@ export const L = {
     name: (key: string) =>
       key.startsWith('fx.')
         ? `Exchange rate ${key.slice(3)} → VND`
-        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.aovMultiple': 'Min spend (× avg order)', 'funnel.cutPoint': 'Marketing / sales cut point' } as Record<string, string>)[key] ?? key,
+        : ({ 'threshold.cpqcPercent': 'Ad Cost % threshold', 'threshold.minDays': 'Min days before judging', 'threshold.minSpend': 'Spend to finish testing', 'funnel.cutPoint': 'Marketing / sales cut point' } as Record<string, string>)[key] ?? key,
   },
   metric: {
     spend: 'Spend',

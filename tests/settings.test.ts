@@ -29,7 +29,7 @@ test('chưa ai đặt: lấy mặc định của hệ thống', () => {
   const { db, anna } = setup();
   assert.deepEqual(effective(db, 'threshold.cpqcPercent', anna.id), { value: 50, source: 'system' });
   assert.deepEqual(effective(db, 'threshold.minDays', anna.id), { value: 3, source: 'system' });
-  assert.deepEqual(effective(db, 'threshold.aovMultiple', anna.id), { value: 2, source: 'system' });
+  assert.deepEqual(effective(db, 'threshold.minSpend', anna.id), { value: 1_000_000, source: 'system' });
 });
 
 test('ba lớp: cá nhân thắng nhóm, nhóm thắng hệ thống; người khác không bị ảnh hưởng', () => {
@@ -139,7 +139,7 @@ test('API: giá trị sai bị 400, thiếu trường bị 400, không phải JS
 
 test('thresholdsFor: nhóm 45% thì marketer chưa đặt thấy 45%, người đã đặt 40% vẫn thấy 40% (US-05b)', () => {
   const { db, manager, anna, binh } = setup();
-  assert.deepEqual(thresholdsFor(db, anna.id), { cpqcPercent: 50, minDays: 3, aovMultiple: 2 });
+  assert.deepEqual(thresholdsFor(db, anna.id), { cpqcPercent: 50, minDays: 3, minSpend: 1_000_000 });
   put(db, manager, 'threshold.cpqcPercent', 'group', 45);
   put(db, anna, 'threshold.cpqcPercent', 'user', 40);
   assert.equal(thresholdsFor(db, anna.id).cpqcPercent, 40);

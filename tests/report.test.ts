@@ -8,18 +8,16 @@ import { buildReport } from '../src/report.ts';
 import { judge, reactivation } from '../src/rules.ts';
 
 const m = (x: Partial<Metrics>): Metrics => ({ ...emptyMetrics(), ...x });
-const AOV = 1_000_000;
-
-// 5 tình huống viết trước trong PRD.
+// 5 tình huống viết trước trong PRD (ngưỡng chi tiêu mặc định 1.000.000 VND, thay cho 2 lần đơn trung bình ở bản đầu).
 for (const [days, spend, orders, revenue, expected] of [
   [5, 2_500_000, 1, 1_000_000, 'Cần tắt'],
   [2, 2_500_000, 0, null, 'Đang test'],
-  [5, 1_500_000, 0, null, 'Đang test'],
+  [5, 800_000, 0, null, 'Đang test'],
   [5, 2_500_000, 6, 6_000_000, 'Đạt'],
   [5, 2_500_000, 3, null, 'Thiếu dữ liệu'],
 ] as const) {
   test(`quy tắc: ${days} ngày, tiêu ${spend}, ${orders} đơn → ${expected}`, () => {
-    assert.equal(judge(m({ spend, orders, revenue }), days, AOV, null).flag, expected);
+    assert.equal(judge(m({ spend, orders, revenue }), days, spend, null).flag, expected);
   });
 }
 

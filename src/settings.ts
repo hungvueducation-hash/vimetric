@@ -28,7 +28,7 @@ export type Definition = {
 const BASE: Definition[] = [
   { key: 'threshold.cpqcPercent', kind: 'number', min: 1, max: 1000, unit: '%', default: DEFAULT_THRESHOLDS.cpqcPercent, personal: true, used: true },
   { key: 'threshold.minDays', kind: 'integer', min: 1, max: 60, unit: 'days', default: DEFAULT_THRESHOLDS.minDays, personal: true, used: true },
-  { key: 'threshold.aovMultiple', kind: 'number', min: 0.1, max: 100, unit: '× avg order', default: DEFAULT_THRESHOLDS.aovMultiple, personal: true, used: true },
+  { key: 'threshold.minSpend', kind: 'number', min: 0, max: 1_000_000_000_000, unit: 'VND', default: DEFAULT_THRESHOLDS.minSpend, personal: true, used: true },
   // Điểm cắt giữa marketing và sale (US-05b): 1 = bắt đầu nhắn tin, 2 = khách trả lời lần 2. Chỉ quản lý đặt cho cả nhóm.
   { key: 'funnel.cutPoint', kind: 'integer', min: 1, max: 2, unit: '', default: 2, personal: false, used: false, choices: [1, 2] },
 ];
@@ -129,7 +129,7 @@ export function thresholdsFor(db: Database.Database, userId: number): Thresholds
   return {
     cpqcPercent: get('threshold.cpqcPercent', DEFAULT_THRESHOLDS.cpqcPercent),
     minDays: get('threshold.minDays', DEFAULT_THRESHOLDS.minDays),
-    aovMultiple: get('threshold.aovMultiple', DEFAULT_THRESHOLDS.aovMultiple),
+    minSpend: get('threshold.minSpend', DEFAULT_THRESHOLDS.minSpend),
   };
 }
 
