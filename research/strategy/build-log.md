@@ -64,6 +64,7 @@ Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa
 - US-26 phần 2: từ hai loại tiền trở lên mà đủ tỷ giá thì thêm tổng quy đổi VND ở đầu (kèm tổng gốc); thiếu tỷ giá thì không đoán, chỉ cảnh báo. Xếp hạng theo chi phí quy đổi. Tỷ giá chưa có lịch sử (đổi tỷ giá thì số quá khứ đổi theo).
 - US-36: thiết lập ba lớp (hệ thống → nhóm → cá nhân) làm nền trước ngưỡng và tỷ giá; `PUT /api/settings` là đường ghi đầu tiên của app. Khoá mới chỉ cần khai báo trong `src/settings.ts`.
 - US-05b (22/12): thêm khoá `funnel.cutPoint` (chỉ nhóm, ô chọn) và `thresholdsFor`/`cutPointFor` để US-04, US-05a, US-06b dùng; chưa nối vào báo cáo.
+- US-05a và US-04 (22/12): nhãn cấp quảng cáo dùng ngưỡng của người xem; xét trên toàn bộ số đã lấy (không theo khoảng ngày), nên nhãn không đổi khi đổi bộ lọc ngày.
 - Tick dòng ở thẻ trên để lọc các thẻ dưới: US-35; sau này thêm thẻ Creative (nhiều–nhiều với Ad).
 - ô "So sánh" của bộ lọc tách thành US-34, chưa làm; ảnh mẫu Facebook lưu ở `user-stories/img/`.
 
