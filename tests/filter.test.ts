@@ -6,7 +6,7 @@ import type { ReportRow } from '../src/report.ts';
 const row = (id: string, name: string, spend: number | null, status = 'ACTIVE', flag?: string) => ({ id, name, spend, status, flag }) as unknown as ReportRow;
 const rows = [row('1', 'Philippines Copy', 0), row('2', 'Thailand 1', 50_000, 'PAUSED'), row('3', 'Thailand 2', 200_000, 'ACTIVE', 'Cần tắt'), row('4', 'Vietnam', null)];
 const getter: MetricGetter = (key) => (key === 'spend' ? (r) => (r as unknown as { spend: number | null }).spend : undefined);
-const ids = (filters: Filter[]) => applyFilters(rows, filters, getter).map((r) => r.id);
+const ids = (filters: Filter[]) => applyFilters(rows, 'ad', filters, getter).map((r) => r.id);
 
 test('tên chứa tất cả các từ, không phân biệt hoa thường, không cần đúng thứ tự', () => {
   assert.equal(containsAll('Thailand 1', 'thai 1'), true);
@@ -46,4 +46,38 @@ test('lưu vào URL rồi đọc lại ra đúng bộ lọc; chuỗi hỏng hay 
   assert.deepEqual(parseFilters('khong phai json'), []);
   assert.deepEqual(parseFilters('{"a":1}'), []);
   assert.deepEqual(parseFilters(JSON.stringify([{ type: 'name', text: 'ok' }, { type: 'metric', key: 'x', op: 'bang', a: 1 }, { type: 'name', text: '  ' }, 5, null])), [{ type: 'name', text: 'ok' }]);
+});
+
+// Lọc theo số của cấp khác tab đang xem (như Facebook "Lượt hiển thị (Nhóm quảng cáo) > 0").
+const node = (id: string, spend: number, campaignId: string | null, adsetId: string | null) => ({ id, name: id, spend, status: 'ACTIVE', accountId: 'A', campaignId, adsetId }) as unknown as ReportRow;
+const campaigns = [node('c1', 500, null, null), node('c2', 5, null, null)];
+const adsets = [node('s1', 300, 'c1', null), node('s2', 200, 'c1', null), node('s3', 5, 'c2', null)];
+const ads = [node('a1', 100, 'c1', 's1'), node('a2', 1, 'c1', 's2'), node('a3', 1, 'c2', 's3')];
+const others = { campaign: campaigns, adset: adsets, ad: ads };
+const ofLevel = (rowsHere: ReportRow[], level: 'campaign' | 'adset' | 'ad', f: Filter) => applyFilters(rowsHere, level, [f], getter, others).map((r) => r.id);
+
+test('lọc theo số của cấp trên: dòng khớp khi tổ tiên khớp', () => {
+  const f: Filter = { type: 'metric', key: 'spend', level: 'campaign', op: 'gt', a: 100 };
+  assert.deepEqual(ofLevel(adsets, 'adset', f), ['s1', 's2'], 'nhóm của chiến dịch c1 (spend 500)');
+  assert.deepEqual(ofLevel(ads, 'ad', f), ['a1', 'a2']);
+  const byAdset: Filter = { type: 'metric', key: 'spend', level: 'adset', op: 'gt', a: 250 };
+  assert.deepEqual(ofLevel(ads, 'ad', byAdset), ['a1'], 'quảng cáo của nhóm s1');
+});
+
+test('lọc theo số của cấp dưới: dòng khớp khi có ít nhất một dòng con khớp', () => {
+  const f: Filter = { type: 'metric', key: 'spend', level: 'ad', op: 'gt', a: 50 };
+  assert.deepEqual(ofLevel(campaigns, 'campaign', f), ['c1'], 'chỉ c1 có quảng cáo chi trên 50');
+  assert.deepEqual(ofLevel(adsets, 'adset', f), ['s1']);
+});
+
+test('cấp trùng tab hoặc không ghi cấp thì lọc theo số của chính dòng; chưa tải cấp khác thì tạm không lọc', () => {
+  assert.deepEqual(ofLevel(adsets, 'adset', { type: 'metric', key: 'spend', level: 'adset', op: 'gt', a: 250 }), ['s1']);
+  assert.deepEqual(ofLevel(adsets, 'adset', { type: 'metric', key: 'spend', op: 'gt', a: 250 }), ['s1']);
+  assert.deepEqual(applyFilters(adsets, 'adset', [{ type: 'metric', key: 'spend', level: 'campaign', op: 'gt', a: 100 }], getter, {}).map((r) => r.id), ['s1', 's2', 's3']);
+});
+
+test('đọc lại bộ lọc cũ chưa có cấp vẫn được; cấp lạ bị bỏ', () => {
+  assert.equal(parseFilters('[{"type":"metric","key":"spend","op":"gt","a":0}]').length, 1);
+  assert.deepEqual(parseFilters('[{"type":"metric","key":"spend","level":"adset","op":"gt","a":0}]')[0], { type: 'metric', key: 'spend', level: 'adset', op: 'gt', a: 0 });
+  assert.equal(parseFilters('[{"type":"metric","key":"spend","level":"xx","op":"gt","a":0}]').length, 0);
 });

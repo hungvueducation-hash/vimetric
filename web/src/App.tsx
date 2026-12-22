@@ -13,7 +13,7 @@ import type { FunnelRules } from '../../src/funnel.ts';
 import { Funnel } from './Funnel.tsx';
 import { Overview } from './Overview.tsx';
 import { SearchFilter } from './SearchFilter.tsx';
-import { applyFilters, parseFilters, serializeFilters, type Filter } from '../../src/filter.ts';
+import { applyFilters, parseFilters, serializeFilters, type Filter, type OtherLevels } from '../../src/filter.ts';
 import { ResizableBox } from './ResizableBox.tsx';
 import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
@@ -77,6 +77,20 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     return () => { stale = true; };
   }, [level, since, until, accountIds, reload]);
 
+  // Bộ lọc chỉ số có thể lọc theo số của cấp khác tab đang xem (như Facebook): tải thêm báo cáo của các cấp đó.
+  const otherLevels = [...new Set(filters.flatMap((f) => (f.type === 'metric' && f.level && f.level !== level ? [f.level] : [])))].sort();
+  const [others, setOthers] = useState<OtherLevels>({});
+  useEffect(() => {
+    let stale = false;
+    setOthers({});
+    otherLevels.forEach((l) => {
+      getJson<ReportResponse>(`/api/report?${new URLSearchParams({ level: l, since, until, account: accountIds.join(',') })}`)
+        .then((r) => !stale && setOthers((o) => ({ ...o, [l]: r.rows.map(toVnd) })))
+        .catch((e) => !stale && e instanceof ApiError && e.status === 401 && onExpired());
+    });
+    return () => { stale = true; };
+  }, [otherLevels.join(','), since, until, accountIds, reload]);
+
   // Mỗi thẻ chỉ hiện phần của các dòng đã chọn ở thẻ trên; có nhiều cấp cùng được chọn thì cấp gần nhất thắng.
   const scope = (r: ReportRow) => {
     if (level === 'ad' && selAdsets.length) return selAdsets.includes(r.adsetId!);
@@ -87,7 +101,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const inScope = report.rows.map(toVnd).filter(scope);
   const catalog = buildCatalog(report.extraKeys);
   const getter = (key: string) => catalog.find((c) => c.key === key)?.value;
-  const filtered = applyFilters(inScope, filters, getter);
+  const filtered = applyFilters(inScope, level, filters, getter, others);
+  const countWith = (f: Filter, without: number | null) => applyFilters(inScope, level, [...filters.filter((_, i) => i !== without), f], getter, others).length;
   const selectable = level !== 'ad';
   const chooseAccounts = (ids: string[]) => { setSelAccounts(ids); setSelCampaigns([]); setSelAdsets([]); };
   const chooseCampaigns = (ids: string[]) => { setSelCampaigns(ids); setSelAdsets([]); };
@@ -157,7 +172,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       </Flex>
       <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} onExpired={onExpired} />
       <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
-      <div style={{ marginBottom: 12 }}><SearchFilter filters={filters} onChange={setFilters} catalog={catalog} getter={getter} rows={inScope} /></div>
+      <div style={{ marginBottom: 12 }}><SearchFilter filters={filters} onChange={setFilters} catalog={catalog} level={level} countWith={countWith} /></div>
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
         <div style={{ marginLeft: 'auto' }}><ColumnPicker catalog={catalog} visible={visibleKeys} onChange={pickColumns} /></div>

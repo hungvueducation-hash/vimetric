@@ -40,6 +40,9 @@ export const L = {
   search: {
     placeholder: 'Search to filter by: name, ID or metric',
     popular: 'Popular',
+    suggestions: 'Suggestions',
+    typeToSearch: 'type to search',
+    editHint: 'Click to edit this filter',
     filterBy: 'Filter by',
     metrics: 'Metrics',
     nameContains: (t: string) => `Name contains all "${t}"`,
