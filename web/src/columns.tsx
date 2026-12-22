@@ -9,7 +9,11 @@ export const money = (v: number | null, currency: string) => num(v, currency ===
 type Key = keyof ReportRow;
 const sortBy = (key: Key) => (a: ReportRow, b: ReportRow) => ((a[key] as number | null) ?? -1) - ((b[key] as number | null) ?? -1);
 
+/** Loại đơn vị của từng cột mặc định, để ô lọc biết số nhập vào là tiền, đếm hay %. */
+export const metricKind: Record<string, 'money' | 'count' | 'percent'> = {};
+
 function column(key: Key, title: string, kind: 'money' | 'count' | 'percent', hint?: string, width = 110): TableColumnType<ReportRow> {
+  metricKind[key] = kind;
   return {
     key, dataIndex: key, width, align: 'right', sorter: sortBy(key),
     title: <Tooltip title={hint}><span style={{ wordBreak: 'break-all' }}>{title}</span></Tooltip>,

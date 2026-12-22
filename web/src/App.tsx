@@ -12,6 +12,8 @@ import { ColumnPicker } from './ColumnPicker.tsx';
 import type { FunnelRules } from '../../src/funnel.ts';
 import { Funnel } from './Funnel.tsx';
 import { Overview } from './Overview.tsx';
+import { SearchFilter } from './SearchFilter.tsx';
+import { applyFilters, parseFilters, serializeFilters, type Filter } from '../../src/filter.ts';
 import { ResizableBox } from './ResizableBox.tsx';
 import { Settings } from './Settings.tsx';
 import { L } from './labels.ts';
@@ -31,7 +33,8 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const [accountIds, setAccountIds] = useState<string[]>([]);
   const [level, setLevel] = useState<Level>('campaign');
   const [picked, setRange] = useState<DateRange | null>(null);
-  const [search, setSearch] = useState('');
+  // Bộ lọc của ô tìm kiếm (US-37): dùng chung mọi tab cấp, lưu trong URL (?filter=) như Facebook nên tải lại vẫn còn.
+  const [filters, setFilters] = useState<Filter[]>(() => parseFilters(new URLSearchParams(location.search).get('filter')));
   // Chọn dòng cộng dồn qua các thẻ như Ads Manager: chọn chiến dịch thì thẻ Nhóm quảng cáo và Quảng cáo chỉ hiện phần của chúng.
   const [selAccounts, setSelAccounts] = useState<string[]>([]);
   const [selCampaigns, setSelCampaigns] = useState<string[]>([]);
@@ -54,6 +57,13 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const notes = zones.map((z) => vietnamDayNote(z)).filter(Boolean);
 
   useEffect(() => {
+    const url = new URL(location.href);
+    const text = serializeFilters(filters);
+    if (text) url.searchParams.set('filter', text); else url.searchParams.delete('filter');
+    history.replaceState(null, '', url);
+  }, [filters]);
+
+  useEffect(() => {
     getJson<Account[]>('/api/accounts').then(setAccounts).catch((e) => (e instanceof ApiError && e.status === 401 ? onExpired() : setError(e.message)));
   }, [reload]);
 
@@ -74,7 +84,10 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     if (level !== 'account' && selAccounts.length) return selAccounts.includes(r.accountId);
     return true;
   };
-  const filtered = report.rows.map(toVnd).filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase()) && scope(r));
+  const inScope = report.rows.map(toVnd).filter(scope);
+  const catalog = buildCatalog(report.extraKeys);
+  const getter = (key: string) => catalog.find((c) => c.key === key)?.value;
+  const filtered = applyFilters(inScope, filters, getter);
   const selectable = level !== 'ad';
   const chooseAccounts = (ids: string[]) => { setSelAccounts(ids); setSelCampaigns([]); setSelAdsets([]); };
   const chooseCampaigns = (ids: string[]) => { setSelCampaigns(ids); setSelAdsets([]); };
@@ -85,7 +98,6 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
   const totals = grandTotal ? [grandTotal] : [];
   const missing = missingCurrencies(filtered);
   const hasOtherCurrency = filtered.some((r) => (r.originalCurrency ?? r.currency) !== 'VND');
-  const catalog = buildCatalog(report.extraKeys);
   const visibleKeys = chosenColumns ?? catalog.filter((c) => c.default).map((c) => c.key);
   const shownColumns = catalog.filter((c) => visibleKeys.includes(c.key)).map((c) => c.column);
   const pickColumns = (keys: string[] | null) => {
@@ -112,7 +124,6 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
     { value: 'ad', label: `${L.level.ad}${limit('adset')}` },
   ];
   const drill = (row: ReportRow) => {
-    setSearch('');
     if (level === 'account') { chooseAccounts([row.id]); setLevel('campaign'); }
     if (level === 'campaign') { chooseCampaigns([row.id]); setLevel('adset'); }
     if (level === 'adset') { setSelAdsets([row.id]); setLevel('ad'); }
@@ -134,7 +145,6 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
           options={accounts.map((a) => ({ value: a.id, label: `${a.name}${a.currency ? ` (${a.currency})` : ''}${a.enabled ? '' : ' - đã ngừng lấy'}` }))}
         />
         <DateFilter value={range} today={latest} onChange={setRange} />
-        <Input.Search placeholder="Tìm theo tên" allowClear value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
         <Button onClick={() => setReload((n) => n + 1)}>Tải lại</Button>
         <Typography.Text type={outdated ? 'warning' : 'secondary'}>
           {fetched ? `Số lấy lúc ${at(fetched)}` : accounts.length ? 'Chưa có đủ số, xem cảnh báo bên dưới' : 'Chưa có số, hãy chạy npm run sync'}
@@ -147,6 +157,7 @@ export function App({ user, onSignOut, onExpired }: { user: User; onSignOut: () 
       </Flex>
       <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} onExpired={onExpired} />
       <Overview accountIds={accountIds} since={since} until={until} reload={reload} onExpired={onExpired} />
+      <div style={{ marginBottom: 12 }}><SearchFilter filters={filters} onChange={setFilters} catalog={catalog} getter={getter} rows={inScope} /></div>
       <Flex gap={8} align="center" style={{ marginBottom: 12 }}>
         <Segmented options={levelOptions} value={level} onChange={(v) => setLevel(v as Level)} />
         <div style={{ marginLeft: 'auto' }}><ColumnPicker catalog={catalog} visible={visibleKeys} onChange={pickColumns} /></div>

@@ -1,19 +1,19 @@
 import { Tooltip } from 'antd';
 import type { TableColumnType } from 'antd';
 import type { ReportRow } from '../../src/report.ts';
-import { metricColumns, money, num } from './columns.tsx';
+import { metricColumns, metricKind, money, num } from './columns.tsx';
 
 /** Danh mục cột có thể bật/tắt (US-03). Tên cột theo đúng trường Facebook Marketing API; cột tự tính ghi công thức hoặc tên trường tương đương. */
-export type CatalogColumn = { key: string; group: string; column: TableColumnType<ReportRow>; default: boolean };
-
-type Kind = 'money' | 'count' | 'percent' | 'seconds';
+export type Kind = 'money' | 'count' | 'percent' | 'seconds';
+/** `value` là số của cột trên một dòng (cho bộ lọc chỉ số, US-37), `kind` là đơn vị. */
+export type CatalogColumn = { key: string; group: string; column: TableColumnType<ReportRow>; default: boolean; value: (r: ReportRow) => number | null; kind: Kind };
 const ratio = (a: number | null | undefined, b: number | null | undefined, scale = 1) => (a === null || a === undefined || !b ? null : (a / b) * scale);
 const show = (kind: Kind, v: number | null, r: ReportRow) =>
   kind === 'money' ? money(v, r.currency) : kind === 'percent' ? (v === null ? '—' : `${num(v, 1)}%`) : kind === 'seconds' ? (v === null ? '—' : `${num(v, 1)}s`) : num(v);
 
 function derived(key: string, group: string, kind: Kind, get: (r: ReportRow) => number | null, hint?: string, width = 150): CatalogColumn {
   return {
-    key, group, default: false,
+    key, group, default: false, value: get, kind,
     column: {
       key, width, align: 'right', sorter: (a, b) => (get(a) ?? -1) - (get(b) ?? -1),
       title: <Tooltip title={hint}><span style={{ wordBreak: 'break-all' }}>{key}</span></Tooltip>,
@@ -28,7 +28,7 @@ const x = (k: string) => (r: ReportRow) => r.extra[k] ?? null;
 const HAVE_ACTION = new Set(['omni_purchase', 'onsite_conversion.total_messaging_connection', 'onsite_conversion.messaging_user_depth_2_message_send', 'video_view']);
 
 export function buildCatalog(extraKeys: string[]): CatalogColumn[] {
-  const base: CatalogColumn[] = metricColumns.map((column) => ({ key: String(column.key), group: 'Default', column, default: true }));
+  const base: CatalogColumn[] = metricColumns.map((column) => ({ key: String(column.key), group: 'Default', column, default: true, kind: metricKind[String(column.key)], value: (r: ReportRow) => (r[column.key as keyof ReportRow] as number | null | undefined) ?? null }));
   const fixed: CatalogColumn[] = [
     derived('cpc', 'Clicks', 'money', (r) => ratio(r.spend, r.clicks), 'Chi phí ÷ lượt bấm', 110),
     derived('inline_link_clicks', 'Clicks', 'count', (r) => r.link_clicks),
