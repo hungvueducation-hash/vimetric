@@ -23,6 +23,7 @@
 | 21/12 | Người phụ trách (US-27 phần 1): cột trong database, gán bằng dòng lệnh; màn hình quản lý để phần 2 |
 | 21/12 | Nhiều TKQC (US-02): ô chọn nhiều TKQC, để trống là tất cả; cấp creative chưa có vì chưa lấy dữ liệu |
 | 21/12 | Tổng quan (US-01a): tuần tính từ thứ Hai đến Chủ nhật (đề xuất); doanh số, đơn, giá/đơn, TB đơn ghi nhãn "ước tính" |
+| 23/12 | US-22 "Nên bật lại": "đã tắt" tính theo trạng thái PAUSED, ADSET_PAUSED, CAMPAIGN_PAUSED (chưa có lựa chọn cấp, chờ US-16); số lúc tắt là lúc app thấy tắt (ảnh chụp đầu tiên của đợt tắt); chỉ báo trong 7 ngày; nhãn xếp ngay sau "Turn off" |
 
 Chưa chốt: bản Node 22 cụ thể trên Hostinger, cron chạy thật chưa, thư mục đặt database, HTTPS, triển khai lại có mất database không. Máy cá nhân đã chạy Task Scheduler (xem "Còn thiếu").
 

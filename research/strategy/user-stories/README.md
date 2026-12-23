@@ -48,7 +48,7 @@ Cột `Trạng thái`: chưa làm / một phần / xong. **Mỗi lần code xong
 | [US-14](us-14.md) | Được gợi ý quảng cáo nên tăng ngân sách | nên có | 1 | chưa làm |
 | [US-16](us-16.md) | Xem kết quả sau khi tắt hoặc bật lại quảng cáo | nên có | 1 | chưa làm |
 | [US-20](us-20.md) | Đăng nhập bằng tài khoản riêng, có 2 vai | phải có | 1 | một phần |
-| [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 | chưa làm |
+| [US-22](us-22.md) | Được báo khi quảng cáo đã tắt nên bật lại | phải có | 1 | xong code |
 | [US-24](us-24.md) | Tra cứu định nghĩa chỉ số | nên có | 1 | chưa làm |
 | [US-25](us-25.md) | Biết số cập nhật lúc nào, lấy lỗi thì báo | phải có (đề xuất) | 1 | xong |
 | [US-26](us-26.md) | Xử lý nhiều loại tiền tệ | phải có (đề xuất) | 1 | xong code |
