@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 import { rateOn, type FxHistory } from './fx.ts';
 import { addMetrics, emptyMetrics, ratios, SUM_KEYS, type Metrics } from './metrics.ts';
-import { DEFAULT_THRESHOLDS, judge, type Flag, type Thresholds } from './rules.ts';
+import { DEFAULT_THRESHOLDS, judge, reactivation, type Flag, type Thresholds, type Verdict } from './rules.ts';
 
 export const LEVELS = ['account', 'campaign', 'adset', 'ad'] as const;
 export type Level = (typeof LEVELS)[number];
@@ -94,7 +94,7 @@ function convertedByAd(db: Database.Database, since: string, until: string, fx: 
  * Nhãn cho từng quảng cáo bằng ngưỡng truyền vào (của người đang xem). Xét trên toàn bộ số đã lấy (từ lúc bắt đầu chạy), không theo
  * khoảng ngày đang xem; "đã chạy N ngày" là số ngày có chi tiêu; chi tiêu so với ngưỡng là chi tiêu từ lúc chạy, quy đổi VND (thiếu tỷ giá thì không xét được).
  */
-function verdictsByAd(db: Database.Database, t: Thresholds, fx: FxHistory) {
+function verdictsByAd(db: Database.Database, t: Thresholds, fx: FxHistory, now: Date) {
   const sums = db.prepare(`SELECT d.ad_id AS adId, ${SUMS}, SUM(d.spend > 0) AS days FROM daily d GROUP BY d.ad_id`).all() as (Metrics & { adId: string; days: number })[];
   const vnd = convertedByAd(db, '0000-01-01', '9999-12-31', fx);
   const info = db
@@ -106,13 +106,48 @@ function verdictsByAd(db: Database.Database, t: Thresholds, fx: FxHistory) {
     const i = meta.get(adId);
     if (i) out.set(adId, judge(m as Metrics, days, i.currency === 'VND' ? m.spend : (vnd.get(adId)?.spendVnd ?? null), i.goal, t));
   }
+  const totals = new Map(sums.map(({ adId, days, ...m }) => [adId, m as Metrics]));
+  for (const [adId, v] of reactivationsByAd(db, totals, t, now)) out.set(adId, v);
   return out;
 }
 
-const FLAG_ORDER: Flag[] = ['Cần tắt', 'Thiếu dữ liệu', 'Đang test', 'Đạt', 'Nên bật lại', ''];
+const FLAG_ORDER: Flag[] = ['Cần tắt', 'Nên bật lại', 'Thiếu dữ liệu', 'Đang test', 'Đạt', ''];
+
+/** Trạng thái Facebook của quảng cáo đang tắt (tự tắt, nhóm hoặc chiến dịch bị tắt). US-22 chỉ báo cho quảng cáo ở các trạng thái này. */
+export const OFF_STATUSES = ['PAUSED', 'ADSET_PAUSED', 'CAMPAIGN_PAUSED'];
+/** US-22: chỉ báo "Nên bật lại" trong chừng này ngày kể từ lúc thấy quảng cáo bị tắt. */
+export const REACTIVATION_DAYS = 7;
+
+/**
+ * US-22: quảng cáo đang tắt mà số hiện tại đạt ngưỡng còn số lúc tắt thì chưa (đơn đến muộn). Số lúc tắt là ảnh chụp đầu tiên của đợt tắt gần nhất
+ * (ảnh chụp chỉ thêm khi trạng thái hoặc số đổi); quảng cáo lần đầu thấy đã tắt thì lấy ảnh đầu tiên. Quá `REACTIVATION_DAYS` ngày kể từ lúc đó thì thôi báo.
+ */
+function reactivationsByAd(db: Database.Database, current: Map<string, Metrics>, t: Thresholds, now: Date) {
+  const rows = db
+    .prepare(
+      `SELECT s.ad_id AS adId, s.effective_status AS status, s.spend, s.revenue, r.fetched_at AS fetchedAt
+       FROM snapshots s JOIN runs r ON r.id = s.run_id
+       WHERE s.ad_id IN (SELECT id FROM ads WHERE effective_status IN (${OFF_STATUSES.map(() => '?').join(', ')}))
+       ORDER BY s.ad_id, s.run_id`,
+    )
+    .all(...OFF_STATUSES) as { adId: string; status: string; spend: number; revenue: number | null; fetchedAt: string }[];
+  const byAd = Map.groupBy(rows, (r) => r.adId);
+  const out = new Map<string, Verdict>();
+  for (const [adId, snaps] of byAd) {
+    let first = snaps.length - 1;
+    while (first > 0 && OFF_STATUSES.includes(snaps[first - 1].status)) first--;
+    const off = snaps[first];
+    const days = (now.getTime() - new Date(off.fetchedAt).getTime()) / 86_400_000;
+    const m = current.get(adId);
+    if (!OFF_STATUSES.includes(snaps[snaps.length - 1].status) || days > REACTIVATION_DAYS || !m) continue;
+    const v = reactivation(off, m, t);
+    if (v) out.set(adId, v);
+  }
+  return out;
+}
 
 /** Chọn nhiều TKQC (US-02): `accountIds` rỗng hoặc không có nghĩa là tất cả. */
-export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; fx?: FxHistory; thresholds?: Thresholds }): Report {
+export function buildReport(db: Database.Database, q: { level: Level; since: string; until: string; accountIds?: string[]; fx?: FxHistory; thresholds?: Thresholds; /** Giờ hiện tại, để thử; mặc định lấy giờ máy. */ now?: Date }): Report {
   const chosen = q.accountIds ?? [];
   const ads = db
     .prepare(
@@ -127,7 +162,7 @@ export function buildReport(db: Database.Database, q: { level: Level; since: str
   const inRange = sumsByAd(db, q.since, q.until);
   const converted = convertedByAd(db, q.since, q.until, q.fx ?? {});
   const extras = extraByAd(db, q.since, q.until);
-  const verdicts = q.level === 'ad' ? verdictsByAd(db, q.thresholds ?? DEFAULT_THRESHOLDS, q.fx ?? {}) : null;
+  const verdicts = q.level === 'ad' ? verdictsByAd(db, q.thresholds ?? DEFAULT_THRESHOLDS, q.fx ?? {}, q.now ?? new Date()) : null;
   const unconverted = new Set<string>(); // dòng có quảng cáo chưa quy đổi được
   const groups = new Map<string, ReportRow>();
 

@@ -90,3 +90,43 @@ test('có đơn mà Facebook không ghi doanh thu: "Thiếu dữ liệu"', () =>
   db.prepare('UPDATE daily SET revenue = NULL').run();
   assert.equal(flags(db).x, 'Thiếu dữ liệu');
 });
+
+// US-22: tắt lúc tiêu 2 triệu, doanh thu 3 triệu (67%); doanh thu muộn lên 5 triệu (40%) thì "Nên bật lại".
+function pausedAd(revenueAtOff: number) {
+  const ad = (status: string): AdInfo => ({
+    id: 'p', name: 'p', effective_status: status, created_time: '2026-12-01T00:00:00+0700',
+    campaign: { id: 'c', name: 'camp', effective_status: 'ACTIVE' }, adset: { id: 's', name: 'set', effective_status: 'ACTIVE' },
+  });
+  const days = (revenue: number): DayRow[] => [1, 2, 3, 4].map((d) => ({ ...emptyMetrics(), spend: 500_000, orders: 1, revenue: revenue / 4, adId: 'p', date: `2026-12-0${d}` }));
+  const save = (db: ReturnType<typeof openDb>, status: string, revenue: number, when: string) =>
+    saveAccount(db, { account: { account_id: '1', name: 'TK', currency: 'VND', timezone_name: 'Asia/Ho_Chi_Minh' }, ads: [ad(status)], daily: days(revenue), since: '2026-12-01', until: '2026-12-10' }, when);
+  const db = openDb(':memory:');
+  save(db, 'ACTIVE', revenueAtOff, '2026-12-05T05:00:00Z');
+  save(db, 'PAUSED', revenueAtOff, '2026-12-06T05:00:00Z'); // thấy tắt lần đầu
+  return { db, save };
+}
+const verdict = (db: ReturnType<typeof openDb>, now: string) => buildReport(db, { ...query, now: new Date(now) }).rows[0];
+
+test('US-22: quảng cáo đã tắt, doanh thu đến muộn làm %CPQC từ 67% xuống 40% thì "Nên bật lại"', () => {
+  const { db, save } = pausedAd(3_000_000);
+  assert.notEqual(verdict(db, '2026-12-07T05:00:00Z').flag, 'Nên bật lại', 'doanh thu không đổi thì không báo');
+  save(db, 'PAUSED', 5_000_000, '2026-12-07T05:00:00Z');
+  const row = verdict(db, '2026-12-07T06:00:00Z');
+  assert.equal(row.flag, 'Nên bật lại');
+  assert.match(row.reason ?? '', /Lúc tắt: 67%; hiện tại: 40%/);
+});
+
+test('US-22: quảng cáo đang chạy không bao giờ "Nên bật lại"; quá 7 ngày kể từ lúc tắt thì thôi báo', () => {
+  const { db, save } = pausedAd(3_000_000);
+  save(db, 'PAUSED', 5_000_000, '2026-12-07T05:00:00Z');
+  assert.equal(verdict(db, '2026-12-13T05:00:00Z').flag, 'Nên bật lại', 'đúng 7 ngày vẫn báo');
+  assert.notEqual(verdict(db, '2026-12-14T05:00:00Z').flag, 'Nên bật lại', 'quá 7 ngày');
+  save(db, 'ACTIVE', 5_000_000, '2026-12-08T05:00:00Z'); // đã bật lại
+  assert.notEqual(verdict(db, '2026-12-09T05:00:00Z').flag, 'Nên bật lại');
+});
+
+test('US-22: tắt lúc đã đạt ngưỡng thì không báo', () => {
+  const { db, save } = pausedAd(5_000_000);
+  save(db, 'PAUSED', 6_000_000, '2026-12-07T05:00:00Z');
+  assert.notEqual(verdict(db, '2026-12-07T06:00:00Z').flag, 'Nên bật lại');
+});
